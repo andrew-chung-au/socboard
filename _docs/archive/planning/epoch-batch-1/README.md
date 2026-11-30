@@ -251,7 +251,7 @@ diff --git a/agent-kit.conf b/agent-kit.conf
  
 ```
 
-- **Pattern syntax:** a bash glob tested with `[[ "$path" == $pattern ]]` (`_docs/agent-kit/scripts/lib.sh`); `*` crosses `/`. A `.patch` or `.gitattributes` in an epoch-batch folder does not match `*.md`. `_docs/planning/deploy-draft/*` does not match either.
+- **Pattern syntax:** a bash glob tested with `[[ "$path" == $pattern ]]` (`_docs/agent-kit/scripts/lib.sh`); `*` crosses `/`. A `.patch` or `.gitattributes` in an epoch-batch folder does not match `*.md`. `_docs/archive/planning/deploy-draft/*` does not match either.
 - **Limits:** `LIGHT_MAX_LINES` stays 20 and counts untracked files, so Light fits small edits to existing files, not new documents. The escalation list (`Makefile`, `agent-kit.conf`, CI, hooks, scripts, test files) always wins.
 - **Checks (PM, 2026-11-12):** the patch applies alone and after items 6 and 7 in the order 6, 7, 8 on a copy of `origin/main`'s `agent-kit.conf`; a pattern check passes the four example roadmap, epoch-batch and runbook files and leaves the protocol, rubric, task, a patch file, a summary, a record and the spec outside.
 - **Epoch (Amendment 2):** not a move: it changes `make tier-check TIER=light`'s result only for those paths, and roles run it only on Light issues, which are not control issues. A strict reading could count it; it lands in the batch either way, so the cost is nil.

@@ -4,16 +4,16 @@ You are reviewing a plan, not code. Read-only: change no file and post nothing t
 
 ## The project in three lines
 
-SOCBoard is an alert triage case manager for a security operations centre (synthetic data only): FastAPI and SQLAlchemy backend, React and TypeScript frontend, SQLite locally. Core (ingest, scoring, queue, claim, workflow, notes, audit trail) is built; one task, #22 (integration tests and a one-command local run), remains. The Deploy phase puts it on a public HTTPS URL: one container image, Postgres, Docker Compose, Terraform on AWS (`us-east-1`, the owner's own account), and CI/CD with keyless GitHub OIDC credentials. The work is graded against `_docs/planning/rubric.md` (12 criteria, 24 points, 10 to pass).
+SOCBoard is an alert triage case manager for a security operations centre (synthetic data only): FastAPI and SQLAlchemy backend, React and TypeScript frontend, SQLite locally. Core (ingest, scoring, queue, claim, workflow, notes, audit trail) is built; one task, #22 (integration tests and a one-command local run), remains. The Deploy phase puts it on a public HTTPS URL: one container image, Postgres, Docker Compose, Terraform on AWS (`us-east-1`, the owner's own account), and CI/CD with keyless GitHub OIDC credentials. The work is graded against `aidevtools/planning/rubric.md` (12 criteria, 24 points, 10 to pass).
 
 ## Where to read (branch `deploy-backlog-proposal`, not yet merged to `main`)
 
 In this order:
-1. `_docs/planning/deploy-backlog-proposal.md`: the plan. Read all of it: the review of the old roadmap (section 2), the effect of #22 (3), order and lanes (4), the 23 issue drafts D1 to D23 (5), the human's decisions (6) and two spec notes (7).
+1. `_docs/archive/planning/deploy-backlog-proposal.md`: the plan. Read all of it: the review of the old roadmap (section 2), the effect of #22 (3), order and lanes (4), the 23 issue drafts D1 to D23 (5), the human's decisions (6) and two spec notes (7).
 2. `_docs/planning/roadmap-3-deploy.md`: the earlier roadmap, with the seven human decisions and the design reasons. Superseded in its task list by the proposal.
 3. `_docs/specs.md` sections 3 to 7: the Deploy stories, the invariants (section 5) and the non-goals (section 7).
-4. `_docs/planning/deploy-draft/wave-1-issue-drafts.md`: full bodies for D1 to D5. These are filed as issues #139 to #143.
-5. `_docs/planning/03_deployment.md`: the course process the plan follows.
+4. `_docs/archive/planning/deploy-draft/wave-1-issue-drafts.md`: full bodies for D1 to D5. These are filed as issues #139 to #143.
+5. `aidevtools/planning/03_deployment.md`: the course process the plan follows.
 
 Code to check claims against (on the same branch): `socboard/app.py`, `socboard/server.py`, `socboard/database.py`, `socboard/migrations/versions/0001_initial_schema.py`, `socboard/audit_guard.py`, `tests/conftest.py`, `.github/workflows/verify.yml`, `Makefile`.
 

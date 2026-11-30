@@ -73,5 +73,5 @@ none beyond the approved Verify line
 
 ## Follow-ups for the next session
 
-- The epoch-batch README (`_docs/planning/epoch-batch-1/README.md`, items 6 and 6b): mark them folded into #93 (the human's call).
+- The epoch-batch README (`_docs/archive/planning/epoch-batch-1/README.md`, items 6 and 6b): mark them folded into #93 (the human's call).
 - Next in the queue: #214 (Heavy), then #215 (Heavy); never both at once.

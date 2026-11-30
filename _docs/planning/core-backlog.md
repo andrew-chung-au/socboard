@@ -51,7 +51,7 @@ This file exists because the sandbox can't create issues directly. Once issues a
 - [ ] Seed creates one Analyst and one Lead with hashed passwords (no plaintext in code, logs, or telemetry).
 - [ ] `POST /login` returns a bearer token; protected endpoints reject missing/invalid tokens with a clear 401.
 - [ ] The current user's identity and role are available to every write path (for audit + role checks).
-**Constraints:** Minimal — no signup, SSO, or password reset. Follow the auth pattern from `_docs/planning/02_development-example.md`.
+**Constraints:** Minimal — no signup, SSO, or password reset. Follow the auth pattern from `aidevtools/planning/02_development-example.md`.
 
 ## 4. Ingest API
 **Why:** Alerts must enter the system before anything else works.

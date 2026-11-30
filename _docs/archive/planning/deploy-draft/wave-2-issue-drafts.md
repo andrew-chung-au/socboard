@@ -1,6 +1,6 @@
 # Deploy wave 2: full issue drafts (not filed)
 
-Companion to `_docs/planning/deploy-backlog-proposal.md`. **Drafts only: nothing here is filed, groomed or approved.** They were written while the human was away, from the plan as approved on 2026-11-13 (questions 1 to 8 with conditions) and the two outside reviews. They cover the items that do not depend on #22: D6a, D6b, D8, D9, D10, D15, D16, D17a, D17b, D17c, D18a, D18b, D21, D24. D11 to D14, D19, D20, D22 and D23 wait for #22 or for the Terraform text and stay as outlines in the proposal.
+Companion to `_docs/archive/planning/deploy-backlog-proposal.md`. **Drafts only: nothing here is filed, groomed or approved.** They were written while the human was away, from the plan as approved on 2026-11-13 (questions 1 to 8 with conditions) and the two outside reviews. They cover the items that do not depend on #22: D6a, D6b, D8, D9, D10, D15, D16, D17a, D17b, D17c, D18a, D18b, D21, D24. D11 to D14, D19, D20, D22 and D23 wait for #22 or for the Terraform text and stay as outlines in the proposal.
 
 Each block starts with the title line `make issue-create` expects, then the body. File one only when its dependencies are close and its turn in the order comes (the PM grooms only a few ahead: `.kiro/steering/delivery-pace.md`, item 3). Before filing, re-read each body against the wave 1 issues as they stand then (#139 to #143), and against any decision the human has made since.
 

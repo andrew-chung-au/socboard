@@ -1,6 +1,6 @@
 # Deploy wave 1: full issue drafts (D1 to D5)
 
-Companion to `_docs/planning/deploy-backlog-proposal.md`. **Drafts only: nothing is filed, and none of these is approved.** They assume the proposal's recommendations on its questions 1 to 5 (trigger functions for the Postgres audit rule, in-process rate limits, frontend settings as build arguments, lanes A and C in parallel, D2 Heavy). If the human answers differently, the affected bodies change before filing; each says which question it depends on.
+Companion to `_docs/archive/planning/deploy-backlog-proposal.md`. **Drafts only: nothing is filed, and none of these is approved.** They assume the proposal's recommendations on its questions 1 to 5 (trigger functions for the Postgres audit rule, in-process rate limits, frontend settings as build arguments, lanes A and C in parallel, D2 Heavy). If the human answers differently, the affected bodies change before filing; each says which question it depends on.
 
 Wave 1 is the work that can start now whichever way #22 and #104 land: the decision record, serving the build, deployed-mode configuration, the container bind rule, and Postgres support. Each body is in the layout the existing issues use (Why, Goal, Acceptance criteria, Out of scope, Design, Constraints). The first line of each block is the title, as `make issue-create` expects (`Title: <text>`, blank line, body). Facts below were read from `main` at `5d0ffa6`.
 
@@ -42,7 +42,7 @@ None.
 
 ## Constraints
 - Files: one new file under `_docs/decisions/`, and `_docs/index.md`. Nothing protected.
-- Sources: `_docs/planning/roadmap-3-deploy.md` (decisions), `_docs/specs.md` §5 to §7, `_docs/decisions/2026-11-12T0834Z-data-model.md` (what the audit rule protects today), `_docs/planning/deploy-draft/readiness-and-questions.md` (the options and recommendations).
+- Sources: `_docs/planning/roadmap-3-deploy.md` (decisions), `_docs/specs.md` §5 to §7, `_docs/decisions/2026-11-12T0834Z-data-model.md` (what the audit rule protects today), `_docs/archive/planning/deploy-draft/readiness-and-questions.md` (the options and recommendations).
 - The human approves the record before D5 to D9 are groomed against it.
 - Proposed tier: heavy (it fixes the rules the whole phase follows). Expected paths: `_docs/decisions/<new record>.md`, `_docs/index.md`.
 
@@ -207,4 +207,4 @@ None here. How Postgres test isolation works is D5b's design question.
 
 ## What these five leave for later (D5 above is D5a)
 
-D5b (Postgres test fixtures) follows D5a. D6a (Postgres append-only triggers and tests) starts when D5a and D5b are merged and D1 is approved; D6b (guard review) waits for #107. D8 and D9 start after D3. D10 starts after D2, D3 and D4. The full list and the order are in `_docs/planning/deploy-backlog-proposal.md`.
+D5b (Postgres test fixtures) follows D5a. D6a (Postgres append-only triggers and tests) starts when D5a and D5b are merged and D1 is approved; D6b (guard review) waits for #107. D8 and D9 start after D3. D10 starts after D2, D3 and D4. The full list and the order are in `_docs/archive/planning/deploy-backlog-proposal.md`.

@@ -87,7 +87,7 @@ Join:       D6a, D6b, D7, D8, D9, #144, D14, D17c, D19, D21 -> D20 -> D22a -> D2
 
 ## 5. Issue drafts
 
-Full bodies for wave 1 (D1 to D5) are in `_docs/planning/deploy-draft/wave-1-issue-drafts.md` and are filed as #139 to #143. Full draft bodies for wave 2 (D6a, D6b, D8, D9, D10, D15, D16, D17a to D17c, D18a, D18b, D21, D24; not filed) are in `_docs/planning/deploy-draft/wave-2-issue-drafts.md`. D11 to D14, D19, D20, D22 and D23 stay outlines until #22 and the Terraform text exist.
+Full bodies for wave 1 (D1 to D5) are in `_docs/archive/planning/deploy-draft/wave-1-issue-drafts.md` and are filed as #139 to #143. Full draft bodies for wave 2 (D6a, D6b, D8, D9, D10, D15, D16, D17a to D17c, D18a, D18b, D21, D24; not filed) are in `_docs/archive/planning/deploy-draft/wave-2-issue-drafts.md`. D11 to D14, D19, D20, D22 and D23 stay outlines until #22 and the Terraform text exist.
 
 Tier is proposed, not final. Model: **S** stronger, **M** middle, **W** weaker (suitability, as in the earlier plan). "Roadmap" is the old task number in `roadmap-3-deploy.md`.
 

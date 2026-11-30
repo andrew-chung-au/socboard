@@ -104,7 +104,7 @@ none.
 ## Follow-ups for the next session
 
 1. The human merges PR #96 (mark it ready for review first; it is a draft). Then the orchestrator posts the Close comment (with `QA PASS commit: cf172ab`, the merge commit, the Verify line, this file's path and the adapted-tests note) and runs `make issue-close N=11`.
-2. Sweep 4 (due: 7 closed since 2026-11-12; candidates in `_docs/planning/sweep-4-candidates.md`, PR #97), then epoch batch 1 (`_docs/planning/epoch-batch-1/README.md`).
+2. Sweep 4 (due: 7 closed since 2026-11-12; candidates in `_docs/archive/planning/sweep-4-candidates.md`, PR #97), then epoch batch 1 (`_docs/archive/planning/epoch-batch-1/README.md`).
 3. Then #12, #13 and #14 (already re-groomed); #99 lands before #14. Notes to route when they are next groomed:
    - routes must not map every `IntegrityError` to 409 (#13 on);
    - a refused flush poisons the session, but a refused `session.execute` does not, so #16 and #17 roll back rather than commit after a refusal;

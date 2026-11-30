@@ -1,6 +1,6 @@
 # Deploy phase: how Session A and Session B work together
 
-Rules for two Kiro Web sessions that work the Deploy issues at the same time, with the human relaying between them. Written 2026-11-13 after the first parallel round (#139, #140, #142, #144). The plan itself is `_docs/planning/deploy-backlog-proposal.md`; the pace rules are `.kiro/steering/delivery-pace.md`. Where this file and an approved issue disagree, the issue wins. Where it and the process disagree, the process (`_docs/agent-kit/process.md`) wins.
+Rules for two Kiro Web sessions that work the Deploy issues at the same time, with the human relaying between them. Written 2026-11-13 after the first parallel round (#139, #140, #142, #144). The plan itself is `_docs/archive/planning/deploy-backlog-proposal.md`; the pace rules are `.kiro/steering/delivery-pace.md`. Where this file and an approved issue disagree, the issue wins. Where it and the process disagree, the process (`_docs/agent-kit/process.md`) wins.
 
 ## Roles
 

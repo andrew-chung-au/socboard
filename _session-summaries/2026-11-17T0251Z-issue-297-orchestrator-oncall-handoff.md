@@ -3,7 +3,7 @@
 **Date:** 2026-11-17T02:51Z (UTC)
 **Spec version:** 9cf7ed3
 
-Tier: Standard (from the PM proposal; no tier label). Rubric: On-Call Agent, first step of 2 points ("wakes up on an alert"; `.kiro/steering/rubric-priority.md`). Track C of the lane split.
+Tier: Standard (from the PM proposal; no tier label). Rubric: On-Call Agent, first step of 2 points ("wakes up on an alert"; `aidevtools/steering/rubric-priority.md`). Track C of the lane split.
 
 ## What changed and why
 

@@ -9,7 +9,7 @@ Order and status only. Method and criteria: `_docs/planning/ponytail-trial-proto
   1. Take the ponytail skill out of normal Engineer use, so control issues are unprimed again (`AGENTS.md`, Project settings).
   2. Write a new epoch-start record from the current commit, as in `_docs/records/2026-11-10T1506Z-measure-ponytail-epoch-1-start.md`.
   3. Restart at task 6 (Phase 1). The protocol, metrics script (`make ponytail-metrics`), reviewer role and vendored files are all still in place.
-  4. Land, or deliberately hold, the process edits in `_docs/planning/epoch-batch-1/` first, so they do not split the new epoch.
+  4. Land, or deliberately hold, the process edits in `_docs/archive/planning/epoch-batch-1/` first, so they do not split the new epoch.
 - **Goal:** Learn whether, and for which function, ponytail improves how this project's agents work, measured against our own baseline.
 - **Tasks, in order** (file as issues when groomed; numbers added then):
   1. Human habit, starting now: record tool and model on every `Launch usage` line. The `Assisted-by` commit line is already required.
