@@ -17,7 +17,7 @@ A long orchestrator session (2026-11-11 to 2026-11-12) closed #9, #10, #74, #60,
 - Low notes to route when the issues are groomed: `allow_schema_changes()` callers and the AST alias gap (#16, #17); engines must come from `create_db_engine` (#16, #17); `render_as_batch` for SQLite (#12 or #13, whichever first changes the schema); the decision record should name `exec_driver_sql` and the DBAPI cursor with `text()` (wording); Postgres CTE DML, READ COMMITTED pinning, the driver-message check (Deploy); the misleading "not a valid URL" text for a missing driver (Deploy task 4).
 
 ### After #11 closes
-- #11 is the fifth control issue, so **epoch batch 1** lands next, as one batch: #63 first, the kit edits (items 1 to 5, 8), #65 and #49 together, items 6 and 6b (contract-check in verify), #80, then item 7 (`KIT_VERSION` 1.10+socboard.2) and a new epoch-start record. Drafts, rulings and patches: `_docs/planning/epoch-batch-1/README.md`. Each protected diff needs the human's approval at landing.
+- #11 is the fifth control issue, so **epoch batch 1** lands next, as one batch: #63 first, the kit edits (items 1 to 5, 8), #65 and #49 together, items 6 and 6b (contract-check in verify), #80, then item 7 (`KIT_VERSION` 1.10+socboard.2) and a new epoch-start record. Drafts, rulings and patches: `_docs/archive/planning/epoch-batch-1/README.md`. Each protected diff needs the human's approval at landing.
 - Then **#12, #13, #14**, already checked ahead against the contract and #10's code, re-groomed and confirmed (hashes `b06f8f35…`, `a0b0f61c…`, `30807dfb…`); #13 and #14 are Heavy. #86 (ingest limits in the contract) is merged.
 - Supporting issues, in order: see `_docs/planning/roadmap-1-core.md`. Next among them: #59 (needs the human's browser check; a good one for Claude in the dev container), #75 then #31, #71 with #73, #54, #93 (next epoch batch).
 - **Deploy:** `_docs/planning/roadmap-3-deploy.md` (status next, 20 tasks, the seven decisions written in; the spec's Deploy part passes the definition of ready). Terraform on AWS.
@@ -86,4 +86,4 @@ none beyond those listed above.
 
 1. Ask the human whether they have re-read #11's decision record; then launch the Engineer for option B.
 2. Merge state: PR #97 (sweep 4 candidates, interim rule) and this hand-off PR are open.
-3. Sweep 4 is due by count after a few more closes; its candidates are in `_docs/planning/sweep-4-candidates.md` (PR #97).
+3. Sweep 4 is due by count after a few more closes; its candidates are in `_docs/archive/planning/sweep-4-candidates.md` (PR #97).

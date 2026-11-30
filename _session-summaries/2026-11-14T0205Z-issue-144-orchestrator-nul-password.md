@@ -65,7 +65,7 @@ The issue merged before its session summary was written: the session was waiting
 ## Unrelated problems noticed but not fixed
 
 - QA's Low risk: if the scrypt parameters are raised later, a NUL password and a wrong password could differ in timing for a user whose stored hash uses old parameters (the NUL path runs against the dummy hash's parameters). Recorded in the QA comment; no issue filed.
-- `make issue-close` checks only that a Close comment names a merge commit, not that the commit is on `origin`; #104, #114 and #120 were closed with merge commits that were then only in the human's local sandbox (since pushed). Recorded in `_docs/planning/deploy-coordination.md` (PR #157).
+- `make issue-close` checks only that a Close comment names a merge commit, not that the commit is on `origin`; #104, #114 and #120 were closed with merge commits that were then only in the human's local sandbox (since pushed). Recorded in `_docs/archive/planning/deploy-coordination.md` (PR #157).
 
 ## Follow-ups for the next session
 

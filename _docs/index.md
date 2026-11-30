@@ -15,7 +15,7 @@ Write once, link elsewhere: log entries link to stable decisions. The README hol
 
 A copy is allowed only if the reader would otherwise have to follow a link before acting, and the copy names its source and has a check or a named sync step. Otherwise, link.
 
-Word limits are defaults a project may change: README 300 words; this index 200 words plus one row per entry type. Project override: the README limit is 600 words, because it carries the product description; the index limit is unchanged.
+Word limits are defaults a project may change: README 300 words; this index 200 words plus one row per entry type. Project override: the README is the landing page and has no word limit of its own; detail lives in `_docs/reference/` (configuration, development, operations) and the README links to it. The index limit is unchanged.
 
 ## Entry types
 
@@ -37,15 +37,20 @@ By file. Add project manifests here.
 | Path | Canonical for | Status |
 |---|---|---|
 | `README.md` | What SOCBoard is and how to run it | Current |
+| `_docs/reference/configuration.md` | Every runtime variable, deployed mode, login and ingest limits, password reset, build arguments (a test checks the variable table against `socboard/settings.py`) | Current |
+| `_docs/reference/development.md` | Local development: install, run, mock and real backend, built site, Postgres, tests on Postgres | Current |
+| `_docs/reference/operations.md` | Smoke check, probe, container image, Compose stack, observability, on-call drill, stack and browser tests, publish, deploy to dev, promote to prod | Current |
+| `_docs/archive/` | Superseded working drafts, kept for history; see `_docs/archive/README.md` | Archived |
+| `aidevtools/` | Peer-review pathway and course material for the course this project was built for; removed when the review form closes (`aidevtools/REMOVAL.md`) | Temporary |
 | `AGENTS.md` | Instructions agents read first | Current |
 | `_docs/specs.md` | The product specification (problem, users, journeys, requirements, scope, invariants) | Current |
 | `_docs/planning/lovable-guidance.md` | How to generate and import the frontend base with Lovable | Current |
 | `_docs/planning/roadmap-4-devops.md` | Roadmap 4 (Phase 3 DevOps): the observability, alert and on-call plan, the decisions, the order and tracks, and the evidence each issue leaves (#285 to #301) | Proposed |
-| `_docs/planning/deploy-backlog-proposal.md` | Draft Deploy backlog (D1 to D23) for the human's approval: review of roadmap 3, issue drafts, the effect of #22, open questions and spec notes; no issue filed yet | Proposed |
-| `_docs/planning/deploy-coordination.md` | How Session A and Session B work the Deploy issues at the same time: roles, lanes and file ownership, claims, branches, shared files, merge order, the independent second QA, and message hygiene | Proposed |
-| `_docs/planning/deploy-draft/reviewer-brief.md` | Brief for an outside reviewer of the Deploy plan: what to read, what to judge, known gaps, reply format | Proposed |
-| `_docs/planning/deploy-draft/wave-2-issue-drafts.md` | Full draft bodies for Deploy wave 2 (D6a, D6b, D8, D9, D10, D15, D16, D17a to D17c, D18a, D18b, D21, D24); not filed | Proposed |
-| `_docs/planning/deploy-draft/spec-notes-a-b.patch` | The exact diff of spec notes A and B for `_docs/specs.md` (protected; the human commits it) | Proposed |
+| `_docs/archive/planning/deploy-backlog-proposal.md` | Draft Deploy backlog (D1 to D23) for the human's approval: review of roadmap 3, issue drafts, the effect of #22, open questions and spec notes; no issue filed yet | Archived |
+| `_docs/archive/planning/deploy-coordination.md` | How Session A and Session B work the Deploy issues at the same time: roles, lanes and file ownership, claims, branches, shared files, merge order, the independent second QA, and message hygiene | Archived |
+| `_docs/archive/planning/deploy-draft/reviewer-brief.md` | Brief for an outside reviewer of the Deploy plan: what to read, what to judge, known gaps, reply format | Archived |
+| `_docs/archive/planning/deploy-draft/wave-2-issue-drafts.md` | Full draft bodies for Deploy wave 2 (D6a, D6b, D8, D9, D10, D15, D16, D17a to D17c, D18a, D18b, D21, D24); not filed | Archived |
+| `_docs/archive/planning/deploy-draft/spec-notes-a-b.patch` | The exact diff of spec notes A and B for `_docs/specs.md` (protected; the human commits it) | Archived |
 | `_docs/vendor/ponytail/` | Verbatim copies of upstream `ponytail` (the Engineer's skill, `ponytail.md`) and `ponytail-review` at the pinned commit, with the licence; loaded by path, never auto-discovered (source: `_docs/records/2026-11-06T0024Z-source-ponytail.md`) | Current |
 | `_docs/team/reviewer.md` | The read-only Reviewer role (no longer launched since 2026-11-14; kept for a one-off review the human asks for) (project-owned, outside the kit; pointers in `.claude/agents/`, `.opencode/agents/` and `.kiro/agents/`; decisions: `_docs/decisions/2026-11-14T0953Z-drop-reviewer.md`, `_docs/decisions/2026-11-12T2300Z-ponytail-adopt.md`, `_docs/decisions/2026-11-10T0822Z-reviewer-role.md`) | Superseded |
 | `_docs/decisions/2026-11-12T2300Z-ponytail-adopt.md` | Why ponytail is used in normal work (the Engineer's skill and the Reviewer; the Reviewer part is superseded by `_docs/decisions/2026-11-14T0953Z-drop-reviewer.md`), how its benefit is measured for review (before and after, from `make ponytail-metrics` and the human's finding labels), and why the controlled trial was shelved | Current |

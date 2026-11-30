@@ -1,6 +1,6 @@
 # Lovable guidance (frontend base)
 
-How to generate the SOCBoard frontend base with [Lovable](https://lovable.dev) and keep it aligned with the project. The frontend is a React + TypeScript SPA (decision: `_docs/decisions/20261105T133030Z-stack-choice.md`); Lovable's default stack used to match it (React + Vite + TypeScript + Tailwind + shadcn/ui), but it no longer does: see "Update 2026-11-10" below. Requirements and invariants come from `_docs/specs.md`. The method behind this step is the development process (`_docs/planning/02_development.md`) and its worked example (`_docs/planning/02_development-example.md`).
+How to generate the SOCBoard frontend base with [Lovable](https://lovable.dev) and keep it aligned with the project. The frontend is a React + TypeScript SPA (decision: `_docs/decisions/20261105T133030Z-stack-choice.md`); Lovable's default stack used to match it (React + Vite + TypeScript + Tailwind + shadcn/ui), but it no longer does: see "Update 2026-11-10" below. Requirements and invariants come from `_docs/specs.md`. The method behind this step is the development process (`aidevtools/planning/02_development.md`) and its worked example (`aidevtools/planning/02_development-example.md`).
 
 Content below is informed by public Lovable documentation and write-ups; it was rephrased for compliance with licensing restrictions. Lovable changes often — verify the current export flow at [docs.lovable.dev](https://docs.lovable.dev/integrations/github) before relying on specifics.
 

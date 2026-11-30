@@ -1,9 +1,9 @@
 # Roadmap 3: Deploy
 
-Order and status only. Acceptance criteria live on the issues; open/closed is read from the tracker. Scope and reasons: `_docs/specs.md` (§3 journey 3, §4 Deploy stories, §5 invariants, §6 Phase 2). Method: `_docs/planning/03_deployment.md` (course material for this project, followed here). Roadmap 1 (Core) is `roadmap-1-core.md`; DevOps becomes roadmap 4.
+Order and status only. Acceptance criteria live on the issues; open/closed is read from the tracker. Scope and reasons: `_docs/specs.md` (§3 journey 3, §4 Deploy stories, §5 invariants, §6 Phase 2). Method: `aidevtools/planning/03_deployment.md` (course material for this project, followed here). Roadmap 1 (Core) is `roadmap-1-core.md`; DevOps becomes roadmap 4.
 
 - **Status:** in progress, near the end. See "Status at 2026-11-16" under Tasks; the tracker wins where they differ.
-- **Revision, 2026-11-13 (human-approved recommendations):** the task list below is superseded in detail by `_docs/planning/deploy-backlog-proposal.md` (D1 to D23). Changes: task 4 is split (Postgres support, then the append-only audit rule on Postgres); login and ingest limiting are added; task 3 gains the token secret and treats the poll interval as a build argument; #100 is a prerequisite of the image; the image build joins CI with the Dockerfile. Region: deployment `us-east-1` (the human's own account, home region `ap-southeast-2`). Wave 1 is filed: #139 (decision record), #140 (serve the build), #141 (deployed-mode settings), #142 (container bind opt-in), #143 (Postgres). Later items are filed as wave 1 progresses.
+- **Revision, 2026-11-13 (human-approved recommendations):** the task list below is superseded in detail by `_docs/archive/planning/deploy-backlog-proposal.md` (D1 to D23). Changes: task 4 is split (Postgres support, then the append-only audit rule on Postgres); login and ingest limiting are added; task 3 gains the token secret and treats the poll interval as a build argument; #100 is a prerequisite of the image; the image build joins CI with the Dockerfile. Region: deployment `us-east-1` (the human's own account, home region `ap-southeast-2`). Wave 1 is filed: #139 (decision record), #140 (serve the build), #141 (deployed-mode settings), #142 (container bind opt-in), #143 (Postgres). Later items are filed as wave 1 progresses.
 - **Goal:** SOCBoard runs from one container image with Postgres, starts with one Docker Compose command, is covered by integration and end-to-end tests, is reachable at a public HTTPS URL on AWS created by Terraform, and is deployed by CI/CD only when the tests pass.
 - **Who:** **CI** = GitHub Actions can run it; **Human** = needs the human (AWS account, `terraform apply`, GitHub settings, secrets); **Eng** = the Engineer in the sandbox (no Docker, Terraform, AWS credentials or push).
 
@@ -35,7 +35,7 @@ Order and status only. Acceptance criteria live on the issues; open/closed is re
   - Every cloud resource carries the tag `project=socboard`, and IAM conditions use it.
   - Nothing is proven until a real apply. Eng cannot run `plan` or `apply`, so CI runs `fmt` and `validate` and the human runs the first apply. Mark AWS-specific details unverified (`VERIFY:`) in the Terraform issues.
 
-## Tasks, in order (D-labels; the issue text is in `_docs/planning/deploy-backlog-proposal.md` and the draft files beside it)
+## Tasks, in order (D-labels; the issue text is in `_docs/archive/planning/deploy-backlog-proposal.md` and the draft files beside it)
 
 **Status at 2026-11-16** (read from `origin/main` and the tracker; it goes stale, the tracker wins)
 
@@ -49,7 +49,7 @@ Order and status only. Acceptance criteria live on the issues; open/closed is re
   5. #267 (deploy script `dev`/`prod` parameter) and #269 (manual promote with rollback), then one promote run: unlocks the manual production deploy.
   6. #240 (D23 runbook and teardown): after the first deploy, so its facts are real.
 - **Not needed for the rubric, kept at low priority:** #209 (read-only plan on pull requests), #307, #239 (D22b, deferred), #218. Step 9 (the snapshot check) blocks nothing.
-- **Lanes:** see the table in `_docs/planning/deploy-coordination.md`. DevOps (Phase 3) runs in parallel from `roadmap-4-devops.md`.
+- **Lanes:** see the table in `_docs/archive/planning/deploy-coordination.md`. DevOps (Phase 3) runs in parallel from `roadmap-4-devops.md`.
 
 Order and status only. An item with an issue number is filed; open or closed is read from the tracker. The earlier 20-task list is replaced by this one (changes and reasons: the proposal, sections 2 and 9). No item starts before the human approves its issue.
 
@@ -63,8 +63,8 @@ Order and status only. An item with an issue number is filed; open or closed is 
 - **Join:** **D21** smoke check (before D20); **D20** deploy script and first deploy (needs D6a, D6b, D7 to D9, #144, D14, D17c, D19, D21, #22); **D22a** deploy from CI; **D22b** Terraform apply from CI; **D23** deploy and teardown runbook; **D24** reset a seeded user's password.
 - **Needs #22:** D11, D12, D13 (via D11), D20. Everything else can start without it.
 - **Needs the human:** D0, D1 (approve), D4, D10, D11 and D21 (protected files), D15 to D17c (apply), D19, D20 (first run), D22a and D22b (variables, Environment approval), D23 (teardown).
-- **Draft bodies:** wave 1 in `deploy-draft/wave-1-issue-drafts.md` (filed); wave 2 (D6a, D6b, D8, D9, D10, D15, D16, D17a to D17c, D18a, D18b, D21, D24) in `deploy-draft/wave-2-issue-drafts.md` (not filed); D11 to D14, D19, D20, D22 and D23 are outlines in the proposal.
-- **Spec notes pending the human:** A (token secret in the secrets invariant) and B (poll interval is set at build): `deploy-draft/spec-notes-a-b.patch`.
+- **Draft bodies:** wave 1 in `_docs/archive/planning/deploy-draft/wave-1-issue-drafts.md` (filed); wave 2 (D6a, D6b, D8, D9, D10, D15, D16, D17a to D17c, D18a, D18b, D21, D24) in `_docs/archive/planning/deploy-draft/wave-2-issue-drafts.md` (not filed); D11 to D14, D19, D20, D22 and D23 are outlines in the proposal.
+- **Spec notes pending the human:** A (token secret in the secrets invariant) and B (poll interval is set at build): `_docs/archive/planning/deploy-draft/spec-notes-a-b.patch`.
 
-- **Not in this phase:** separate dev and production environments, promotion and rollback (DevOps, `_docs/planning/04_devops.md`); metrics, tracing, alerting; managed or replicated database, autoscaling, load balancing, high availability; custom domain; scheduled server stop; SSH access; synthetic alert generator and Lead reassignment (Should-haves); Target Enhancements. Login attempt limiting and ingest rate limiting are in this phase (D8 and D9; spec §4 Deploy stories).
+- **Not in this phase:** separate dev and production environments, promotion and rollback (DevOps, `aidevtools/planning/04_devops.md`); metrics, tracing, alerting; managed or replicated database, autoscaling, load balancing, high availability; custom domain; scheduled server stop; SSH access; synthetic alert generator and Lead reassignment (Should-haves); Target Enhancements. Login attempt limiting and ingest rate limiting are in this phase (D8 and D9; spec §4 Deploy stories).
 - **Archive when:** the public URL serves the app, the Compose `make` target starts the full system, `terraform plan` on `main` shows no changes after the human's apply, and a passing push to `main` deploys without manual steps.

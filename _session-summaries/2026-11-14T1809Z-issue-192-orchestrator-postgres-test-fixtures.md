@@ -39,7 +39,7 @@ unknown (role not asked)
 
 **What slowed you down (evidence):** the Postgres run waited on a protected workflow commit while the human was away, roughly two hours between the task file (`183d261`) and the human's commit (`5264497`); no local Postgres was installed to work around it, because I asked rather than read "continue" as approval.
 **What nearly went wrong or was blocked:** I first left #192 stopped at the human's merge and protected file without saying clearly enough that QA was waiting on the Postgres run; the human asked why it had stopped.
-**One proposed change (file, expected effect, measure):** `_docs/planning/deploy-coordination.md` rule 9: let a lane install a small database server into `.scratch/` (named, size-capped, deleted at the end of the issue) when CI is the only other way to run a database test. Expected effect: one CI round per fix instead of a wait on a protected workflow edit. Measure: hours between an issue's first push and its first database test run.
+**One proposed change (file, expected effect, measure):** `_docs/archive/planning/deploy-coordination.md` rule 9: let a lane install a small database server into `.scratch/` (named, size-capped, deleted at the end of the issue) when CI is the only other way to run a database test. Expected effect: one CI round per fix instead of a wait on a protected workflow edit. Measure: hours between an issue's first push and its first database test run.
 
 ## Launch usage
 

@@ -72,7 +72,7 @@ def test_every_deployed_setting_has_exactly_one_check():
 
 
 def test_the_readme_table_columns_match_the_list():
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    readme = (ROOT / "_docs" / "reference" / "configuration.md").read_text(encoding="utf-8")
     for setting in settings.SETTINGS:
         row = next(line for line in readme.splitlines() if line.startswith(f"| `{setting.name}` |"))
         cells = [cell.strip() for cell in row.split("|")[2:4]]
@@ -88,7 +88,7 @@ def test_the_preflight_takes_its_required_names_from_the_list():
 
 
 def test_the_readme_documents_exactly_the_listed_names():
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    readme = (ROOT / "_docs" / "reference" / "configuration.md").read_text(encoding="utf-8")
     for name in NAMES:
         assert f"| `{name}` |" in readme, name
     documented = set(re.findall(r"SOCBOARD_[A-Z0-9_]+", readme))
@@ -96,7 +96,7 @@ def test_the_readme_documents_exactly_the_listed_names():
 
 
 def test_build_arguments_are_in_the_readme_and_not_runtime_variables():
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    readme = (ROOT / "_docs" / "reference" / "configuration.md").read_text(encoding="utf-8")
     build_line = next(line for line in readme.splitlines() if line.startswith("Build arguments, not runtime variables"))
     for name in BUILD_ARGUMENTS:
         assert f"`{name}`" in build_line

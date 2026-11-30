@@ -50,7 +50,7 @@ Engineer: 8 launches. QA first launch: 7 launches (FAIL at `5aa3272`; PASS at `1
 ## Decisions made by the human
 
 - Approved the issue's Decision record section as written, including Postgres 16 (Orchestrator comment https://github.com/andrew-chung-au/socboard/issues/139#issuecomment-6865879093).
-- Region: `us-east-1`, the human's own account (home region `ap-southeast-2`), no organisation-policy check (in the session, recorded in `_docs/planning/deploy-backlog-proposal.md`).
+- Region: `us-east-1`, the human's own account (home region `ap-southeast-2`), no organisation-policy check (in the session, recorded in `_docs/archive/planning/deploy-backlog-proposal.md`).
 - After two second-launch FAILs, option 1 (restructure the never-hold table), and the stopping rule that a Medium-or-higher finding fails the Heavy second launch while Lows are reported (https://github.com/andrew-chung-au/socboard/issues/139#issuecomment-6869773094; the steering sentence is PR #161). An earlier comment that recorded this decision from a message meant for the other session was corrected (https://github.com/andrew-chung-au/socboard/issues/139#issuecomment-6867105416).
 - Applying the first Reviewer report's six findings, under the human's blanket approval of the orchestrator's recommendations (https://github.com/andrew-chung-au/socboard/issues/139#issuecomment-6869999175), with finding 4 later corrected back to the body's wording.
 - Second Reviewer report, finding 1: **option A** (2026-11-14): the snapshot schedule and its role move to #162; decision 10 unchanged. #156 and #162 were updated to match (Confirm comments on each). Findings 2 and 3 and the smaller point applied as wording.

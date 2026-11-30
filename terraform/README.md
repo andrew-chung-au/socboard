@@ -2,13 +2,13 @@
 
 `state/` defines one private S3 bucket in `us-east-1` that later holds Terraform state. The human applies it once. An agent never runs `apply`, `destroy` or any step below.
 
-**Status: not yet run.** Terraform and AWS were not available when this was written, so `fmt` and `validate` have run only in CI (the `terraform check` workflow, #155). Every "Expected" line below is what the author expects, not something seen. Every argument name in `state/main.tf` carries a `VERIFY:` comment until the first apply (Deploy item D19).
+**Status: applied on 2026-11-15/16.** The results of that first apply are recorded in [`_human-tasks/2026-11-15T0055Z-human-task-207-engineer-first-apply-part-a.md`](../_human-tasks/2026-11-15T0055Z-human-task-207-engineer-first-apply-part-a.md). The "Expected" lines below were written before the apply, as what the author expected; the task file's result table says what was seen. `VERIFY:` comments in `state/main.tf` mark arguments that were settled by that apply, as the table records.
 
 ## Terraform version
 
 `terraform/.terraform-version` holds the one version: `1.17.2`. `VERIFY:` how it was chosen: on 2026-11-13 the newest non-prerelease tag in the `hashicorp/terraform` GitHub releases list was v1.17.2 (published 2026-11-11), and native S3 locking (`use_lockfile`) has been generally available since 1.11 (from web sources, not from running it). `state/main.tf` repeats only the lower bound `>= 1.11.0`.
 
-## Steps for the human (not yet run)
+## Steps for the human (run 2026-11-15/16)
 
 Run each step in `terraform/state/` with AWS credentials for your own account in your shell (never in a file in this repository).
 
@@ -48,7 +48,7 @@ No outputs, no secrets, no KMS key. The bucket name is a variable so that no AWS
 
 `ci-access/` defines what a GitHub Actions job may do in AWS: one OIDC identity provider and three roles. **The human applies it, and only the human**: an agent never runs `init`, `plan`, `apply` or `destroy`, and CI never applies it (Deploy decision 10), so CI cannot widen its own permissions. Apply it after `state/`. It does not depend on `iam-and-budgets/` being applied first, because the apply role names the instance role by its ARN only.
 
-**Status: not yet run.** Terraform and AWS were not available when this was written, so `fmt` and `validate` have run only in CI. Every "Expected" line below is what the author expects, not something seen. Every AWS argument and behaviour in `ci-access/*.tf` carries a `VERIFY:` comment until the first apply (Deploy item D19). Decision record: `_docs/decisions/2026-11-14T0928Z-ci-oidc-roles.md` (approved).
+**Status: applied on 2026-11-15/16**, with the branch-refusal check in [`_human-tasks/2026-11-14T0928Z-human-task-156-engineer-ci-access-apply-and-branch-check.md`](../_human-tasks/2026-11-14T0928Z-human-task-156-engineer-ci-access-apply-and-branch-check.md) and the apply in [`_human-tasks/2026-11-15T0055Z-human-task-207-engineer-first-apply-part-a.md`](../_human-tasks/2026-11-15T0055Z-human-task-207-engineer-first-apply-part-a.md). The "Expected" lines below were written before the apply; the result tables say what was seen. `VERIFY:` comments in `ci-access/*.tf` mark behaviour settled by that apply. The prod-access re-apply (#268) is in its own task file, and its rows are not all filled in. Decision record: `_docs/decisions/2026-11-14T0928Z-ci-oidc-roles.md` (approved).
 
 ### What it creates
 
@@ -76,7 +76,7 @@ No outputs, no secrets, no KMS key. The bucket name is a variable so that no AWS
 
 The plan workflow also needs the repository secret `AWS_PLAN_ROLE_ID`: the plan role's unique ID (it starts `AROA`; the deploy role's is `AWS_DEPLOY_ROLE_ID`, under Prod access). It is not an output of this part. The credentials action prints the role's unique ID in the log, and GitHub masks only values registered as secrets, so a step before the credentials step masks this one (#209); the plan job fails with a fixed message if the secret is empty. Set it without printing it: `aws iam get-role --profile socboard --role-name socboard-ci-plan --query Role.RoleId --output text | gh secret set AWS_PLAN_ROLE_ID --repo andrew-chung-au/socboard`. A recreated role gets a new unique ID, so set the secret again after any recreate.
 
-### Steps for the human (not yet run)
+### Steps for the human (run 2026-11-15/16)
 
 Run each step in `terraform/ci-access/` with AWS credentials for your own account in your shell (never in a file in this repository). The state bucket from `state/` must already exist.
 
@@ -107,7 +107,7 @@ Prod is a second Compose stack on the same server (`_docs/decisions/2026-11-15T1
 - **One role serves both stacks, so AWS cannot tell a dev job from a prod job.** The deploy script's environment parameter picks the stack, not the role. The gate on prod is the `deploy-prod` Environment's required reviewer, which applies only to a job that names it. Like `deploy`, its branch limit (`main` only) is a GitHub setting, not AWS: a missing rule means any branch that names `deploy-prod` can assume the role.
 - **Masking the role's unique ID.** The credentials action prints it (it starts `AROA`) in clear, and GitHub masks only registered values. Both Environments use the same role, so one repository secret, `AWS_DEPLOY_ROLE_ID`, covers both (step 5 of the task file). A workflow masks it only if it references the secret before the credentials step; that edit is in the workflows, not here. The promote workflow (#269, `.github/workflows/promote-prod.yml`) has that step; the dev deploy workflow (#238) gets it from the Compose and CI lane (the handover comment on #238). A trust change in place keeps the role's ID (`VERIFY:`).
 - **Already done by the maintainer, 2026-11-16:** the empty secret `socboard/app-prod` and the Environment `deploy-prod` (reviewer: the maintainer, administrators not exempt through `can_admins_bypass`, branches limited to `main`). `can_admins_bypass` is verified as the GitHub field name (maintainer, 2026-11-16).
-- **Steps for the human (not yet run):** the re-apply of this part (plan first; expected `Plan: 0 to add, 1 to change, 0 to destroy.`, the role `socboard-ci-deploy`'s trust in place), the masking secret and the refused-branch check are step-by-step in `_human-tasks/2026-11-15T2328Z-human-task-268-engineer-prod-access-apply.md`, steps 3, 5 and 6. If the first apply (above) has not run yet, it already includes this change and its counts stay as written.
+- **Steps for the human (applied before the first prod deploy on 2026-11-17; the result rows of the task file named here were not filled in, and the prod deploy's own record is `_human-tasks/2026-11-17T0030Z-human-task-267-engineer-first-prod-deploy.md`):** the re-apply of this part (plan first; expected `Plan: 0 to add, 1 to change, 0 to destroy.`, the role `socboard-ci-deploy`'s trust in place), the masking secret and the refused-branch check are step-by-step in `_human-tasks/2026-11-15T2328Z-human-task-268-engineer-prod-access-apply.md`, steps 3, 5 and 6. If the first apply (above) has not run yet, it already includes this change and its counts stay as written.
 - **Evidence for reviewers:** the result table in that task file, and the refused-branch run and its positive-control run, linked there by run URL. Not yet run, so both are empty (`NOT CHECKED`). The URLs of a deployed server are not live after teardown; the runs and the file are.
 
 ### Teardown (the human's step, destructive)
@@ -125,7 +125,7 @@ Destroy this part after D17b's server part, because the CI roles are what CI use
 
 `iam-and-budgets/` defines the instance role and profile, the daily snapshot schedule of the data volume with its execution role, and three budget notifications. **The human applies it, and only the human**: an agent never runs `init`, `plan`, `apply` or `destroy`, and CI never applies it (Deploy decision 10). Apply it after `state/` and **before D17b** (the server part, issue #199, `server/` below), which needs its output.
 
-**Status: not yet run.** Terraform and AWS were not available when this was written, so `fmt` and `validate` have run only in CI. Every "Expected" line below is what the author expects, not something seen. Every AWS argument and behaviour in `iam-and-budgets/main.tf` carries a `VERIFY:` comment until the first apply (Deploy item D19). Decision record: `_docs/decisions/2026-11-14T0907Z-instance-iam-snapshots-budgets.md` (approved).
+**Status: applied on 2026-11-15/16** ([`_human-tasks/2026-11-15T0055Z-human-task-207-engineer-first-apply-part-a.md`](../_human-tasks/2026-11-15T0055Z-human-task-207-engineer-first-apply-part-a.md)). The "Expected" lines below were written before the apply; the result table says what was seen. `VERIFY:` comments in `iam-and-budgets/main.tf` mark behaviour settled by that apply. Decision record: `_docs/decisions/2026-11-14T0907Z-instance-iam-snapshots-budgets.md` (approved).
 
 ### What it creates
 
@@ -143,7 +143,7 @@ Destroy this part after D17b's server part, because the CI roles are what CI use
 
 A later change to the instance's permissions, the snapshot schedule or its retention is a manual apply by the human here; CI cannot do it. This is the price of keeping every IAM resource out of CI's reach. For #156 (D16): the CI apply role's deny must cover `iam:*` (including the roles `socboard-instance` and `socboard-snapshot`), `dlm:*`, `budgets:*` and, if CI holds EC2 rights, `ec2:DeleteSnapshot`, so CI cannot shorten retention or change the budget address. #156 allows one exception: the apply role may pass `socboard-instance` to `ec2.amazonaws.com` (`iam:PassRole`), and nothing else on that role.
 
-### Steps for the human (not yet run)
+### Steps for the human (run 2026-11-15/16)
 
 Run each step in `terraform/iam-and-budgets/` with AWS credentials for your own account in your shell (never in a file in this repository). The state bucket from `state/` must already exist, and you create the Secrets Manager secret yourself, outside Terraform.
 
@@ -166,7 +166,7 @@ Later `init` runs need the same `-backend-config="bucket=<name>"` argument.
 
 The inline policy `read-app-secret` allows `secretsmanager:GetSecretValue` on exactly two ARNs: `app_secret_arn` (dev's `socboard/app`) and the new required variable `app_prod_secret_arn` (`socboard/app-prod`, prod's). The variable accepts only the exact secret name in `us-east-1` (name, dash, the six characters Secrets Manager adds), so a wildcard, another region, `socboard/app` and the same ARN twice are refused. No other statement, action or resource is added, and no secret is read, held or output. Nothing in this part creates the secret: the maintainer created it, empty, on 2026-11-16 (its value is set by the prod deploy issue). Decision record: `_docs/decisions/2026-11-15T2328Z-prod-deploy-trust-and-secret.md` (proposed).
 
-- **Steps for the human (not yet run):** put the secret's ARN in `terraform.tfvars` as `app_prod_secret_arn` (without printing it), then re-apply this part (plan first; expected `Plan: 0 to add, 1 to change, 0 to destroy.`, the inline policy in place, `VERIFY:`): `_human-tasks/2026-11-15T2328Z-human-task-268-engineer-prod-access-apply.md`, steps 1 and 2. If the first apply (above) has not run yet, set the variable in its step 1 and its counts stay as written.
+- **Steps for the human (applied before the first prod deploy on 2026-11-17; the result rows of the task file named here were not filled in, and the prod deploy's own record is `_human-tasks/2026-11-17T0030Z-human-task-267-engineer-first-prod-deploy.md`):** put the secret's ARN in `terraform.tfvars` as `app_prod_secret_arn` (without printing it), then re-apply this part (plan first; expected `Plan: 0 to add, 1 to change, 0 to destroy.`, the inline policy in place, `VERIFY:`): `_human-tasks/2026-11-15T2328Z-human-task-268-engineer-prod-access-apply.md`, steps 1 and 2. If the first apply (above) has not run yet, set the variable in its step 1 and its counts stay as written.
 - **Evidence for reviewers:** the result table in that task file (rows 1 and 2). Not yet run, so the apply row is empty (`NOT CHECKED`).
 
 ### Teardown (the human's step, destructive)
@@ -184,7 +184,7 @@ Destroy in this order, because the state bucket holds this part's state: D17b's 
 
 `server/` defines the one server: an EC2 instance (Ubuntu 24.04 LTS, x86_64) in the default VPC of `us-east-1`, its Elastic IP, its security group and its encrypted data volume. **The human applies it first** (Deploy item D19), after `state/`, `iam-and-budgets/` and `ci-access/`; later CI applies it on `main` with the apply role (D22b). An agent never runs `init` against the backend, `plan`, `apply` or `destroy` here.
 
-**Status: not yet run against AWS.** `fmt`, `validate` and `terraform test` (mock provider, no credential) ran locally with Terraform 1.17.2 and run in the `terraform check` workflow. Nothing has been planned or applied, so every "Expected" line below is what the author expects, not something seen, and every AWS behaviour in `server/*.tf` carries a `VERIFY:` comment until D19. Decision record: `_docs/decisions/2026-11-14T1742Z-server-instance-network-volume.md`.
+**Status: applied on 2026-11-15/16, and the instance replaced on 2026-11-16 with the hardened bootstrap** ([first apply](../_human-tasks/2026-11-15T0055Z-human-task-207-engineer-first-apply-part-a.md), [the replacement](../_human-tasks/2026-11-16T0033Z-human-task-236-engineer-first-apply-part-b.md)). Offline, `fmt`, `validate` and `terraform test` (mock provider, no credential) run in the `terraform check` workflow and need no AWS account. The "Expected" lines below were written before the apply; the task files' result tables say what was seen. Decision record: `_docs/decisions/2026-11-14T1742Z-server-instance-network-volume.md`.
 
 ### What it creates
 
@@ -203,7 +203,7 @@ Every variable has a default, so no variable file is needed.
 - **User data never holds a secret.** The user data is the bootstrap (`server/bootstrap.sh.tftpl`), which holds none. The CI plan role can read an instance's user data (`ec2:Describe*`), so a secret placed there is readable by every pull request run. The application reads its secret from Secrets Manager at run time.
 - **No default VPC?** This part uses the default VPC and its default subnet in the chosen zone, and the CI apply role cannot create network resources. If the account has no default VPC in `us-east-1`, the human creates one (step 1).
 
-### Steps for the human (not yet run)
+### Steps for the human (run 2026-11-15/16)
 
 Run each step in `terraform/server/` with AWS credentials for your own account in your shell (never in a file in this repository). `state/`, `iam-and-budgets/` and `ci-access/` must already be applied.
 
@@ -633,7 +633,7 @@ Nothing separate: the bootstrap goes with the instance (server teardown above). 
 
 `server/deploy_document.tf` creates one Systems Manager document, `socboard-deploy` (type `Command`), whose content is `server/socboard-deploy.sh` as written (issue #237, Deploy item D20). It has two parameters (issue #267). `digest` is an image digest (`sha256:` and 64 lower-case hex digits). `environment` is the stack to deploy to: pattern `^(dev|prod)$`, default `dev`, so a call that sends only a digest is a dev run. Systems Manager checks both patterns at `SendCommand`, and the script checks both again (a pattern is not applied when the script is run another way; the script's check is a `case` on the whole value). Changing the document from one parameter to two is an update in place: `terraform plan` of `server/` shows one resource changed (`aws_ssm_document.deploy`) and nothing replaced, because the instance's user data is untouched.
 
-**Status: dev's first run happened on 2026-11-16 (CI run 43979237337). Prod's first run has not happened.** Merging does not deploy to prod: the first prod run is the human's step, by `_human-tasks/*-human-task-267-engineer-first-prod-deploy.md` (every result row of that file is `NOT CHECKED` until the person records it). `terraform test` (mock provider) checks the document's shape, and the script is tested offline with stub programs (`tests/test_deploy_script.py`). The prod branch of the script has been run only against stubs, so every AWS and Ubuntu detail of it carries `VERIFY:` in the files until that run.
+**Status: dev's first run happened on 2026-11-16 (CI run 43979237337), and prod's on 2026-11-17 (the maintainer, recorded in `_human-tasks/2026-11-17T0030Z-human-task-267-engineer-first-prod-deploy.md`, 10 rows PASS).** Merging does not deploy to prod: a prod run is the manual promote workflow. `terraform test` (mock provider) checks the document's shape, and the script is tested offline with stub programs (`tests/test_deploy_script.py`). The prod branch was first run on the real server on 2026-11-17; a `VERIFY:` comment that the task file's table does not settle is still open.
 
 **The two stacks** run on the same server. The script holds one fixed table, keyed by the checked name; nothing in it is read from the environment, the document or the arguments but that name. The values, as the script uses them:
 

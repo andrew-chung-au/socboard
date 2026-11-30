@@ -2,7 +2,7 @@
 
 PM proposal only. Nothing is filed and no tracked file is edited. Replaces v2. Questions and spec notes: `.scratch/readiness-and-questions-v3.md`.
 
-Order and status only. Acceptance criteria live on the issues. Scope and reasons: `_docs/specs.md` §6 (outline only). Method: `_docs/planning/03_deployment.md` (course material for this project, followed here).
+Order and status only. Acceptance criteria live on the issues. Scope and reasons: `_docs/specs.md` §6 (outline only). Method: `aidevtools/planning/03_deployment.md` (course material for this project, followed here).
 
 - **Status:** later (starts when Core ends). **Provisional:** the spec's Deploy part has no journey and no requirements yet, so no issue below is filed until the human approves the spec notes and the deploy decision record.
 - **Goal:** SOCBoard runs from one container image with Postgres, starts with one Docker Compose command, is covered by integration and end-to-end tests, is reachable at a public HTTPS URL on AWS created by Terraform, and is deployed by CI/CD only when the tests pass.
@@ -57,5 +57,5 @@ Order and status only. Acceptance criteria live on the issues. Scope and reasons
 20. **Write the deploy and teardown runbook.** How to deploy, where the URL is, how reviewers get credentials, the requirements above, and ordered deletion of every cloud resource (server, then CI access, then snapshots and secrets, state bucket last). Needs: tasks 16, 19. Who: Eng; Human performs the teardown when wanted.
 
 - **Needs the human:** 1, 6, 7 (local Docker check), 12 to 14 (apply), 16, 17 (first run), 19 (variables, approval), 20 (teardown). **CI can run:** 2 to 5, 7 to 11, the checks and plan in 15, 18, and the pipeline in 19.
-- **Not in this phase:** separate dev and production environments, promotion and rollback (DevOps, `_docs/planning/04_devops.md`); metrics, tracing, alerting; managed or replicated database, autoscaling, load balancing, high availability; custom domain; scheduled server stop; synthetic alert generator and Lead reassignment (Should-haves); Target Enhancements.
+- **Not in this phase:** separate dev and production environments, promotion and rollback (DevOps, `aidevtools/planning/04_devops.md`); metrics, tracing, alerting; managed or replicated database, autoscaling, load balancing, high availability; custom domain; scheduled server stop; synthetic alert generator and Lead reassignment (Should-haves); Target Enhancements.
 - **Archive when:** the public URL serves the app, the Compose `make` target starts the full system, `terraform plan` on `main` shows no changes after the human's apply, and a passing push to `main` deploys without manual steps.

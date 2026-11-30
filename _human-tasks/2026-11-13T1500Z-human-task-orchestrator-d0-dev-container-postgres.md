@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Give the dev container a throwaway Postgres service named `db`, so the Postgres work (D5a onward) can be tried quickly while CI stays the evidence of record. Issue: none yet (D0 is a sitting, not an Engineer issue; see `_docs/planning/deploy-backlog-proposal.md`, D0). Do it between issues, after the D4 issue (#142) and before D5a (#143); do not do it while an Engineer launch is in progress.
+Give the dev container a throwaway Postgres service named `db`, so the Postgres work (D5a onward) can be tried quickly while CI stays the evidence of record. Issue: none yet (D0 is a sitting, not an Engineer issue; see `_docs/archive/planning/deploy-backlog-proposal.md`, D0). Do it between issues, after the D4 issue (#142) and before D5a (#143); do not do it while an Engineer launch is in progress.
 
 ## Where to run it
 
