@@ -1,0 +1,471 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Open queue — SOCBoard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#0F766E',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#CCFBF1',
+        'light-on-primary-container': '#115E59',
+        'light-secondary': '#475569',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E2E8F0',
+        'light-on-secondary-container': '#1E293B',
+        'light-background': '#E9EEF2',
+        'light-on-background': '#111827',
+        'light-surface': '#F3F6F8',
+        'light-surface-container-lowest': '#F8FAFC',
+        'light-surface-container-low': '#EDF1F5',
+        'light-surface-container': '#E2E8EE',
+        'light-surface-container-high': '#D7DFE7',
+        'light-surface-container-highest': '#CBD5E1',
+        'light-on-surface': '#111827',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#CBD5E1',
+        'light-error': '#DC2626',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEE2E2',
+        'light-on-error-container': '#991B1B',
+        'light-warning': '#B45309',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FEF3C7',
+        'light-on-warning-container': '#92400E',
+        'light-critical': '#DC2626',
+        'light-on-critical': '#FFFFFF',
+        'light-critical-container': '#FEE2E2',
+        'light-on-critical-container': '#991B1B',
+        'light-high': '#C2410C',
+        'light-on-high': '#FFFFFF',
+        'light-high-container': '#FFEDD5',
+        'light-on-high-container': '#9A3412',
+        'light-medium': '#B45309',
+        'light-on-medium': '#FFFFFF',
+        'light-medium-container': '#FEF3C7',
+        'light-on-medium-container': '#92400E',
+        'light-low': '#1D4ED8',
+        'light-on-low': '#FFFFFF',
+        'light-low-container': '#DBEAFE',
+        'light-on-low-container': '#1E40AF',
+        'dark-primary': '#2DD4BF',
+        'dark-on-primary': '#061E1B',
+        'dark-primary-container': '#0F2F2C',
+        'dark-on-primary-container': '#2DD4BF',
+        'dark-secondary': '#94A3B8',
+        'dark-on-secondary': '#0E1217',
+        'dark-secondary-container': '#1E2532',
+        'dark-on-secondary-container': '#CBD5E1',
+        'dark-background': '#0E1217',
+        'dark-on-background': '#E6EDF3',
+        'dark-surface': '#141921',
+        'dark-surface-container-lowest': '#0B0E12',
+        'dark-surface-container-low': '#181E28',
+        'dark-surface-container': '#1E2532',
+        'dark-surface-container-high': '#252E3D',
+        'dark-surface-container-highest': '#2E384A',
+        'dark-on-surface': '#E6EDF3',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#334155',
+        'dark-outline-variant': '#222B38',
+        'dark-error': '#F87171',
+        'dark-on-error': '#0E1217',
+        'dark-error-container': '#2B1418',
+        'dark-on-error-container': '#FCA5A5',
+        'dark-warning': '#FBBF24',
+        'dark-on-warning': '#0E1217',
+        'dark-warning-container': '#27200D',
+        'dark-on-warning-container': '#FDE68A',
+        'dark-critical': '#F87171',
+        'dark-on-critical': '#0E1217',
+        'dark-critical-container': '#2B1418',
+        'dark-on-critical-container': '#FCA5A5',
+        'dark-high': '#FB923C',
+        'dark-on-high': '#0E1217',
+        'dark-high-container': '#2B1B10',
+        'dark-on-high-container': '#FDBA74',
+        'dark-medium': '#FBBF24',
+        'dark-on-medium': '#0E1217',
+        'dark-medium-container': '#27200D',
+        'dark-on-medium-container': '#FDE68A',
+        'dark-low': '#60A5FA',
+        'dark-on-low': '#0E1217',
+        'dark-low-container': '#112035',
+        'dark-on-low-container': '#93C5FD',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'DEFAULT': '4px',
+        'md': '4px',
+        'lg': '4px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"IBM Plex Sans"', 'sans-serif'],
+        'title': ['"IBM Plex Sans"', 'sans-serif'],
+        'body': ['"IBM Plex Sans"', 'sans-serif'],
+        'label': ['"IBM Plex Sans"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '22px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.7px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '18px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '150ms',
+        'surface-exit': '100ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'ease-out',
+        'surface-exit': 'ease-in',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Top App Bar -->
+    <header class="bg-light-surface dark:bg-dark-surface border-b border-light-outline-variant dark:border-dark-outline-variant">
+      <div class="max-w-[1392px] mx-auto px-page-margin h-14 flex items-center justify-between gap-lg">
+        <div class="flex items-center gap-2xl">
+          <a href="#" class="flex items-center gap-sm rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface dark:focus-visible:ring-offset-dark-surface">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">shield</span>
+            </span>
+            <span class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">SOCBoard</span>
+          </a>
+
+          <nav aria-label="Primary" class="flex items-center gap-xs">
+            <a href="#" aria-current="page" class="px-md py-xs rounded-sm bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary">
+              <span data-design-text-token="label-lg">Queue</span>
+            </a>
+            <a href="#" class="px-md py-xs rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-lg transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary">
+              <span data-design-text-token="label-lg">Closed</span>
+            </a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-md">
+          <div class="hidden sm:flex items-center gap-sm px-md py-xs rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+            <span class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-sm">Alex Rivera</span>
+            <span class="text-light-outline dark:text-dark-outline" aria-hidden="true">·</span>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">analyst-a - Analyst</span>
+          </div>
+
+          <!-- COMPONENT: button-icon -->
+          <button id="theme-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle dark mode" class="inline-flex items-center justify-center p-sm rounded-sm bg-light-surface dark:bg-dark-surface text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface dark:focus-visible:ring-offset-dark-surface">
+            <span id="theme-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">light_mode</span>
+          </button>
+
+          <!-- COMPONENT: button-with-icon -->
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-xs px-md py-sm rounded-sm bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface dark:focus-visible:ring-offset-dark-surface">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">logout</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Sign out</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 w-full max-w-[1392px] mx-auto px-page-margin py-xl flex flex-col gap-xl">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-md">
+        <div class="flex items-center gap-md">
+          <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-lg">Open queue</h1>
+          <span id="queue-count" data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center px-sm py-xs rounded-sm border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface font-mono tabular-nums">
+            <span class="font-mono text-mono-sm" data-design-text-token="mono-sm">8</span>
+          </span>
+        </div>
+
+        <!-- Segmented Filter -->
+        <div role="group" aria-label="Queue ownership filter" class="inline-flex items-center p-xs rounded-sm bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant self-start sm:self-auto">
+          <button type="button" data-filter="all" aria-pressed="true" class="filter-btn px-md py-xs rounded-sm bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary">
+            <span data-design-text-token="label-md">All</span>
+          </button>
+          <button type="button" data-filter="mine" aria-pressed="false" class="filter-btn px-md py-xs rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary">
+            <span data-design-text-token="label-md">Mine</span>
+          </button>
+          <button type="button" data-filter="unclaimed" aria-pressed="false" class="filter-btn px-md py-xs rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary">
+            <span data-design-text-token="label-md">Unclaimed</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Dense Data Table -->
+      <!-- COMPONENT: table-standard -->
+      <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full overflow-x-auto rounded-sm bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-light-surface-container-low dark:bg-dark-surface-container-low border-b border-light-outline-variant dark:border-dark-outline-variant">
+              <th scope="col" class="px-md py-sm font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap"><span data-design-text-token="label-sm">Severity</span></th>
+              <th scope="col" class="px-md py-sm font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant"><span data-design-text-token="label-sm">Title</span></th>
+              <th scope="col" class="px-md py-sm font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap"><span data-design-text-token="label-sm">Type</span></th>
+              <th scope="col" class="px-md py-sm font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap"><span data-design-text-token="label-sm">Asset</span></th>
+              <th scope="col" class="px-md py-sm font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap"><span data-design-text-token="label-sm">Age</span></th>
+              <th scope="col" class="px-md py-sm font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap"><span data-design-text-token="label-sm">Owner</span></th>
+              <th scope="col" class="px-md py-sm font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap"><span data-design-text-token="label-sm">Status</span></th>
+            </tr>
+          </thead>
+          <tbody id="queue-tbody" class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+            <tr data-owner="analyst-a" tabindex="0" class="hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary cursor-pointer transition-colors duration-state-change">
+              <td class="px-md py-sm whitespace-nowrap">
+                <span data-component-id="badge-severity-critical" data-component-type="badge" data-component-variant="critical" class="inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-light-critical-container dark:bg-dark-critical-container text-light-on-critical-container dark:text-dark-on-critical-container border border-light-critical/30 dark:border-dark-critical/30">
+                  <svg class="w-3 h-3 shrink-0" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M6 1L10.5 5.5H1.5L6 1ZM6 5.5L10.5 10H1.5L6 5.5Z"></path></svg>
+                  <span class="font-label text-label-md" data-design-text-token="label-md">Critical</span>
+                </span>
+              </td>
+              <td class="px-md py-sm font-body text-body-md text-light-on-surface dark:text-dark-on-surface"><span data-design-text-token="body-md">Credential dumping via LSASS access</span></td>
+              <td class="px-md py-sm font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap"><span data-design-text-token="mono-sm">credential_access</span></td>
+              <td class="px-md py-sm font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface whitespace-nowrap"><span data-design-text-token="mono-sm">dc-prod-01</span></td>
+              <td class="px-md py-sm font-mono text-mono-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap"><span data-design-text-token="mono-sm">14m</span></td>
+              <td class="px-md py-sm font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface whitespace-nowrap"><span data-design-text-token="mono-sm">analyst-a</span></td>
+              <td class="px-md py-sm whitespace-nowrap">
+                <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-sm py-xs rounded-sm bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container border border-light-outline-variant dark:border-dark-outline-variant">
+                  <span class="font-label text-label-md" data-design-text-token="label-md">Investigating</span>
+                </span>
+              </td>
+            </tr>
+
+            <tr data-owner="Unclaimed" tabindex="0" class="hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary cursor-pointer transition-colors duration-state-change">
+              <td class="px-md py-sm whitespace-nowrap">
+                <span data-component-id="badge-severity-critical" data-component-type="badge" data-component-variant="critical" class="inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-light-critical-container dark:bg-dark-critical-container text-light-on-critical-container dark:text-dark-on-critical-container border border-light-critical/30 dark:border-dark-critical/30">
+                  <svg class="w-3 h-3 shrink-0" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M6 1L10.5 5.5H1.5L6 1ZM6 5.5L10.5 10H1.5L6 5.5Z"></path></svg>
+                  <span class="font-label text-label-md" data-design-text-token="label-md">Critical</span>
+                </span>
+              </td>
+              <td class="px-md py-sm font-body text-body-md text-light-on-surface dark:text-dark-on-surface"><span data-design-text-token="body-md">Ransomware precursor on file server</span></td>
+              <td class="px-md py-sm font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap"><span data-design-text-token="mono-sm">malware_detection</span></td>
+              <td class="px-md py-sm font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface whitespace-nowrap"><span data-design-text-token="mono-sm">fs-corp-04</span></td>
+              <td class="px-md py-sm font-mono text-mono-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap"><span data-design-text-token="mono-sm">28m</span></td>
+              <td class="px-md py-sm font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap"><span data-design-text-token="body-sm">Unclaimed</span></td>
+              <td class="px-md py-sm whitespace-nowrap">
+                <span data-component-id="badge-status-neutral" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-sm py-xs rounded-sm bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant">
+                  <span class="font-label text-label-md" data-design-text-token="label-md">New</span>
+                </span>
+              </td>
+            </tr>
+
+            <tr data-owner="analyst-b" tabindex="0" class="hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary cursor-pointer transition-colors duration-state-change">
+              <td class="px-md py-sm whitespace-nowrap">
+                <span data-component-id="badge-severity-high" data-component-type="badge" data-component-variant="high" class="inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-light-high-container dark:bg-dark-high-container text-light-on-high-container dark:text-dark-on-high-container border border-light-high/30 dark:border-dark-high/30">
+                  <svg class="w-3 h-3 shrink-0" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M6 2L10.5 9.5H1.5L6 2Z"></path></svg>
+                  <span class="font-label text-label-md" data-design-text-token="label-md">High</span>
+                </span>
+              </td>
+              <td class="px-md py-sm font-body text-body-md text-light-on-surface dark:text-dark-on-surface"><span data-design-text-token="body-md">Outbound traffic spike to rare host</span></td>
+              <td class="px-md py-sm font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap"><span data-design-text-token="mono-sm">unusual_network_traffic</span></td>
+              <td class="px-md py-sm font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface whitespace-nowrap"><span data-design-text-token="mono-sm">app-pay-02</span></td>
+              <td class="px-md py-sm font-mono text-mono-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap"><span data-design-text-token="mono-sm">45m</span></td>
+              <td class="px-md py-sm font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface whitespace-nowrap"><span data-design-text-token="mono-sm">analyst-b</span></td>
+              <td class="px-md py-sm whitespace-nowrap">
+                <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-sm py-xs rounded-sm bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container border border-light-outline-variant dark:border-dark-outline-variant">
+                  <span class="font-label text-label-md" data-design-text-token="label-md">Investigating</span>
+                </span>
+              </td>
+            </tr>
+
+            <tr data-owner="Unclaimed" tabindex="0" class="hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary cursor-pointer transition-colors duration-state-change">
+              <td class="px-md py-sm whitespace-nowrap">
+                <span data-component-id="badge-severity-high" data-component-type="badge" data-component-variant="high" class="inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-light-high-container dark:bg-dark-high-container text-light-on-high-container dark:text-dark-on-high-container border border-light-high/30 dark:border-dark-high/30">
+                  <svg class="w-3 h-3 shrink-0" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M6 2L10.5 9.5H1.5L6 2Z"></path></svg>
+                  <span class="font-label text-label-md" data-design-text-token="label-md">High</span>
+                </span>
+              </td>
+              <td class="px-md py-sm font-body text-body-md text-light-on-surface dark:text-dark-on-surface"><span data-design-text-token="body-md">Failed logins from new geography</span></td>
+              <td class="px-md py-sm font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap"><span data-design-text-token="mono-sm">failed_login</span></td>
+              <td class="px-md py-sm font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface whitespace-nowrap"><span data-design-text-token="mono-sm">idp-sso-01</span></td>
+              <td class="px-md py-sm font-mono text-mono-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap"><span data-design-text-token="mono-sm">1h 12m</span></td>
+              <td class="px-md py-sm font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap"><span data-design-text-token="body-sm">Unclaimed</span></td>
+              <td class="px-md py-sm whitespace-nowrap">
+                <span data-component-id="badge-status-neutral" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-sm py-xs rounded-sm bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant">
+                  <span class="font-label text-label-md" data-design-text-token="label-md">New</span>
+                </span>
+              </td>
+            </tr>
+
+            <tr data-owner="analyst-a" tabindex="0" class="hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary cursor-pointer transition-colors duration-state-change">
+              <td class="px-md py-sm whitespace-nowrap">
+                <span data-component-id="badge-severity-high" data-component-type="badge" data-component-variant="high" class="inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-light-high-container dark:bg-dark-high-container text-light-on-high-container dark:text-dark-on-high-container border border-light-high/30 dark:border-dark-high/30">
+                  <svg class="w-3 h-3 shrink-0" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M6 2L10.5 9.5H1.5L6 2Z"></path></svg>
+                  <span class="font-label text-label-md" data-design-text-token="label-md">High</span>
+                </span>
+              </td>
+              <td class="px-md py-sm font-body text-body-md text-light-on-surface dark:text-dark-on-surface"><span data-design-text-token="body-md">Suspicious PowerShell encoded command</span></td>
+              <td class="px-md py-sm font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap"><span data-design-text-token="mono-sm">execution_anomaly</span></td>
+              <td class="px-md py-sm font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface whitespace-nowrap"><span data-design-text-token="mono-sm">wkst-fin-19</span></td>
+              <td class="px-md py-sm font-mono text-mono-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap"><span data-design-text-token="mono-sm">1h 40m</span></td>
+              <td class="px-md py-sm font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface whitespace-nowrap"><span data-design-text-token="mono-sm">analyst-a</span></td>
+              <td class="px-md py-sm whitespace-nowrap">
+                <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-sm py-xs rounded-sm bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container border border-light-outline-variant dark:border-dark-outline-variant">
+                  <span class="font-label text-label-md" data-design-text-token="label-md">Investigating</span>
+                </span>
+              </td>
+            </tr>
+
+            <tr data-owner="Unclaimed" tabindex="0" class="hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary cursor-pointer transition-colors duration-state-change">
+              <td class="px-md py-sm whitespace-nowrap">
+                <span data-component-id="badge-severity-medium" data-component-type="badge" data-component-variant="medium" class="inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-light-medium-container dark:bg-dark-medium-container text-light-on-medium-container dark:text-dark-on-medium-container border border-light-medium/30 dark:border-dark-medium/30">
+                  <svg class="w-3 h-3 shrink-0" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><rect x="2.5" y="2.5" width="7" height="7" rx="1"></rect></svg>
+                  <span class="font-label text-label-md" data-design-text-token="label-md">Medium</span>
+                </span>
+              </td>
+              <td class="px-md py-sm font-body text-body-md text-light-on-surface dark:text-dark-on-surface"><span data-design-text-token="body-md">Service account token reuse off-hours</span></td>
+              <td class="px-md py-sm font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap"><span data-design-text-token="mono-sm">privilege_escalation</span></td>
+              <td class="px-md py-sm font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface whitespace-nowrap"><span data-design-text-token="mono-sm">k8s-api-03</span></td>
+              <td class="px-md py-sm font-mono text-mono-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap"><span data-design-text-token="mono-sm">2h 15m</span></td>
+              <td class="px-md py-sm font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap"><span data-design-text-token="body-sm">Unclaimed</span></td>
+              <td class="px-md py-sm whitespace-nowrap">
+                <span data-component-id="badge-status-neutral" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-sm py-xs rounded-sm bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant">
+                  <span class="font-label text-label-md" data-design-text-token="label-md">New</span>
+                </span>
+              </td>
+            </tr>
+
+            <tr data-owner="analyst-c" tabindex="0" class="hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary cursor-pointer transition-colors duration-state-change">
+              <td class="px-md py-sm whitespace-nowrap">
+                <span data-component-id="badge-severity-medium" data-component-type="badge" data-component-variant="medium" class="inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-light-medium-container dark:bg-dark-medium-container text-light-on-medium-container dark:text-dark-on-medium-container border border-light-medium/30 dark:border-dark-medium/30">
+                  <svg class="w-3 h-3 shrink-0" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><rect x="2.5" y="2.5" width="7" height="7" rx="1"></rect></svg>
+                  <span class="font-label text-label-md" data-design-text-token="label-md">Medium</span>
+                </span>
+              </td>
+              <td class="px-md py-sm font-body text-body-md text-light-on-surface dark:text-dark-on-surface"><span data-design-text-token="body-md">DNS tunneling heuristic triggered</span></td>
+              <td class="px-md py-sm font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap"><span data-design-text-token="mono-sm">c2_beacon</span></td>
+              <td class="px-md py-sm font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface whitespace-nowrap"><span data-design-text-token="mono-sm">fw-edge-02</span></td>
+              <td class="px-md py-sm font-mono text-mono-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap"><span data-design-text-token="mono-sm">3h 05m</span></td>
+              <td class="px-md py-sm font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface whitespace-nowrap"><span data-design-text-token="mono-sm">analyst-c</span></td>
+              <td class="px-md py-sm whitespace-nowrap">
+                <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-sm py-xs rounded-sm bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container border border-light-outline-variant dark:border-dark-outline-variant">
+                  <span class="font-label text-label-md" data-design-text-token="label-md">Investigating</span>
+                </span>
+              </td>
+            </tr>
+
+            <tr data-owner="Unclaimed" tabindex="0" class="hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary cursor-pointer transition-colors duration-state-change">
+              <td class="px-md py-sm whitespace-nowrap">
+                <span data-component-id="badge-severity-low" data-component-type="badge" data-component-variant="low" class="inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-light-low-container dark:bg-dark-low-container text-light-on-low-container dark:text-dark-on-low-container border border-light-low/30 dark:border-dark-low/30">
+                  <svg class="w-3 h-3 shrink-0" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M6 10L1.5 2.5H10.5L6 10Z"></path></svg>
+                  <span class="font-label text-label-md" data-design-text-token="label-md">Low</span>
+                </span>
+              </td>
+              <td class="px-md py-sm font-body text-body-md text-light-on-surface dark:text-dark-on-surface"><span data-design-text-token="body-md">Port scan from internal build runner</span></td>
+              <td class="px-md py-sm font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap"><span data-design-text-token="mono-sm">reconnaissance</span></td>
+              <td class="px-md py-sm font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface whitespace-nowrap"><span data-design-text-token="mono-sm">ci-runner-07</span></td>
+              <td class="px-md py-sm font-mono text-mono-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap"><span data-design-text-token="mono-sm">4h 50m</span></td>
+              <td class="px-md py-sm font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap"><span data-design-text-token="body-sm">Unclaimed</span></td>
+              <td class="px-md py-sm whitespace-nowrap">
+                <span data-component-id="badge-status-neutral" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-sm py-xs rounded-sm bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant">
+                  <span class="font-label text-label-md" data-design-text-token="label-md">New</span>
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Small Empty State Variant -->
+      <section aria-label="Empty queue state variant" class="flex flex-col gap-sm">
+        <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Empty state variant</span>
+        <div class="w-full rounded-sm bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant px-xl py-xl flex items-center justify-center">
+          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">No open cases. The queue is clear.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var html = document.documentElement;
+      var toggle = document.getElementById('theme-toggle');
+      var icon = document.getElementById('theme-icon');
+      function applyTheme(mode) {
+        if (mode === 'dark') {
+          html.classList.remove('light');
+          html.classList.add('dark');
+          icon.textContent = 'light_mode';
+        } else {
+          html.classList.remove('dark');
+          html.classList.add('light');
+          icon.textContent = 'dark_mode';
+        }
+      }
+      try {
+        var saved = localStorage.getItem('socboard-theme');
+        if (saved === 'light') applyTheme('light');
+      } catch (e) {}
+      toggle.addEventListener('click', function () {
+        var next = html.classList.contains('dark') ? 'light' : 'dark';
+        applyTheme(next);
+        try { localStorage.setItem('socboard-theme', next); } catch (e) {}
+      });
+
+      var filterBtns = document.querySelectorAll('.filter-btn');
+      var rows = document.querySelectorAll('#queue-tbody tr');
+      var countEl = document.querySelector('#queue-count span');
+
+      filterBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var filter = btn.getAttribute('data-filter');
+          filterBtns.forEach(function (b) {
+            var active = b === btn;
+            b.setAttribute('aria-pressed', active ? 'true' : 'false');
+            if (active) {
+              b.className = 'filter-btn px-md py-xs rounded-sm bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary';
+            } else {
+              b.className = 'filter-btn px-md py-xs rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary';
+            }
+          });
+          var visible = 0;
+          rows.forEach(function (row) {
+            var owner = row.getAttribute('data-owner');
+            var show = filter === 'all' || (filter === 'mine' && owner === 'analyst-a') || (filter === 'unclaimed' && owner === 'Unclaimed');
+            row.classList.toggle('hidden', !show);
+            if (show) visible++;
+          });
+          countEl.textContent = String(visible);
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>
