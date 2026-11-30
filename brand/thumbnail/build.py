@@ -167,7 +167,66 @@ def radar() -> str:
     return "".join(p)
 
 
-VARIANTS = [("a-ledger", "A. Ledger (from Stitch)", ledger), ("b-queue", "B. Priority queue (from Nano Banana)", queue), ("c-radar", "C. Radar lock", radar)]
+# --- D. Priority queue in the new frontend design's tokens (frontend/design/, PR #385) --------
+# Dark tokens copied from the design's Tailwind config.
+DS = dict(bg="#0E1217", surface="#141921", low="#181E28", outline_v="#222B38", outline="#334155", ink="#E6EDF3",
+          ink_v="#94A3B8", primary="#2DD4BF", sec_c="#1E2532", on_sec_c="#CBD5E1")
+DS_SEV = {"crit": ("#2B1418", "#FCA5A5", "Critical"), "high": ("#2B1B10", "#FDBA74", "High"),
+          "med": ("#27200D", "#FDE68A", "Medium"), "low": ("#112035", "#93C5FD", "Low")}
+SANS = "IBM Plex Sans"
+
+
+def ds_glyph(kind: str, x: float, y: float, s: float, fill: str) -> str:
+    """The design's own badge glyphs (12-unit paths), scaled to s and placed with top-left (x, y)."""
+    paths = {"crit": "M6 1L10.5 5.5H1.5L6 1ZM6 5.5L10.5 10H1.5L6 5.5Z", "high": "M6 2L10.5 9.5H1.5L6 2Z",
+             "low": "M6 10L1.5 2.5H10.5L6 10Z"}
+    k = s / 12
+    if kind == "med":
+        return f'<rect x="{x + 2.5 * k:.1f}" y="{y + 2.5 * k:.1f}" width="{7 * k:.1f}" height="{7 * k:.1f}" rx="{k:.1f}" fill="{fill}"/>'
+    return f'<path transform="translate({x:.1f} {y:.1f}) scale({k:.3f})" d="{paths[kind]}" fill="{fill}"/>'
+
+
+def queue_design() -> str:
+    d = DS
+    p = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">',
+         f'<rect width="{W}" height="{H}" fill="{d["bg"]}"/>']
+    p.append(f'<text x="56" y="206" font-family="{SANS}" font-weight="600" font-size="150" letter-spacing="-3" fill="{d["ink"]}">SOCBoard</text>')
+    x0, y0, tw = 60, 272, 1160
+    hh, rh = 46, 58
+    rows = [("crit", "Credential dumping via LSASS access", "dc-01", "New", None),
+            ("high", "Outbound beaconing to known C2 domain", "web-02", "Investigating", "analyst-a"),
+            ("med", "Unusual PowerShell encoded command", "ws-mkt-11", "Investigating", "analyst-b"),
+            ("low", "Brute-force attempts against VPN gateway", "vpn-gw", "New", None)]
+    th = hh + rh * len(rows)
+    p.append(f'<rect x="{x0}" y="{y0}" width="{tw}" height="{th}" rx="4" fill="{d["surface"]}" stroke="{d["outline_v"]}" stroke-width="1.5"/>')
+    p.append(f'<path d="M{x0 + 4},{y0} H{x0 + tw - 4} a4,4 0 0 1 4,4 V{y0 + hh} H{x0} V{y0 + 4} a4,4 0 0 1 4,-4 Z" fill="{d["low"]}"/>')
+    for label, cx in [("SEVERITY", 24), ("TITLE", 210), ("ASSET", 740), ("STATUS", 880), ("OWNER", 1036)]:
+        p.append(f'<text x="{x0 + cx}" y="{y0 + 30}" font-family="{SANS}" font-weight="600" font-size="16" letter-spacing="1.2" fill="{d["ink_v"]}">{label}</text>')
+    p.append(f'<line x1="{x0}" y1="{y0 + hh}" x2="{x0 + tw}" y2="{y0 + hh}" stroke="{d["outline_v"]}" stroke-width="1.5"/>')
+    for i, (k, title, asset, status, owner) in enumerate(rows):
+        ry = y0 + hh + i * rh
+        if i:
+            p.append(f'<line x1="{x0}" y1="{ry}" x2="{x0 + tw}" y2="{ry}" stroke="{d["outline_v"]}" stroke-width="1.5"/>')
+        bg, fg, label = DS_SEV[k]
+        bw = 46 + len(label) * 9.3
+        p.append(f'<rect x="{x0 + 22}" y="{ry + 14}" width="{bw:.0f}" height="30" rx="4" fill="{bg}"/>')
+        p.append(ds_glyph(k, x0 + 30, ry + 20, 18, fg))
+        p.append(f'<text x="{x0 + 54}" y="{ry + 35}" font-family="{SANS}" font-weight="500" font-size="18" fill="{fg}">{label}</text>')
+        p.append(f'<text x="{x0 + 210}" y="{ry + 36}" font-family="{SANS}" font-size="20" fill="{d["ink"]}">{title}</text>')
+        p.append(f'<text x="{x0 + 740}" y="{ry + 36}" font-family="{MONO}" font-size="18" fill="{d["ink"]}">{asset}</text>')
+        sw = 24 + len(status) * 8.9
+        p.append(f'<rect x="{x0 + 878}" y="{ry + 14}" width="{sw:.0f}" height="30" rx="4" fill="{d["sec_c"]}" stroke="{d["outline"]}"/>')
+        p.append(f'<text x="{x0 + 890}" y="{ry + 35}" font-family="{SANS}" font-weight="500" font-size="17" fill="{d["on_sec_c"]}">{status}</text>')
+        p.append(f'<text x="{x0 + 1036}" y="{ry + 36}" font-family="{MONO}" font-size="18" fill="{d["ink"] if owner else d["ink_v"]}">{owner or "Unclaimed"}</text>')
+    # the design's focus ring on the next case to work (the top, unclaimed Critical row)
+    fy = y0 + hh
+    p.append(f'<rect x="{x0 + 3}" y="{fy + 3}" width="{tw - 6}" height="{rh - 6}" rx="3" fill="none" stroke="{d["primary"]}" stroke-width="3"/>')
+    p.append("</svg>")
+    return "".join(p)
+
+
+VARIANTS = [("a-ledger", "A. Ledger (from Stitch)", ledger), ("b-queue", "B. Priority queue (from Nano Banana)", queue), ("c-radar", "C. Radar lock", radar),
+            ("d-queue-design", "D. Queue in the new design", queue_design)]
 
 
 def render(svg: str, width: int | None = None) -> bytes | None:
