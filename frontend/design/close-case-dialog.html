@@ -1,0 +1,276 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Close case dialog — SOCBoard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#0F766E',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#CCFBF1',
+        'light-on-primary-container': '#115E59',
+        'light-secondary': '#475569',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E2E8F0',
+        'light-on-secondary-container': '#1E293B',
+        'light-background': '#E9EEF2',
+        'light-on-background': '#111827',
+        'light-surface': '#F3F6F8',
+        'light-surface-container-lowest': '#F8FAFC',
+        'light-surface-container-low': '#EDF1F5',
+        'light-surface-container': '#E2E8EE',
+        'light-surface-container-high': '#D7DFE7',
+        'light-surface-container-highest': '#CBD5E1',
+        'light-on-surface': '#111827',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#CBD5E1',
+        'light-error': '#DC2626',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEE2E2',
+        'light-on-error-container': '#991B1B',
+        'light-warning': '#B45309',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FEF3C7',
+        'light-on-warning-container': '#92400E',
+        'light-critical': '#DC2626',
+        'light-on-critical': '#FFFFFF',
+        'light-critical-container': '#FEE2E2',
+        'light-on-critical-container': '#991B1B',
+        'light-high': '#C2410C',
+        'light-on-high': '#FFFFFF',
+        'light-high-container': '#FFEDD5',
+        'light-on-high-container': '#9A3412',
+        'light-medium': '#B45309',
+        'light-on-medium': '#FFFFFF',
+        'light-medium-container': '#FEF3C7',
+        'light-on-medium-container': '#92400E',
+        'light-low': '#1D4ED8',
+        'light-on-low': '#FFFFFF',
+        'light-low-container': '#DBEAFE',
+        'light-on-low-container': '#1E40AF',
+        'dark-primary': '#2DD4BF',
+        'dark-on-primary': '#061E1B',
+        'dark-primary-container': '#0F2F2C',
+        'dark-on-primary-container': '#2DD4BF',
+        'dark-secondary': '#94A3B8',
+        'dark-on-secondary': '#0E1217',
+        'dark-secondary-container': '#1E2532',
+        'dark-on-secondary-container': '#CBD5E1',
+        'dark-background': '#0E1217',
+        'dark-on-background': '#E6EDF3',
+        'dark-surface': '#141921',
+        'dark-surface-container-lowest': '#0B0E12',
+        'dark-surface-container-low': '#181E28',
+        'dark-surface-container': '#1E2532',
+        'dark-surface-container-high': '#252E3D',
+        'dark-surface-container-highest': '#2E384A',
+        'dark-on-surface': '#E6EDF3',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#334155',
+        'dark-outline-variant': '#222B38',
+        'dark-error': '#F87171',
+        'dark-on-error': '#0E1217',
+        'dark-error-container': '#2B1418',
+        'dark-on-error-container': '#FCA5A5',
+        'dark-warning': '#FBBF24',
+        'dark-on-warning': '#0E1217',
+        'dark-warning-container': '#27200D',
+        'dark-on-warning-container': '#FDE68A',
+        'dark-critical': '#F87171',
+        'dark-on-critical': '#0E1217',
+        'dark-critical-container': '#2B1418',
+        'dark-on-critical-container': '#FCA5A5',
+        'dark-high': '#FB923C',
+        'dark-on-high': '#0E1217',
+        'dark-high-container': '#2B1B10',
+        'dark-on-high-container': '#FDBA74',
+        'dark-medium': '#FBBF24',
+        'dark-on-medium': '#0E1217',
+        'dark-medium-container': '#27200D',
+        'dark-on-medium-container': '#FDE68A',
+        'dark-low': '#60A5FA',
+        'dark-on-low': '#0E1217',
+        'dark-low-container': '#112035',
+        'dark-on-low-container': '#93C5FD',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'DEFAULT': '4px',
+        'md': '4px',
+        'lg': '4px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"IBM Plex Sans"', 'sans-serif'],
+        'title': ['"IBM Plex Sans"', 'sans-serif'],
+        'body': ['"IBM Plex Sans"', 'sans-serif'],
+        'label': ['"IBM Plex Sans"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '22px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.7px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '18px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '150ms',
+        'surface-exit': '100ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'ease-out',
+        'surface-exit': 'ease-in',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="relative min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Subtle non-text page wireframe behind modal scrim -->
+    <div class="flex-1 flex flex-col" aria-hidden="true">
+      <div class="h-14 bg-light-surface dark:bg-dark-surface border-b border-light-outline-variant dark:border-dark-outline-variant px-page-margin flex items-center justify-between">
+        <div class="flex items-center gap-lg">
+          <div class="w-24 h-4 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high"></div>
+          <div class="w-16 h-4 rounded-sm bg-light-surface-container dark:bg-dark-surface-container"></div>
+          <div class="w-16 h-4 rounded-sm bg-light-surface-container dark:bg-dark-surface-container"></div>
+        </div>
+        <div class="w-36 h-6 rounded-sm bg-light-surface-container dark:bg-dark-surface-container"></div>
+      </div>
+      <div class="max-w-[1392px] w-full mx-auto px-page-margin py-xl flex flex-col gap-lg">
+        <div class="w-80 h-6 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high"></div>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-xl">
+          <div class="lg:col-span-2 h-64 rounded-sm bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant"></div>
+          <div class="h-48 rounded-sm bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Scrim & Dialog -->
+    <div class="fixed inset-0 z-20 bg-black/70 flex items-center justify-center p-lg">
+      <button id="theme-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle dark mode" class="fixed top-md right-xl z-30 inline-flex items-center justify-center p-sm rounded-sm bg-light-surface dark:bg-dark-surface text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary">
+        <span id="theme-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">light_mode</span>
+      </button>
+
+      <!-- COMPONENT: modal-standard -->
+      <div data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" role="dialog" aria-modal="true" aria-labelledby="close-case-title" aria-describedby="close-case-desc" class="w-full max-w-md rounded-sm bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden">
+        <header class="flex items-start justify-between gap-md px-xl py-lg border-b border-light-outline-variant dark:border-dark-outline-variant">
+          <div class="flex flex-col gap-xs">
+            <h1 id="close-case-title" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Close case</h1>
+            <p id="close-case-desc" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">A closing reason is required.</p>
+          </div>
+          <button type="button" aria-label="Close dialog" class="inline-flex items-center justify-center p-xs rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+          </button>
+        </header>
+
+        <form id="close-case-form">
+          <fieldset class="px-xl py-lg flex flex-col gap-sm">
+            <legend class="sr-only">Closing reason</legend>
+
+            <label class="flex items-center gap-md p-md rounded-sm border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low cursor-pointer has-[:checked]:border-light-primary dark:has-[:checked]:border-dark-primary has-[:checked]:bg-light-primary-container/30 dark:has-[:checked]:bg-dark-primary-container/30">
+              <input type="radio" name="reason" value="true_positive" class="reason-radio w-4 h-4 text-light-primary dark:text-dark-primary border-light-outline dark:border-dark-outline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface dark:focus-visible:ring-offset-dark-surface">
+              <span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-md">True positive</span>
+            </label>
+
+            <label class="flex items-center gap-md p-md rounded-sm border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low cursor-pointer has-[:checked]:border-light-primary dark:has-[:checked]:border-dark-primary has-[:checked]:bg-light-primary-container/30 dark:has-[:checked]:bg-dark-primary-container/30">
+              <input type="radio" name="reason" value="false_positive" class="reason-radio w-4 h-4 text-light-primary dark:text-dark-primary border-light-outline dark:border-dark-outline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface dark:focus-visible:ring-offset-dark-surface">
+              <span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-md">False positive</span>
+            </label>
+
+            <label class="flex items-center gap-md p-md rounded-sm border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low cursor-pointer has-[:checked]:border-light-primary dark:has-[:checked]:border-dark-primary has-[:checked]:bg-light-primary-container/30 dark:has-[:checked]:bg-dark-primary-container/30">
+              <input type="radio" name="reason" value="duplicate" class="reason-radio w-4 h-4 text-light-primary dark:text-dark-primary border-light-outline dark:border-dark-outline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface dark:focus-visible:ring-offset-dark-surface">
+              <span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-md">Duplicate</span>
+            </label>
+          </fieldset>
+
+          <footer class="flex items-center justify-end gap-sm px-xl py-md bg-light-surface-container-low dark:bg-dark-surface-container-low border-t border-light-outline-variant dark:border-dark-outline-variant">
+            <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center px-lg py-sm rounded-sm bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface dark:focus-visible:ring-offset-dark-surface">
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Cancel</span>
+            </button>
+            <button id="confirm-close-btn" data-component-id="button-destructive-disabled" data-component-type="button" data-component-variant="destructive" type="submit" disabled class="inline-flex items-center justify-center px-lg py-sm rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant cursor-not-allowed transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-error dark:focus-visible:ring-dark-error focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface dark:focus-visible:ring-offset-dark-surface">
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Close</span>
+            </button>
+          </footer>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var html = document.documentElement;
+      var toggle = document.getElementById('theme-toggle');
+      var icon = document.getElementById('theme-icon');
+      function applyTheme(mode) {
+        if (mode === 'dark') {
+          html.classList.remove('light');
+          html.classList.add('dark');
+          icon.textContent = 'light_mode';
+        } else {
+          html.classList.remove('dark');
+          html.classList.add('light');
+          icon.textContent = 'dark_mode';
+        }
+      }
+      try {
+        var saved = localStorage.getItem('socboard-theme');
+        if (saved === 'light') applyTheme('light');
+      } catch (e) {}
+      toggle.addEventListener('click', function () {
+        var next = html.classList.contains('dark') ? 'light' : 'dark';
+        applyTheme(next);
+        try { localStorage.setItem('socboard-theme', next); } catch (e) {}
+      });
+
+      var radios = document.querySelectorAll('.reason-radio');
+      var closeBtn = document.getElementById('confirm-close-btn');
+      radios.forEach(function (r) {
+        r.addEventListener('change', function () {
+          closeBtn.disabled = false;
+          closeBtn.className = 'inline-flex items-center justify-center px-lg py-sm rounded-sm bg-light-error dark:bg-dark-error text-light-on-error dark:text-dark-on-error hover:opacity-90 transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-error dark:focus-visible:ring-dark-error focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface dark:focus-visible:ring-offset-dark-surface';
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>
