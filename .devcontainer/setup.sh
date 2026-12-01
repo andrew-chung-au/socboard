@@ -26,6 +26,34 @@ fi
 if ! command -v make >/dev/null; then
   sudo apt-get update && sudo apt-get install -y make
 fi
+
+# Download a remote installer to a temp file and reject HTML block pages so a
+# region block on one harness does not abort the rest of setup.sh.
+run_remote_installer() {
+  local name="$1"
+  local url="$2"
+  shift 2
+
+  local tmp_script
+  tmp_script="$(mktemp)"
+  trap 'rm -f "$tmp_script"' RETURN
+
+  if ! curl -fsSL "$url" -o "$tmp_script"; then
+    echo "setup.sh: skipping ${name} install (download failed or unavailable)." >&2
+    return 0
+  fi
+
+  if grep -qiE '^\s*<!doctype html|^\s*<html' "$tmp_script"; then
+    echo "setup.sh: skipping ${name} install (received HTML instead of script, likely region-blocked)." >&2
+    return 0
+  fi
+
+  if ! bash "$tmp_script" "$@"; then
+    echo "setup.sh: warning: ${name} installer exited non-zero; continuing setup." >&2
+    return 0
+  fi
+}
+
 # OpenCode 2 at a pinned version (unverified pin, like Node and uv). The v1
 # installer at /install refuses 2.x; v2 lives at /v2/install and takes --version.
 # `opencode --version` prints `opencode v2.2.5`, so match on `v<version>` (a
@@ -34,9 +62,15 @@ fi
 opencode_version="2.2.5"
 case "$(opencode --version 2>/dev/null || true)" in
   *"v${opencode_version}") ;;
-  *) curl -fsSL https://opencode.ai/v2/install | bash -s -- --version "$opencode_version" ;;
+  *) run_remote_installer "OpenCode" "https://opencode.ai/v2/install" -- --version "$opencode_version" ;;
 esac
-command -v claude >/dev/null || curl -fsSL https://claude.ai/install.sh | bash
+
+case "$(claude --version 2>/dev/null || true)" in
+  *"Claude Code"*) ;;
+  *) command -v claude >/dev/null || run_remote_installer "Claude Code" "https://claude.ai/install.sh" ;;
+esac
+
+command -v codebuddy >/dev/null || run_remote_installer "CodeBuddy" "https://www.codebuddy.cn/cli/install.sh"
 
 # uv at a pinned version (unverified pin). Not older than 0.13.4: earlier versions bundle
 # a TLS root that was withdrawn (GHSA-hq85-5cpj-mr62). Safe to re-run on a rebuilt container:
