@@ -2,7 +2,7 @@
 
 Issue: #240 (Deploy item D23). This file follows `_docs/agent-kit/templates/runbook.md` for each recurring problem (Symptom, Check, Fix, Undo) and `.kiro/steering/evidence-and-steps.md`, rule 3 (one command per block, what to see, what to do if it differs). Since 2026-11-17 every command block can be copied exactly (see "What changed in these steps (2026-11-17)").
 
-**Status: written before the first dev deploy (2026-11-16) and corrected after the first prod deploy (2026-11-17). The deploy path ran on the real server at those two deploys. The restore from a snapshot, the rollback and the teardown sections have not been run: the result rows for them in `_human-tasks/2026-11-16T0351Z-human-task-240-engineer-restore-rehearsal-and-runs.md` are empty.** An `Expected:` line is what the author expected unless it says "seen" with a date. The first apply of Terraform is recorded in `terraform/README.md` and its task files. A line that was seen says "seen" and the date. `VERIFY:` marks a fact only the first dev deploy settles; it names who settles it. The first dev deploy is stage (b) of #237 (`_human-tasks/2026-11-15T1822Z-human-task-237-engineer-first-deploy.md`). The CI deploy path runs since #238 (PR #343; the first deploy from CI is [run 43979237337](https://github.com/andrew-chung-au/socboard/actions/runs/43979237337), 2026-11-16, `README.md`, "Deploy to dev").
+**Status: written before the first dev deploy (2026-11-16) and corrected after the first prod deploy (2026-11-17). The deploy path ran on the real server at those two deploys. The restore from a snapshot and the rollback sections have not been run: the result rows for them in `_human-tasks/2026-11-16T0351Z-human-task-240-engineer-restore-rehearsal-and-runs.md` are empty. The teardown ran on 2026-12-03: the server, `iam-and-budgets/` and `ci-access/` were destroyed with `terraform destroy`, and the state bucket was emptied and deleted in the S3 console instead of Decision 9.D5's steps. The deployment no longer exists.** An `Expected:` line is what the author expected unless it says "seen" with a date. The first apply of Terraform is recorded in `terraform/README.md` and its task files. A line that was seen says "seen" and the date. `VERIFY:` marks a fact only the first dev deploy settles; it names who settles it. The first dev deploy is stage (b) of #237 (`_human-tasks/2026-11-15T1822Z-human-task-237-engineer-first-deploy.md`). The CI deploy path runs since #238 (PR #343; the first deploy from CI is [run 43979237337](https://github.com/andrew-chung-au/socboard/actions/runs/43979237337), 2026-11-16, `README.md`, "Deploy to dev").
 
 **Prod has its own steps, not in this file.** Prod exists since #267: its first deploy by hand is in `_human-tasks/2026-11-17T0030Z-human-task-267-engineer-first-prod-deploy.md`, and a promotion or rollback of prod is the workflow of #269 (`.github/workflows/promote-prod.yml`; `_human-tasks/2026-11-16T0332Z-human-task-269-engineer-promote-and-rollback.md`; `README.md`, "Promote to prod"). This runbook's steps are for dev. The Systems Manager document has two parameters, `digest` and `environment` (`dev` or `prod`, default `dev`; #267), so a send for dev may leave `environment` out, and every send below does. Where the prod pieces are torn down: the secret `socboard/app-prod` (section 9, the secrets Decision), the GitHub Environment `deploy-prod` (section 9, the GitHub settings Decision), prod's Caddy site and its data folder `/srv/socboard-data/postgres-prod` (they go with the server and its data volume, `terraform/README.md`, "The prod stack beside dev (issue #266)"). Follow-up: not filed yet (the Planning lane files it; the number goes here).
 
@@ -1567,7 +1567,7 @@ Follow `terraform/README.md`, "The server (instance, network and data volume)", 
 terraform -chdir=terraform/server plan -destroy
 ```
 
-Expected: `Plan: 10 to destroy.` (`terraform/README.md`, "Teardown (the human's step, destructive)" of the server part). No "Instance cannot be destroyed" line once the block is removed. Terraform's own check refuses a plan that would destroy the data volume while the block is in place: that is the refusal, not a fault.
+Expected: `Plan: 11 to destroy.` (seen 2026-12-03; `terraform/README.md`, "Teardown (the human's step, destructive)" of the server part). No "Instance cannot be destroyed" line once the block is removed. Terraform's own check refuses a plan that would destroy the data volume while the block is in place: that is the refusal, not a fault.
 If different: any other count means stop and read the plan.
 Risk: none, it only reads.
 
@@ -1577,7 +1577,7 @@ After `destroy`:
 terraform -chdir=terraform/server state list
 ```
 
-Expected: no output (`Destroy complete! Resources: 10 destroyed.`, same section).
+Expected: no output (`Destroy complete! Resources: 11 destroyed.`, same section).
 If different: a listed resource means it still exists; read the destroy output.
 Risk: none. Restore the `prevent_destroy` block, or do not commit its removal, unless the deployment is gone for good (same section, step 4).
 

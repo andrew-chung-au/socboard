@@ -16,7 +16,7 @@ A browser on github.com for the pull request, and your own machine for anything 
 
 ### Step 1: decide about the course provider's material
 
-the course planning folder (in git history) holds the course task, the rubric, the process documents (`01_` to `04_`) and their worked examples. The examples describe another person's application (Interview Canvas). Check whether you may republish them in a public repository. If you are not sure, delete the folder the course planning folder (in git history) now instead of at the form's close, and say so in the pull request; nothing outside the course material (in git history) and a few path mentions in dated records depends on it.
+The course planning folder (in git history) held the course task, the rubric, the process documents (`01_` to `04_`) and their worked examples. The examples describe another person's application (Interview Canvas). Check whether you may republish them in a public repository. If you are not sure, delete the folder now instead of at the form's close, and say so in the pull request; nothing outside the course material and a few path mentions in dated records depends on it.
 
 Expected: either "allowed, keep until the form closes" or the folder deleted.
 

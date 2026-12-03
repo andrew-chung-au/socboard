@@ -139,7 +139,7 @@ A human-written spec ([`_docs/specs.md`](_docs/specs.md)) becomes a public backl
 
 ## Reproduce the deployment
 
-The Terraform is the repeatable part, so it works whether or not my deployment is still up. A new apply creates a new Elastic IP, so the public address is different from the one above; `terraform output hostname` prints it.
+My deployment ran from 2026-11-16 and was torn down on 2026-12-03; the Terraform is the repeatable part. A new apply creates a new Elastic IP, so the public address is new; `terraform output hostname` prints it.
 
 1. Read the [Terraform README](terraform/README.md). It covers the four parts in apply order (`state/`, `ci-access/`, `iam-and-budgets/`, `server/`), what each needs, and the teardown order.
 2. Follow the [deploy and teardown runbook](_docs/runbooks/deploy-and-teardown.md) for the first deploy, credentials, rollback, restore from a snapshot and a check that nothing still bills.
