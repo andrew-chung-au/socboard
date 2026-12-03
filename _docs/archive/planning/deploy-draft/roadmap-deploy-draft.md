@@ -2,7 +2,7 @@
 
 PM proposal only. Nothing is filed and no tracked file is edited. Replaces v2. Questions and spec notes: `.scratch/readiness-and-questions-v3.md`.
 
-Order and status only. Acceptance criteria live on the issues. Scope and reasons: `_docs/specs.md` §6 (outline only). Method: the course deployment process (in git history) (course material for this project, followed here).
+Order and status only. Acceptance criteria live on the issues. Scope and reasons: `_docs/specs.md` §6 (outline only). Method: the course deployment process (course material for this project, followed here; in git history).
 
 - **Status:** later (starts when Core ends). **Provisional:** the spec's Deploy part has no journey and no requirements yet, so no issue below is filed until the human approves the spec notes and the deploy decision record.
 - **Goal:** SOCBoard runs from one container image with Postgres, starts with one Docker Compose command, is covered by integration and end-to-end tests, is reachable at a public HTTPS URL on AWS created by Terraform, and is deployed by CI/CD only when the tests pass.

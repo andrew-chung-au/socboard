@@ -2,6 +2,8 @@
 
 `state/` defines one private S3 bucket in `us-east-1` that later holds Terraform state. The human applies it once. An agent never runs `apply`, `destroy` or any step below.
 
+**Torn down on 2026-12-03.** Every part below was destroyed: `server/`, `iam-and-budgets/` and `ci-access/` with `terraform destroy`, and the state bucket emptied and deleted in the S3 console instead of the steps in "Teardown" below. The "Status: applied" lines in each section record the deployment as it was. To rebuild, start with `state/`, but move `state/backend.tf` aside first: it points at the deleted bucket, so `init` fails while it is there. Create the bucket with local state (Steps for the human, steps 3 to 5), then put the file back. Bucket names are global; if the old name is not free, choose a new one and pass it with `-backend-config` in every part.
+
 **Status: applied on 2026-11-15/16.** The results of that first apply are recorded in [`_human-tasks/2026-11-15T0055Z-human-task-207-engineer-first-apply-part-a.md`](../_human-tasks/2026-11-15T0055Z-human-task-207-engineer-first-apply-part-a.md). The "Expected" lines below were written before the apply, as what the author expected; the task file's result table says what was seen. `VERIFY:` comments in `state/main.tf` mark arguments that were settled by that apply, as the table records.
 
 ## Terraform version
@@ -229,7 +231,7 @@ Destroy this part first, then `iam-and-budgets/`, `ci-access/` and `state/` last
 1. Remove the `lifecycle { prevent_destroy = true }` block from `aws_ebs_volume.data` in `server/main.tf`. This is the only manual edit teardown needs; without it `destroy` refuses. Take a last snapshot of the data volume first if you want to keep the data.
    Expected: `terraform plan -destroy` no longer reports "Instance cannot be destroyed".
 2. `terraform destroy`, answering `yes`. The instance is stopped before the data volume is detached.
-   Expected: "Destroy complete! Resources: 10 destroyed."
+   Expected: "Destroy complete! Resources: 11 destroyed." (The plan showed `11 to destroy` at the teardown on 2026-12-03; this line said 10 before then, finding F-240-1.)
 3. Snapshots outlive the destroy: the schedule's snapshots of the data volume stay (and are billed) until `iam-and-budgets/` is torn down and they are deleted by hand, as its teardown says.
    Expected: the EC2 console (Snapshots) filtered on `project=socboard` still lists them.
 4. Restore the `prevent_destroy` block (or do not commit its removal) unless the deployment is gone for good.
