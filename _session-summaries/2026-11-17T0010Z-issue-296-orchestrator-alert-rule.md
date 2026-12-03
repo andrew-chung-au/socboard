@@ -3,7 +3,7 @@
 **Date:** 2026-11-17T00:10Z (UTC)
 **Spec version:** 9cf7ed3
 
-Tier: Standard (from the PM proposal; no tier label). Rubric: Alerting on User Impact, 0 to 1 point (`aidevtools/steering/rubric-priority.md`).
+Tier: Standard (from the PM proposal; no tier label). Rubric: Alerting on User Impact, 0 to 1 point (the rubric priority steering file (in git history)).
 
 ## What changed and why
 

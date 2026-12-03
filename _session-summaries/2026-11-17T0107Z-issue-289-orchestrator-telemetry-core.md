@@ -3,7 +3,7 @@
 **Date:** 2026-11-17T01:07Z (UTC)
 **Spec version:** 9cf7ed3
 
-Tier: Standard (from the PM proposal; no tier label). Rubric: Observability, critical path to 2 points (`aidevtools/steering/rubric-priority.md`). Track A of roadmap 4 (lane split proposed by Terraform lane A, 2026-11-17).
+Tier: Standard (from the PM proposal; no tier label). Rubric: Observability, critical path to 2 points (the rubric priority steering file (in git history)). Track A of roadmap 4 (lane split proposed by Terraform lane A, 2026-11-17).
 
 ## What changed and why
 

@@ -3,7 +3,7 @@
 **Date:** 2026-11-17T04:04Z (UTC)
 **Spec version:** 9cf7ed3
 
-Tier: Heavy (from the PM proposal; no tier label). Session: Rubric2, which releases the issue to another agent at the maintainer's request. Rubric: On-Call Agent, toward 2 points (`aidevtools/steering/rubric-priority.md`). Track C of the lane split.
+Tier: Heavy (from the PM proposal; no tier label). Session: Rubric2, which releases the issue to another agent at the maintainer's request. Rubric: On-Call Agent, toward 2 points (the rubric priority steering file (in git history)). Track C of the lane split.
 
 This is a handover summary. The issue is open, the pull request is a draft, and no findings file is written yet: `_docs/records/findings/298.json` is written once, by whoever closes the issue.
 

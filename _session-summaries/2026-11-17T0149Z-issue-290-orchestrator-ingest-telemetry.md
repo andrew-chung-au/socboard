@@ -3,7 +3,7 @@
 **Date:** 2026-11-17T01:49Z (UTC)
 **Spec version:** 9cf7ed3
 
-Tier: Standard (from the PM proposal; no tier label). Rubric: Observability, critical path to 2 points (`aidevtools/steering/rubric-priority.md`). Track A of the lane split.
+Tier: Standard (from the PM proposal; no tier label). Rubric: Observability, critical path to 2 points (the rubric priority steering file (in git history)). Track A of the lane split.
 
 ## What changed and why
 
@@ -43,7 +43,7 @@ QA PASS on the first check, Low findings only.
 
 ## Decisions made by the human
 
-- none in this issue (the lane split and rubric priority are recorded in #289's summary and `aidevtools/steering/rubric-priority.md`).
+- none in this issue (the lane split and rubric priority are recorded in #289's summary and the rubric priority steering file (in git history)).
 
 ## Mismatches with the spec or design docs
 

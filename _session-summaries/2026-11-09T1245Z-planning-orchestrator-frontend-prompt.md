@@ -18,7 +18,7 @@
 
 **What slowed you down (evidence):** the first optimised prompt asked Lovable for tests, fixtures and full mock rules; the human's point about credit refresh times led to the split, so the prompt was written twice.
 **What nearly went wrong or was blocked:** nothing blocked. The spec edit waited for the human's approval of the exact diff before the protected commit.
-**One proposed change (file, expected effect, measure):** `aidevtools/planning/02_development.md` step 2: say the generator gets the design and contract only, and a coding agent adds tests and mock rules after import. Expected effect: less generator usage per frontend. Measure: Lovable prompts used before import.
+**One proposed change (file, expected effect, measure):** the course development process (in git history) step 2: say the generator gets the design and contract only, and a coding agent adds tests and mock rules after import. Expected effect: less generator usage per frontend. Measure: Lovable prompts used before import.
 
 ### PM
 

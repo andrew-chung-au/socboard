@@ -12,10 +12,6 @@ It is a full-stack project taken from specification to production: React + TypeS
 
 All data is synthetic. There is no machine learning in the critical path, so every severity and every status change can be explained and tested.
 
-<!-- AIDEVTOOLS:START -->
-> **Course reviewers:** the peer-review guide and scorecard are in [`aidevtools/`](aidevtools/README.md).
-<!-- AIDEVTOOLS:END -->
-
 ## Try it
 
 The live system and these docs can be out of step, so each way below says what it needs.
