@@ -16,7 +16,7 @@ A browser on github.com for the pull request, and your own machine for anything 
 
 ### Step 1: decide about the course provider's material
 
-`aidevtools/planning/` holds the course task, the rubric, the process documents (`01_` to `04_`) and their worked examples. The examples describe another person's application (Interview Canvas). Check whether you may republish them in a public repository. If you are not sure, delete the folder `aidevtools/planning/` now instead of at the form's close, and say so in the pull request; nothing outside `aidevtools/` and a few path mentions in dated records depends on it.
+the course planning folder (in git history) holds the course task, the rubric, the process documents (`01_` to `04_`) and their worked examples. The examples describe another person's application (Interview Canvas). Check whether you may republish them in a public repository. If you are not sure, delete the folder the course planning folder (in git history) now instead of at the form's close, and say so in the pull request; nothing outside the course material (in git history) and a few path mentions in dated records depends on it.
 
 Expected: either "allowed, keep until the form closes" or the folder deleted.
 
@@ -37,7 +37,7 @@ Expected: the pictures are in the repository and the README links them.
 
 ### Step 4: when the review form closes
 
-Follow `aidevtools/REMOVAL.md`. It deletes the folder, the one marked README block and one index row, and lists the dated records whose path mentions become plain text.
+Follow the removal procedure (in git history). It deletes the folder, the one marked README block and one index row, and lists the dated records whose path mentions become plain text.
 
 Expected: `git grep -n aidevtools` shows nothing outside dated records, and `make verify` passes.
 

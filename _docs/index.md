@@ -41,7 +41,6 @@ By file. Add project manifests here.
 | `_docs/reference/development.md` | Local development: install, run, mock and real backend, built site, Postgres, tests on Postgres | Current |
 | `_docs/reference/operations.md` | Smoke check, probe, container image, Compose stack, observability, on-call drill, stack and browser tests, publish, deploy to dev, promote to prod | Current |
 | `_docs/archive/` | Superseded working drafts, kept for history; see `_docs/archive/README.md` | Archived |
-| `aidevtools/` | Peer-review pathway and course material for the course this project was built for; removed when the review form closes (`aidevtools/REMOVAL.md`) | Temporary |
 | `AGENTS.md` | Instructions agents read first | Current |
 | `_docs/specs.md` | The product specification (problem, users, journeys, requirements, scope, invariants) | Current |
 | `_docs/planning/lovable-guidance.md` | How to generate and import the frontend base with Lovable | Current |

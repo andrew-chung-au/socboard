@@ -2,7 +2,7 @@
 
 Human-owned. This is the product description agents build against: the problem, users, journeys, requirements, scope, and invariants. The README is the short public summary; this is the detail behind it. Acceptance criteria for individual pieces of work live on the tracker issues, not here.
 
-Planning context: produced with the process in `aidevtools/planning/01_planning.md`. Build process starts at `aidevtools/planning/02_development.md`.
+Planning context: produced with the course planning process (in git history). Build process starts at the course development process (in git history).
 
 ## 1. Problem
 
@@ -98,9 +98,9 @@ This release is the whole project: a full-stack application taken from specifica
 
 **Phase 1: Core (built)** — the Core Must-have stories above: API ingest, rule-based scoring, seeded minimal auth, the sorted queue with polling, the claim/investigate/close workflow with blocked-transition errors, notes, and the audit trail. The end-to-end full-stack application, tested with unit, frontend and integration tests, running locally with one command.
 
-**Phase 2: Deploy (outline)** — following `aidevtools/planning/03_deployment.md`: one container image, Postgres in place of SQLite, login attempt limiting and ingest rate limiting, the full system including the database started with one Docker Compose command, end-to-end tests, a deployment reachable at a public URL, and CI/CD that runs the tests and deploys. The boundary: one environment, one server and one Postgres, on AWS, created by Terraform. Container start order uses the Postgres health check in Compose, while `GET /api/health` stays database-free (`openapi.yaml`). The backend binds a non-loopback address only when the container image opts in explicitly; `make backend-run` stays loopback-only and refuses any other host.
+**Phase 2: Deploy (outline)** — following the course deployment process (in git history): one container image, Postgres in place of SQLite, login attempt limiting and ingest rate limiting, the full system including the database started with one Docker Compose command, end-to-end tests, a deployment reachable at a public URL, and CI/CD that runs the tests and deploys. The boundary: one environment, one server and one Postgres, on AWS, created by Terraform. Container start order uses the Postgres health check in Compose, while `GET /api/health` stays database-free (`openapi.yaml`). The backend binds a non-loopback address only when the container image opts in explicitly; `make backend-run` stays loopback-only and refuses any other host.
 
-**Phase 3: DevOps (outline; the observability, alert and on-call stories are detailed in Section 4)** — following `aidevtools/planning/04_devops.md`: separate dev and prod with automatic deploy to dev and a manual promotion to prod (with a rollback path), one key journey instrumented with metrics, traces and structured logs sharing a trace id and viewable in a self-hosted UI, one alert on real user impact (`QueueLatencyOverSLO`), and an on-call agent that wakes on that alert and opens a pull request with the fix, never merging it.
+**Phase 3: DevOps (outline; the observability, alert and on-call stories are detailed in Section 4)** — following the course DevOps process (in git history): separate dev and prod with automatic deploy to dev and a manual promotion to prod (with a rollback path), one key journey instrumented with metrics, traces and structured logs sharing a trace id and viewable in a self-hosted UI, one alert on real user impact (`QueueLatencyOverSLO`), and an on-call agent that wakes on that alert and opens a pull request with the fix, never merging it.
 
 **Target Enhancements (Could)** — follow-on work after the three phases, never ahead of them (see roadmap for ordering):
 - Synthetic alert generator and Lead reassignment (the Should-haves), if not already pulled into Core.

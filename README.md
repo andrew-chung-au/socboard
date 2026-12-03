@@ -12,10 +12,6 @@ It is a full-stack project taken from specification to production: React + TypeS
 
 All data is synthetic. There is no machine learning in the critical path, so every severity and every status change can be explained and tested.
 
-<!-- AIDEVTOOLS:START -->
-> **Course reviewers:** the peer-review guide and scorecard are in [`aidevtools/`](aidevtools/README.md).
-<!-- AIDEVTOOLS:END -->
-
 ## Try it
 
 The live system and these docs can be out of step, so each way below says what it needs.
@@ -23,7 +19,6 @@ The live system and these docs can be out of step, so each way below says what i
 | You have | Do this |
 |---|---|
 | A browser and nothing else | Read the [evidence](#evidence-that-does-not-need-the-live-system): CI runs, pull requests, screenshots and records. |
-| A browser, while the server is up | Open the [dev deployment](https://44-216-250-242.sslip.io/) (deployed 2026-11-16; [`/api/health`](https://44-216-250-242.sslip.io/api/health)). It is HTTPS with a valid certificate. Sign-in is not public, so you will see the sign-in page and the health check. If it does not load, the server has been taken down to save cost. |
 | Python 3.12, uv, bun and make | The local demo below: the real frontend with an in-memory mock backend and built-in demo sign-ins. |
 | Docker | `make compose-up`: Postgres, the app and a proxy with one command, with its own generated secrets. |
 | An AWS account | [Reproduce the deployment](#reproduce-the-deployment) with Terraform. |
@@ -128,7 +123,7 @@ flowchart LR
 
 - **Tracker:** over 145 issues (over 110 closed) with acceptance criteria, filed from an [intake template](.github/ISSUE_TEMPLATE/intake.yml). Agents comment as `PM:`, `Engineer:`, `QA:` and `Orchestrator:`. See [#234](https://github.com/andrew-chung-au/socboard/issues/234) for a finished issue with grooming, two QA failures and the final pass. Over 200 merged pull requests.
 - **CI:** the [Actions tab](https://github.com/andrew-chung-au/socboard/actions). Every pull request runs the full tests, the Postgres tests, the image build and the Compose stack with a browser test.
-- **Deploys:** the first deploy from CI, [run 43979237337](https://github.com/andrew-chung-au/socboard/actions/runs/43979237337) (2026-11-16), and the first promotion to prod, [run 44001761105](https://github.com/andrew-chung-au/socboard/actions/runs/44001761105) (2026-11-17), with the recorded results in the [dev deploy](_human-tasks/2026-11-15T2100Z-human-task-238-engineer-deploy-dev-workflow.md#record-the-result) and [promote](_human-tasks/2026-11-16T0332Z-human-task-269-engineer-promote-and-rollback.md#record-the-result) task files.
+- **Deploys:** the first deploy from CI, [run 43979237337](https://github.com/andrew-chung-au/socboard/actions/runs/43979237337) (2026-11-16), and the first promotion to prod, [run 44001761105](https://github.com/andrew-chung-au/socboard/actions/runs/44001761105) (2026-11-17), with the recorded results in the [dev deploy](_human-tasks/2026-11-15T2100Z-human-task-238-engineer-deploy-dev-workflow.md#record-the-result) and [promote](_human-tasks/2026-11-16T0332Z-human-task-269-engineer-promote-and-rollback.md#record-the-result) task files. The last dev deploy record (digest, tag, revision and run) is committed [here](_docs/evidence/deploy/deploy-record-dev.json).
 - **Observability:** [dashboard, trace and log screenshots](_docs/evidence/observability/2026-11-17/), the [CI proof of the shared trace id](https://github.com/andrew-chung-au/socboard/actions/runs/44016640671), and the [on-call drill record](_docs/evidence/observability/2026-11-17-oncall-drill/README.md) with the agent's [pull request #381](https://github.com/andrew-chung-au/socboard/pull/381).
 - **Timeline of checks on real systems, with two incidents and how they were handled:** [deploy evidence timeline](_docs/records/2026-11-16T0000Z-measure-planning-deploy-evidence-timeline.md).
 

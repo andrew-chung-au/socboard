@@ -132,7 +132,7 @@ One file per repeatable check of quality or cost. This is the first sweep: no ea
   - The orchestrator's #25 Reflection (say the Engineer commits the decision record before the first QA launch, `process.md` Lifecycle step 3): `process.md` Heavy gates already say the Engineer commits the ADR as a file, and the file was committed (`72e35df`) before the first QA check; no QA FAIL on #25 cites it. No evidence of harm.
   - The orchestrator's spec-review Reflection (say in `procedures/planning.md` that later phases are outlines): its line 3 already says "Not up-front design"; the only evidence is the orchestrator's own over-planning, corrected by the human in session. Unmeasured, so left out.
   - The orchestrator's #7 Reflection (`issue-comment.sh` should print gh's stderr): already filed as `agent-kit#187`; no local patch (protected kit file).
-  - The orchestrator's frontend-prompt Reflection (`aidevtools/planning/02_development.md` step 2): that file is course material; "Lovable prompts used" has no source. `unknown`, left out.
+  - The orchestrator's frontend-prompt Reflection (the course development process (in git history) step 2): that file is course material; "Lovable prompts used" has no source. `unknown`, left out.
   - The orchestrator's #27 Reflection (list tools per environment): merged into proposal 2.
   - Fewer approvals, questions or shorter human waits are not targets and no proposal uses them.
 

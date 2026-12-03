@@ -1,6 +1,6 @@
 # Deploy phase: readiness, spec notes and decision questions (v3)
 
-PM proposal only. No issue created, no tracked file edited. Replaces v2. Companion: `.scratch/roadmap-deploy-draft-v3.md`. Sources: `_docs/specs.md`, `aidevtools/planning/03_deployment.md` (course material), SOCBoard's code, and public documentation of Terraform, AWS, GitHub OIDC, Secrets Manager, Compose and TLS.
+PM proposal only. No issue created, no tracked file edited. Replaces v2. Companion: `.scratch/roadmap-deploy-draft-v3.md`. Sources: `_docs/specs.md`, the course deployment process (in git history) (course material), SOCBoard's code, and public documentation of Terraform, AWS, GitHub OIDC, Secrets Manager, Compose and TLS.
 
 ## 1. Definition of ready
 
