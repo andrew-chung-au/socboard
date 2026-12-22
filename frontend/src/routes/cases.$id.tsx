@@ -5,7 +5,7 @@ import { ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/soc/AppShell";
 import { Criticality, ReasonBadge, SeverityBadge, StatusBadge } from "@/components/soc/badges";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/select";
 import { useSession } from "@/lib/auth";
 import { fmt } from "@/lib/time";
+import { cn } from "@/lib/utils";
 import {
   api,
   ApiError,
@@ -51,33 +52,28 @@ export const Route = createFileRoute("/cases/$id")({
   ),
 });
 
-function Field({ label, children }: { label: string; children: ReactNode }) {
+function Field({
+  label,
+  className,
+  children,
+}: {
+  label: string;
+  className?: string;
+  children: ReactNode;
+}) {
   return (
-    <div className="min-w-0">
-      <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">{label}</dt>
-      <dd className="mt-0.5 break-words">{children}</dd>
+    <div className={cn("min-w-0", className)}>
+      <dt className="text-xs font-semibold tracking-[0.7px] text-muted-foreground">{label}</dt>
+      <dd className="mt-1 break-words text-sm">{children}</dd>
     </div>
   );
 }
 
-function Panel({
-  title,
-  children,
-  right,
-}: {
-  title: string;
-  children: ReactNode;
-  right?: ReactNode;
-}) {
+function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="rounded-md border bg-card">
-      <header className="flex items-center justify-between border-b px-3 py-2">
-        <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-          {title}
-        </h2>
-        {right}
-      </header>
-      <div className="p-3">{children}</div>
+    <section className="rounded-md border bg-card p-4">
+      <h2 className="mb-3 text-base font-semibold">{title}</h2>
+      {children}
     </section>
   );
 }
@@ -141,7 +137,7 @@ function CasePage() {
         <BackLink />
         <div
           role="alert"
-          className="rounded-md border border-destructive/40 bg-destructive/10 p-6 text-sm text-destructive"
+          className="rounded-md border border-destructive/30 bg-destructive-bg p-6 text-sm text-destructive-text"
         >
           {(caseQ.error as Error).message}
         </div>
@@ -181,21 +177,20 @@ function CasePage() {
         : null;
 
   return (
-    <div className="space-y-3">
-      <BackLink closed={closed && isLead} />
-
-      <div className="flex flex-wrap items-start gap-3">
-        <SeverityBadge severity={c.severity} className="mt-0.5" />
-        <div className="min-w-0 flex-1">
-          <h1 className="whitespace-pre-wrap break-words text-lg font-semibold">{c.title}</h1>
-          <div className="mt-0.5 flex flex-wrap items-center gap-2 font-mono text-xs text-muted-foreground">
-            <span>{c.id}</span>·<StatusBadge status={c.status} />·
-            <span>owner: {c.owner ? c.owner.displayName : "Unclaimed"}</span>
-            {closed && (
-              <>
-                · <ReasonBadge reason={c.closingReason} />
-              </>
-            )}
+    <div className="space-y-6">
+      <div className="space-y-2 border-b pb-4">
+        <BackLink closed={closed && isLead} />
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <div className="flex min-w-0 flex-wrap items-center gap-3">
+            <SeverityBadge severity={c.severity} />
+            <h1 className="min-w-0 max-w-full whitespace-pre-wrap break-words text-2xl font-semibold">
+              {c.title}
+            </h1>
+            <StatusBadge status={c.status} />
+            {closed && <ReasonBadge reason={c.closingReason} />}
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-x-2 font-mono text-xs text-muted-foreground">
+            <span>{c.id}</span>·<span>owner: {c.owner ? c.owner.displayName : "Unclaimed"}</span>
           </div>
         </div>
       </div>
@@ -203,44 +198,49 @@ function CasePage() {
       {actionError && (
         <div
           role="alert"
-          className="flex items-start justify-between gap-3 rounded-sm border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+          className="flex items-start justify-between gap-3 rounded-sm border border-destructive/30 bg-destructive-bg px-3 py-2 text-sm text-destructive-text"
         >
           <span>
             <strong>Server refused the action:</strong> {actionError}
           </span>
-          <button className="text-xs underline" onClick={() => setActionError(null)}>
+          <button
+            className="cursor-pointer rounded-sm text-xs underline"
+            onClick={() => setActionError(null)}
+          >
             Dismiss
           </button>
         </div>
       )}
 
-      <div className="grid gap-3 lg:grid-cols-[1fr_320px]">
-        <div className="space-y-3">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
+        <div className="space-y-6 lg:col-span-2">
           <Panel title="Alert">
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
+            <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
               <Field label="Source">{c.source}</Field>
               <Field label="Type">
-                <span className="font-mono text-xs">{c.alertType}</span>
+                <span className="font-mono text-[13px]">{c.alertType}</span>
               </Field>
               <Field label="Asset">
-                <span className="font-mono text-xs">{c.asset}</span>{" "}
-                <Criticality value={c.assetCriticality} />
+                <span className="flex flex-wrap items-center gap-2">
+                  <span className="min-w-0 font-mono text-[13px]">{c.asset}</span>
+                  <Criticality value={c.assetCriticality} badge />
+                </span>
               </Field>
               <Field label="Alert time">
-                <span className="font-mono text-xs">{fmt(c.alertTimestamp)}</span>
+                <span className="tabular font-mono text-[13px]">{fmt(c.alertTimestamp)}</span>
               </Field>
               <Field label="Ingested">
-                <span className="font-mono text-xs">{fmt(c.ingestedAt)}</span>
+                <span className="tabular font-mono text-[13px]">{fmt(c.ingestedAt)}</span>
               </Field>
-              <Field label="Severity rule">
-                <span className="font-mono text-xs">{c.severityRule}</span>
+              <Field label="Severity rule" className="border-t pt-2 sm:col-span-2">
+                {c.severityRule}
               </Field>
             </dl>
             <div className="mt-3">
-              <div className="text-[11px] uppercase tracking-wide text-muted-foreground">
+              <div className="text-xs font-semibold tracking-[0.7px] text-muted-foreground">
                 Description
               </div>
-              <p className="mt-1 whitespace-pre-wrap break-words rounded-sm border bg-muted/50 p-2 font-mono text-xs">
+              <p className="mt-1 whitespace-pre-wrap break-words rounded-sm border bg-surface-low p-3 font-mono text-[13px] leading-5">
                 {c.description}
               </p>
             </div>
@@ -250,12 +250,12 @@ function CasePage() {
             {c.notes.length === 0 ? (
               <p className="text-sm text-muted-foreground">No notes yet.</p>
             ) : (
-              <ol className="space-y-2">
+              <ol className="space-y-3">
                 {c.notes.map((n) => (
-                  <li key={n.id} className="rounded-sm border p-2">
-                    <div className="mb-1 flex flex-wrap gap-2 text-xs text-muted-foreground">
-                      <span className="font-medium text-foreground">{n.author.displayName}</span>
-                      <span className="font-mono">{fmt(n.createdAt)}</span>
+                  <li key={n.id} className="rounded-sm border bg-surface-low p-3">
+                    <div className="mb-1 flex flex-wrap justify-between gap-x-3 text-xs text-muted-foreground">
+                      <span className="text-foreground">{n.author.displayName}</span>
+                      <span className="tabular font-mono">{fmt(n.createdAt)}</span>
                     </div>
                     <p className="whitespace-pre-wrap break-words text-sm">{n.text}</p>
                   </li>
@@ -264,7 +264,7 @@ function CasePage() {
             )}
             {!closed && (
               <form
-                className="mt-3 space-y-2"
+                className="mt-4 space-y-2 border-t pt-2"
                 onSubmit={(e) => {
                   e.preventDefault();
                   const text = noteText;
@@ -272,9 +272,7 @@ function CasePage() {
                   run.mutate(() => api.addNote(c.id, text).then(() => setNoteText("")));
                 }}
               >
-                <Label htmlFor="note" className="sr-only">
-                  Add note
-                </Label>
+                <Label htmlFor="note">Add note</Label>
                 <Textarea
                   id="note"
                   rows={3}
@@ -282,9 +280,11 @@ function CasePage() {
                   value={noteText}
                   onChange={(e) => setNoteText(e.target.value)}
                 />
-                <Button type="submit" size="sm" disabled={busy || !noteText.trim()}>
-                  Add note
-                </Button>
+                <div className="flex justify-end">
+                  <Button type="submit" variant="outline" disabled={busy || !noteText.trim()}>
+                    Add note
+                  </Button>
+                </div>
               </form>
             )}
           </Panel>
@@ -294,35 +294,40 @@ function CasePage() {
               {auditQ.isPending ? (
                 <p className="text-sm text-muted-foreground">Loading…</p>
               ) : auditQ.isError ? (
-                <p role="alert" className="text-sm text-destructive">
+                <p
+                  role="alert"
+                  className="rounded-sm border border-destructive/30 bg-destructive-bg px-3 py-2 text-sm text-destructive-text"
+                >
                   {(auditQ.error as Error).message}
                 </p>
               ) : auditQ.data.length === 0 ? (
                 <p className="text-sm text-muted-foreground">No entries.</p>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[520px] text-xs">
+                  <table className="w-full min-w-[520px] text-sm">
                     <thead>
-                      <tr className="border-b text-left text-[11px] uppercase tracking-wide text-muted-foreground">
-                        <th className="py-1.5 pr-3 font-medium">When</th>
-                        <th className="py-1.5 pr-3 font-medium">Who</th>
-                        <th className="py-1.5 pr-3 font-medium">Action</th>
-                        <th className="py-1.5 font-medium">Detail</th>
+                      <tr className="border-b text-left text-xs uppercase tracking-wider text-muted-foreground">
+                        <th className="py-2 pr-3 font-semibold">When</th>
+                        <th className="py-2 pr-3 font-semibold">Who</th>
+                        <th className="py-2 pr-3 font-semibold">Action</th>
+                        <th className="py-2 font-semibold">Detail</th>
                       </tr>
                     </thead>
                     <tbody>
                       {auditQ.data.map((a) => (
                         <tr key={a.id} className="border-b last:border-0 align-top">
-                          <td className="whitespace-nowrap py-1.5 pr-3 font-mono">{fmt(a.at)}</td>
-                          <td className="py-1.5 pr-3">
+                          <td className="tabular whitespace-nowrap py-2 pr-3 font-mono text-xs leading-5 text-muted-foreground">
+                            {fmt(a.at)}
+                          </td>
+                          <td className="py-2 pr-3">
                             {a.actor === "system" ? (
-                              <span className="italic text-muted-foreground">system</span>
+                              <span className="text-muted-foreground">system</span>
                             ) : (
                               a.actor.displayName
                             )}
                           </td>
-                          <td className="py-1.5 pr-3 font-mono">{a.action}</td>
-                          <td className="whitespace-pre-wrap break-words py-1.5">{a.detail}</td>
+                          <td className="py-2 pr-3 font-mono text-xs leading-5">{a.action}</td>
+                          <td className="whitespace-pre-wrap break-words py-2">{a.detail}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -335,7 +340,7 @@ function CasePage() {
 
         <aside>
           <Panel title="Actions">
-            <div className="space-y-2">
+            <div className="space-y-3">
               {closed && (
                 <p className="text-sm text-muted-foreground">This case is closed and read-only.</p>
               )}
@@ -349,7 +354,6 @@ function CasePage() {
               </Action>
               <Action
                 id="start"
-                variant="secondary"
                 reason={startReason}
                 busy={busy}
                 onClick={() => run.mutate(() => api.transitionCase(c.id, "Investigating"))}
@@ -358,7 +362,7 @@ function CasePage() {
               </Action>
               <Action
                 id="close"
-                variant="secondary"
+                variant="destructive"
                 reason={closeReason}
                 busy={busy}
                 onClick={() => {
@@ -374,11 +378,11 @@ function CasePage() {
                 </p>
               )}
               {canReassign && (
-                <div className="space-y-1.5 border-t pt-2">
-                  <Label className="text-xs">Reassign to</Label>
+                <div className="space-y-1 border-t pt-3">
+                  <Label>Reassign to</Label>
                   <div className="flex gap-2">
                     <Select value={reassignTo} onValueChange={setReassignTo}>
-                      <SelectTrigger className="h-8">
+                      <SelectTrigger className="min-w-0">
                         <SelectValue placeholder="Choose user" />
                       </SelectTrigger>
                       <SelectContent>
@@ -392,7 +396,6 @@ function CasePage() {
                       </SelectContent>
                     </Select>
                     <Button
-                      size="sm"
                       variant="outline"
                       disabled={busy || !reassignTo}
                       onClick={() =>
@@ -420,20 +423,25 @@ function CasePage() {
           <RadioGroup
             value={reason}
             onValueChange={(v) => setReason(v as ClosingReason)}
-            className="gap-2"
+            className="px-6 py-4"
           >
             {(Object.keys(CLOSING_REASON_LABELS) as ClosingReason[]).map((r) => (
-              <div key={r} className="flex items-center gap-2">
+              <Label
+                key={r}
+                htmlFor={`r-${r}`}
+                className="flex cursor-pointer items-center gap-3 rounded-sm border p-3 text-sm font-normal hover:bg-surface-low has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-accent/30"
+              >
                 <RadioGroupItem id={`r-${r}`} value={r} />
-                <Label htmlFor={`r-${r}`}>{CLOSING_REASON_LABELS[r]}</Label>
-              </div>
+                {CLOSING_REASON_LABELS[r]}
+              </Label>
             ))}
           </RadioGroup>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setCloseOpen(false)}>
+            <Button variant="outline" onClick={() => setCloseOpen(false)}>
               Cancel
             </Button>
             <Button
+              variant="destructive"
               disabled={!reason || busy}
               onClick={() => {
                 if (!reason) return;
@@ -463,7 +471,7 @@ function Action({
   reason: string | null;
   busy: boolean;
   onClick: () => void;
-  variant?: "secondary";
+  variant?: "destructive";
   children: ReactNode;
 }) {
   const reasonId = `action-${id}-reason`;
@@ -471,7 +479,6 @@ function Action({
     <div>
       <Button
         className="w-full"
-        size="sm"
         variant={variant}
         disabled={busy || reason !== null}
         aria-disabled={reason !== null || undefined}
@@ -481,7 +488,7 @@ function Action({
         {children}
       </Button>
       {reason && (
-        <p id={reasonId} className="mt-0.5 text-[11px] text-muted-foreground">
+        <p id={reasonId} className="mt-1 text-xs text-muted-foreground">
           {reason}
         </p>
       )}
@@ -489,14 +496,14 @@ function Action({
   );
 }
 
-/** Back to the list: a link (not a button), styled like the page's other secondary controls (#131). */
+/** Back to the list: a plain text link, not a button (#388). */
 function BackLink({ closed }: { closed?: boolean }) {
   return (
     <Link
       to={closed ? "/closed" : "/"}
-      className={buttonVariants({ variant: "outline", size: "sm" })}
+      className="inline-flex items-center gap-1 rounded-sm text-xs font-medium text-muted-foreground hover:text-foreground"
     >
-      <ArrowLeft className="h-3.5 w-3.5" /> {closed ? "Closed cases" : "Queue"}
+      <ArrowLeft className="h-4 w-4" /> {closed ? "Closed cases" : "Queue"}
     </Link>
   );
 }

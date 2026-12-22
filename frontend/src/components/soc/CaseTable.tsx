@@ -18,14 +18,16 @@ export function CaseTable({
     <div className="overflow-x-auto rounded-md border bg-card">
       <table className="w-full min-w-[760px] text-sm">
         <thead>
-          <tr className="border-b bg-muted/60 text-left text-[11px] uppercase tracking-wide text-muted-foreground">
-            <th className="px-3 py-2 font-medium">Severity</th>
-            <th className="px-3 py-2 font-medium">Title</th>
-            <th className="px-3 py-2 font-medium">Type</th>
-            <th className="px-3 py-2 font-medium">Asset</th>
-            <th className="px-3 py-2 font-medium">Age</th>
-            <th className="px-3 py-2 font-medium">Owner</th>
-            <th className="px-3 py-2 font-medium">{closed ? "Reason" : "Status"}</th>
+          <tr className="border-b bg-surface-low text-left text-xs uppercase tracking-wider text-muted-foreground">
+            <th className="whitespace-nowrap px-3 py-2 font-semibold">Severity</th>
+            <th className="whitespace-nowrap px-3 py-2 font-semibold">Title</th>
+            <th className="whitespace-nowrap px-3 py-2 font-semibold">Type</th>
+            <th className="whitespace-nowrap px-3 py-2 font-semibold">Asset</th>
+            <th className="whitespace-nowrap px-3 py-2 font-semibold">Age</th>
+            <th className="whitespace-nowrap px-3 py-2 font-semibold">Owner</th>
+            <th className="whitespace-nowrap px-3 py-2 font-semibold">
+              {closed ? "Reason" : "Status"}
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -37,35 +39,37 @@ export function CaseTable({
               onKeyDown={(e) =>
                 e.key === "Enter" && navigate({ to: "/cases/$id", params: { id: c.id } })
               }
-              className="cursor-pointer border-b last:border-0 hover:bg-accent/50 focus:bg-accent/60 focus:outline-none"
+              className="cursor-pointer border-b last:border-0 transition-colors hover:bg-surface-low focus-visible:-outline-offset-2"
             >
-              <td className="px-3 py-1.5">
+              <td className="px-3 py-2">
                 <SeverityBadge severity={c.severity} />
               </td>
-              <td className="max-w-[360px] px-3 py-1.5">
-                <div className="truncate font-medium" title={c.title}>
+              <td className="max-w-[360px] px-3 py-2">
+                <div className="truncate" title={c.title}>
                   {c.title}
                 </div>
-                <div className="font-mono text-[11px] text-muted-foreground">
+                <div className="font-mono text-xs text-muted-foreground">
                   {c.id} · {c.source}
                 </div>
               </td>
-              <td className="px-3 py-1.5 font-mono text-xs">{c.alertType}</td>
-              <td className="px-3 py-1.5">
+              <td className="whitespace-nowrap px-3 py-2 font-mono text-xs text-muted-foreground">
+                {c.alertType}
+              </td>
+              <td className="whitespace-nowrap px-3 py-2">
                 <div className="font-mono text-xs">{c.asset}</div>
                 <Criticality value={c.assetCriticality} />
               </td>
-              <td className="tabular px-3 py-1.5 font-mono text-xs">
+              <td className="tabular whitespace-nowrap px-3 py-2 font-mono text-xs text-muted-foreground">
                 {age(c.alertTimestamp, now)}
               </td>
-              <td className="px-3 py-1.5">
+              <td className="whitespace-nowrap px-3 py-2 text-xs">
                 {c.owner ? (
                   c.owner.displayName
                 ) : (
-                  <span className="italic text-muted-foreground">Unclaimed</span>
+                  <span className="text-muted-foreground">Unclaimed</span>
                 )}
               </td>
-              <td className="px-3 py-1.5">
+              <td className="px-3 py-2">
                 {closed ? (
                   <ReasonBadge reason={c.closingReason} />
                 ) : (

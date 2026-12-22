@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { AppShell } from "@/components/soc/AppShell";
+import { CountBadge } from "@/components/soc/badges";
 import { CaseTable } from "@/components/soc/CaseTable";
 import { useSession } from "@/lib/auth";
 import { useNow } from "@/lib/useNow";
@@ -44,12 +45,10 @@ function ClosedPage() {
       </div>
     );
   return (
-    <div className="space-y-3">
+    <div className="space-y-6">
       <div className="flex items-center gap-3">
-        <h1 className="text-lg font-semibold">Closed cases</h1>
-        {q.data && (
-          <span className="font-mono text-xs text-muted-foreground">{q.data.length} closed</span>
-        )}
+        <h1 className="text-2xl font-semibold">Closed cases</h1>
+        {q.data && <CountBadge>{q.data.length} closed</CountBadge>}
       </div>
       {q.isPending ? (
         <div className="rounded-md border bg-card p-8 text-center text-muted-foreground">
@@ -58,7 +57,7 @@ function ClosedPage() {
       ) : q.isError ? (
         <div
           role="alert"
-          className="rounded-md border border-destructive/40 bg-destructive/10 p-6 text-center text-sm text-destructive"
+          className="rounded-md border border-destructive/30 bg-destructive-bg p-6 text-center text-sm text-destructive-text"
         >
           Could not load closed cases: {(q.error as Error).message}
         </div>

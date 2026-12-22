@@ -1,8 +1,9 @@
 import { Link, Navigate, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
-import { LogOut, Moon, ShieldAlert, Sun } from "lucide-react";
+import { LogOut, Moon, Shield, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/lib/auth";
+import { cn } from "@/lib/utils";
 import { config, session } from "@/services";
 
 function ThemeToggle() {
@@ -23,38 +24,50 @@ function ThemeToggle() {
   };
   return (
     <Button
-      variant="ghost"
+      variant="outline"
       size="icon"
       onClick={toggle}
       aria-label="Toggle dark mode"
-      className="h-8 w-8"
+      className="text-muted-foreground hover:text-foreground [&_svg]:size-[18px]"
     >
-      {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+      {dark ? <Sun /> : <Moon />}
     </Button>
   );
 }
 
-export { ThemeToggle };
+/** The product mark and name, as in the header; className sets the size of the name. */
+function Brand({ className }: { className?: string }) {
+  return (
+    <span className={cn("flex items-center gap-2 text-base font-semibold", className)}>
+      <span className="flex h-6 w-6 items-center justify-center rounded-sm bg-primary text-primary-foreground">
+        <Shield className="h-4 w-4" />
+      </span>
+      SOCBoard
+    </span>
+  );
+}
+
+export { Brand, ThemeToggle };
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { hydrated, session: s } = useSession();
   const navigate = useNavigate();
   if (!hydrated) return <div className="p-6 text-muted-foreground">Loading…</div>;
   if (!s) return <Navigate to="/login" />;
-  const navCls =
-    "rounded-sm px-2.5 py-1 text-sm text-muted-foreground hover:bg-secondary hover:text-foreground";
+  const navCls = "rounded-sm px-3 py-1 text-[13px] leading-[18px] font-medium transition-colors";
+  const activeNav = { className: "bg-accent text-accent-foreground" };
+  const inactiveNav = {
+    className: "text-muted-foreground hover:bg-muted hover:text-foreground",
+  };
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-20 border-b bg-card/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2">
-          <Link
-            to="/"
-            className="flex items-center gap-2 font-mono text-sm font-semibold tracking-tight"
-          >
-            <ShieldAlert className="h-4 w-4 text-primary" /> SOCBoard
+      <header className="sticky top-0 z-20 border-b bg-card">
+        <div className="mx-auto flex min-h-14 max-w-[1392px] flex-wrap items-center gap-x-4 gap-y-2 px-6 py-2">
+          <Link to="/" className="rounded-sm">
+            <Brand />
           </Link>
           {config.useMock && (
-            <span className="rounded-sm border border-warning/50 bg-warning-bg px-1.5 text-[10px] font-medium uppercase text-warning">
+            <span className="rounded-sm border border-warning-line bg-warning-bg px-1.5 text-xs font-medium uppercase text-warning">
               mock
             </span>
           )}
@@ -63,7 +76,8 @@ export function AppShell({ children }: { children: ReactNode }) {
               to="/"
               className={navCls}
               activeOptions={{ exact: true }}
-              activeProps={{ className: "bg-secondary !text-foreground" }}
+              activeProps={activeNav}
+              inactiveProps={inactiveNav}
             >
               Queue
             </Link>
@@ -71,35 +85,38 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Link
                 to="/closed"
                 className={navCls}
-                activeProps={{ className: "bg-secondary !text-foreground" }}
+                activeProps={activeNav}
+                inactiveProps={inactiveNav}
               >
                 Closed
               </Link>
             )}
           </nav>
-          <div className="ml-auto flex items-center gap-2">
-            <div className="text-right leading-tight">
-              <div className="text-sm font-medium">{s.user.displayName}</div>
-              <div className="font-mono text-[11px] text-muted-foreground">
+          <div className="ml-auto flex flex-wrap items-center justify-end gap-2 sm:gap-3">
+            <div className="flex flex-wrap items-center gap-x-1 rounded-sm border bg-surface-low px-2 sm:gap-x-2 sm:px-3 py-1 text-xs">
+              <span>{s.user.displayName}</span>
+              <span className="text-muted-foreground" aria-hidden="true">
+                ·
+              </span>
+              <span className="font-mono text-muted-foreground">
                 {s.user.username} · {s.user.role === "lead" ? "Lead" : "Analyst"}
-              </div>
+              </span>
             </div>
             <ThemeToggle />
             <Button
-              variant="ghost"
-              size="sm"
-              className="h-8"
+              variant="outline"
+              className="gap-1 px-3"
               onClick={() => {
                 session.set(null);
                 navigate({ to: "/login" });
               }}
             >
-              <LogOut className="h-4 w-4" /> <span className="hidden sm:inline">Log out</span>
+              <LogOut /> <span className="sr-only sm:not-sr-only">Log out</span>
             </Button>
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-7xl px-4 py-4">{children}</main>
+      <main className="mx-auto max-w-[1392px] p-6">{children}</main>
     </div>
   );
 }
