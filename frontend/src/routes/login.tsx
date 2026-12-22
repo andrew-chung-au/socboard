@@ -1,10 +1,10 @@
 import { createFileRoute, Navigate, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { ShieldAlert } from "lucide-react";
+import { CircleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ThemeToggle } from "@/components/soc/AppShell";
+import { Brand, ThemeToggle } from "@/components/soc/AppShell";
 import { useSession } from "@/lib/auth";
 import { api, ApiError, session } from "@/services";
 import { MOCK_CREDENTIALS } from "@/services/mockService";
@@ -49,32 +49,41 @@ function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center px-4">
-      <div className="absolute right-3 top-3">
+    <div className="flex min-h-screen flex-col p-6">
+      <div className="flex justify-end">
         <ThemeToggle />
       </div>
-      <div className="w-full max-w-sm">
-        <div className="mb-6 flex items-center gap-2 font-mono text-lg font-semibold">
-          <ShieldAlert className="h-5 w-5 text-primary" /> SOCBoard
-        </div>
-        <form onSubmit={submit} className="space-y-4 rounded-md border bg-card p-5">
-          <h1 className="text-base font-semibold">Sign in</h1>
+      <main className="m-auto w-full max-w-sm">
+        <form onSubmit={submit} className="space-y-4 rounded-md border bg-card p-6">
+          <div className="mb-6 space-y-1">
+            <Brand className="text-2xl" />
+            <h1 className="text-base font-semibold">Sign in</h1>
+          </div>
           {ended && !error && (
-            <p role="status" className="rounded-sm border bg-muted px-2 py-1.5 text-sm">
+            <p role="status" className="rounded-sm border bg-muted px-3 py-2 text-sm">
               {ended}
             </p>
           )}
-          <div className="space-y-1.5">
+          {error && (
+            <p
+              role="alert"
+              className="flex items-center gap-2 rounded-sm border border-destructive/30 bg-destructive-bg px-3 py-2 text-xs text-destructive-text"
+            >
+              <CircleAlert className="h-[18px] w-[18px] shrink-0" /> {error}
+            </p>
+          )}
+          <div className="space-y-1">
             <Label htmlFor="u">Username</Label>
             <Input
               id="u"
+              className="font-mono md:text-[13px]"
               autoComplete="username"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               required
             />
           </div>
-          <div className="space-y-1.5">
+          <div className="space-y-1">
             <Label htmlFor="p">Password</Label>
             <Input
               id="p"
@@ -85,14 +94,6 @@ function LoginPage() {
               required
             />
           </div>
-          {error && (
-            <p
-              role="alert"
-              className="rounded-sm border border-destructive/40 bg-destructive/10 px-2 py-1.5 text-sm text-destructive"
-            >
-              {error}
-            </p>
-          )}
           <Button type="submit" className="w-full" disabled={busy}>
             {busy ? "Signing in…" : "Sign in"}
           </Button>
@@ -107,7 +108,7 @@ function LoginPage() {
                 <li key={c.username}>
                   <button
                     type="button"
-                    className="hover:text-primary"
+                    className="cursor-pointer rounded-sm hover:text-primary"
                     onClick={() => {
                       setUsername(c.username);
                       setPassword(c.password);
@@ -120,7 +121,7 @@ function LoginPage() {
             </ul>
           </div>
         )}
-      </div>
+      </main>
     </div>
   );
 }

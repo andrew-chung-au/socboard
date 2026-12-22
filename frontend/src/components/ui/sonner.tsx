@@ -5,16 +5,20 @@ type ToasterProps = React.ComponentProps<typeof Sonner>;
 const Toaster = ({ ...props }: ToasterProps) => {
   return (
     <Sonner
-      className="toaster group"
-      toastOptions={{
-        classNames: {
-          toast:
-            "group toast group-[.toaster]:bg-background group-[.toaster]:text-foreground group-[.toaster]:border-border group-[.toaster]:shadow-lg",
-          description: "group-[.toast]:text-muted-foreground",
-          actionButton: "group-[.toast]:bg-primary group-[.toast]:text-primary-foreground",
-          cancelButton: "group-[.toast]:bg-muted group-[.toast]:text-muted-foreground",
-        },
-      }}
+      richColors
+      // Sonner's own styles are outside the CSS layers, so utility classes lose to them; its variables do not.
+      style={
+        {
+          fontFamily: "var(--font-sans)",
+          "--border-radius": "var(--radius)",
+          "--normal-bg": "var(--popover)",
+          "--normal-text": "var(--popover-foreground)",
+          "--normal-border": "var(--border)",
+          "--error-bg": "var(--destructive-bg)",
+          "--error-text": "var(--destructive-text)",
+          "--error-border": "var(--destructive)",
+        } as React.CSSProperties
+      }
       {...props}
     />
   );

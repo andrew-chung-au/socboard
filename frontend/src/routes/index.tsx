@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { AlertTriangle } from "lucide-react";
 import { AppShell } from "@/components/soc/AppShell";
+import { CountBadge } from "@/components/soc/badges";
 import { CaseTable } from "@/components/soc/CaseTable";
 import { useSession } from "@/lib/auth";
 import { useNow } from "@/lib/useNow";
@@ -51,12 +52,18 @@ function QueuePage() {
     : null;
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-lg font-semibold">Open queue</h1>
-        <span className="font-mono text-xs text-muted-foreground">{all.length} open</span>
+        <h1 className="text-2xl font-semibold">Open queue</h1>
+        <CountBadge>{all.length} open</CountBadge>
+        <span
+          className="tabular ml-auto font-mono text-xs text-muted-foreground"
+          aria-live="polite"
+        >
+          {updatedAgo === null ? "loading…" : `updated ${updatedAgo}s ago`}
+        </span>
         <div
-          className="flex rounded-sm border bg-card p-0.5 text-xs"
+          className="flex rounded-sm border bg-muted p-1 text-xs font-medium"
           role="group"
           aria-label="Filter"
         >
@@ -66,26 +73,25 @@ function QueuePage() {
               onClick={() => setFilter(f)}
               aria-pressed={filter === f}
               className={cn(
-                "rounded-sm px-2 py-1 capitalize",
-                filter === f ? "bg-secondary font-medium" : "text-muted-foreground",
+                "cursor-pointer rounded-sm border px-3 py-1 capitalize",
+                filter === f
+                  ? "bg-card"
+                  : "border-transparent text-muted-foreground hover:text-foreground",
               )}
             >
               {f}
             </button>
           ))}
         </div>
-        <span className="ml-auto font-mono text-xs text-muted-foreground" aria-live="polite">
-          {updatedAgo === null ? "loading…" : `updated ${updatedAgo}s ago`}
-        </span>
       </div>
 
       {q.isError && q.data && (
         <div
           role="alert"
-          className="flex items-center gap-2 rounded-sm border border-warning/50 bg-warning-bg px-3 py-1.5 text-xs text-warning"
+          className="flex items-center gap-2 rounded-sm border border-warning-line bg-warning-bg px-3 py-2 text-xs text-warning"
         >
-          <AlertTriangle className="h-3.5 w-3.5" /> Refresh failed: {(q.error as Error).message}{" "}
-          Showing last known data; retrying.
+          <AlertTriangle className="h-4 w-4 shrink-0" /> Refresh failed:{" "}
+          {(q.error as Error).message} Showing last known data; retrying.
         </div>
       )}
 
@@ -96,7 +102,7 @@ function QueuePage() {
       ) : q.isError && !q.data ? (
         <div
           role="alert"
-          className="rounded-md border border-destructive/40 bg-destructive/10 p-6 text-center text-sm text-destructive"
+          className="rounded-md border border-destructive/30 bg-destructive-bg p-6 text-center text-sm text-destructive-text"
         >
           Could not load the queue: {(q.error as Error).message} Retrying automatically.
         </div>
