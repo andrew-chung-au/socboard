@@ -130,12 +130,13 @@ Where things are. Real values are never written in this file: read them from the
 | The deployed releases | `/opt/socboard/releases/REVISION-12HEX`, and the symlink `/opt/socboard/current` (prod's are under `/opt/socboard/prod`) | `terraform/server/socboard-deploy.sh`, `OPT_DIR`, `ENV_DIR`, `REL`, `link_current` |
 | The memory-backed folder | `/run/socboard-deploy`; holds the lock, and the variable file only during a run | `terraform/server/socboard-deploy.sh`, `RUN_DIR`, `VARS`, `cleanup` |
 
-The GitHub Environment variables and secrets, and where each is read:
+The GitHub variables and secrets, and where each is read:
 
 | Name | Where it lives | Read by | Source |
 |---|---|---|---|
 | `DEPLOY_INSTANCE_ID` | variable of the `deploy` Environment (and of `deploy-prod`, #269) | the deploy job's send step; refused before any role is assumed if missing or not `i-` and 8 to 17 lower-case hex digits | `README.md`, "Deploy to dev"; `scripts/ci_deploy.py`, `check_environment` |
 | `DEPLOY_URL` | variable of the `deploy` Environment (and of `deploy-prod`, #269) | the job's health check; `https://` and a host name only | `README.md`, "Deploy to dev"; `scripts/ci_deploy.py`, `check_environment` |
+| `DEV_DEPLOYS` | repository variable, not of an Environment | the `find` job of the dev deploy workflow, for a published image: `on` deploys; not set, empty or `off` skips the deploy with a reason; any other value fails the run (Step 1.2 turns it on, Step 9.0.1 turns it off) | `_docs/reference/operations.md`, "Deploy to dev"; `scripts/ci_deploy.py`, `find` |
 | `AWS_DEPLOY_ROLE_ARN` | repository secret | the deploy job's role assumption | `README.md`, "Deploy to dev"; `terraform/README.md`, "Outputs" (of "CI access") |
 | `AWS_PLAN_ROLE_ARN`, `AWS_APPLY_ROLE_ARN` | repository secrets | the Terraform plan and apply workflows | `terraform/README.md`, "Outputs" (of "CI access") |
 | `AWS_DEPLOY_ROLE_ID`, `AWS_PLAN_ROLE_ID` | repository secrets, so GitHub masks the roles' unique ids | the credentials step | `terraform/README.md`, "Prod access"; `_docs/records/2026-11-16T0000Z-measure-planning-deploy-evidence-timeline.md` |
@@ -178,6 +179,25 @@ Expected: `✓ Created variable DEPLOY_INSTANCE_ID for andrew-chung-au/socboard`
 If different: an empty `I` sets an empty value: run the `I=` and `echo` blocks of Before any command and this block again.
 Risk: changes where CI deploys go. Undo: set the old id the same way.
 
+### Step 1.2: turn the dev deploys on
+
+Only after the server is up and `DEPLOY_INSTANCE_ID` and `DEPLOY_URL` are set and right (Step 1.1). Before that, every published push would leave a failed deploy run.
+
+```
+gh variable set DEV_DEPLOYS --repo andrew-chung-au/socboard --body on
+```
+
+Expected: `✓ Created variable DEV_DEPLOYS for andrew-chung-au/socboard` (or "Updated").
+If different: an access error means `gh` is not signed in as the repository's admin.
+Risk: from now on every published push to `main` deploys to dev. Turning it on deploys nothing by itself: the first deploy is at the next published push. To deploy before that, use section 2.2. Undo: Step 9.0.1.
+
+```
+gh variable list --repo andrew-chung-au/socboard
+```
+
+Expected: a line with `DEV_DEPLOYS` and `on`.
+If different: any other value, such as `On`, fails the `find` job of the next published push: run the `gh variable set` block again. No line means it is not set for the repository, and a variable of an Environment does not count: run that block again as written, with no `--env`.
+Risk: none, it only reads.
 
 ## 2. Routine deploy
 
@@ -185,7 +205,7 @@ Two paths. Both send the document `socboard-deploy` with an image digest; the sc
 
 ### 2.1 By CI
 
-A push to `main` that passes every check and is published deploys that digest to dev, in the `deploy` Environment, and only the newest commit deploys (`_docs/decisions/2026-11-15T2100Z-deploy-dev-from-ci.md`, decisions 1 and 3; `README.md`, "Deploy to dev"). The two Environment variables must be set (Section 1) and `DEPLOY_INSTANCE_ID` is stale after an instance replacement (`terraform/README.md`, "Steps for the human in D19b", Step 10). The workflow `.github/workflows/deploy-dev.yml` is installed and running since #238 (PR #343, `README.md`, "Deploy to dev"), so this path runs on its own.
+While the repository variable `DEV_DEPLOYS` is `on` (Step 1.2), a push to `main` that passes every check and is published deploys that digest to dev, in the `deploy` Environment, and only the newest commit deploys (`_docs/decisions/2026-11-15T2100Z-deploy-dev-from-ci.md`, decisions 1 and 3; `README.md`, "Deploy to dev"). The two Environment variables must be set (Section 1) and `DEPLOY_INSTANCE_ID` is stale after an instance replacement (`terraform/README.md`, "Steps for the human in D19b", Step 10). The workflow `.github/workflows/deploy-dev.yml` is installed since #238 (PR #343, `README.md`, "Deploy to dev"), so with the switch on this path runs on its own.
 
 #### Step 2.1.1: read the result of the newest deploy run
 
@@ -193,8 +213,8 @@ A push to `main` that passes every check and is published deploys that digest to
 gh run list --workflow deploy-dev.yml --repo andrew-chung-au/socboard --limit 5
 ```
 
-Expected: rows of the workflow `socboard deploy dev` (`.github/workflows/deploy-dev.yml`, `name`); the newest one is `completed` and `success` after a published push to `main`. A run that ended green saying "this publish run published nothing" or "superseded: main has moved on" deployed nothing (`README.md`, "Deploy to dev", "When").
-If different: a `failure` row means open the run: the job summary names the script's fixed line (`scripts/ci_deploy.py`, the summary rows "Result" and "Script's line"), which section 3 explains. No row means no deploy has run: check the Actions tab for a disabled workflow (Step 4.4 disables it on purpose).
+Expected: rows of the workflow `socboard deploy dev` (`.github/workflows/deploy-dev.yml`, `name`); the newest one is `completed` and `success` after a published push to `main`. A run that ended green saying "this publish run published nothing", "superseded: main has moved on" or "Skipped: no dev server is set up. The repository variable DEV_DEPLOYS is not set to on." deployed nothing (`_docs/reference/operations.md`, "Deploy to dev", "When"). The last one also shows the reason in the run's summary.
+If different: a `failure` row means open the run: the job summary names the script's fixed line (`scripts/ci_deploy.py`, the summary rows "Result" and "Script's line"), which section 3 explains. A failure in the `find` job that names `DEV_DEPLOYS` means the variable is neither `on` nor `off`: set it with Step 1.2 or Step 9.0.1. No row means no deploy has run: check the Actions tab for a disabled workflow (Step 4.4 disables it on purpose).
 Risk: none, it only reads.
 
 #### Step 2.1.2: find the record of the last good deploy
@@ -1558,6 +1578,28 @@ aws ec2 create-snapshot --region us-east-1 --volume-id "$V" --description "socbo
 Expected: one snapshot id. It is billed until deleted by hand (Decision 9.D2 below), because destroying `iam-and-budgets/` stops the expiry (`terraform/README.md`, "Teardown (the human's step, destructive)" of the IAM part).
 If different: skip this step if the data is not needed. An error about an empty volume id means `V` is empty: run the `V=` block of Before any command.
 Risk: a billed snapshot. Undo: Decision 9.D2.
+
+### Step 9.0.1: turn the dev deploys off
+
+Before Step 9.1, so that a published push does not try to deploy to a server that is gone.
+
+```
+gh variable set DEV_DEPLOYS --repo andrew-chung-au/socboard --body off
+```
+
+Expected: `✓ Updated variable DEV_DEPLOYS for andrew-chung-au/socboard` (or "Created").
+If different: an access error means `gh` is not signed in as the repository's admin.
+Risk: no later published push deploys to dev. It does not stop a deploy that is already running. Undo: Step 1.2.
+
+Check that no deploy is still running:
+
+```
+gh run list --workflow deploy-dev.yml --repo andrew-chung-au/socboard --limit 5
+```
+
+Expected: every row is `completed`.
+If different: a row that is `in_progress` or `queued` may still deploy. Wait until it is `completed`, then go to Step 9.1.
+Risk: none, it only reads.
 
 ### Step 9.1: the server
 

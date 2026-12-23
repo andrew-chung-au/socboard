@@ -1,8 +1,9 @@
 """The logic of the dev deploy workflow (#238, D22a), kept in a script so tests can run it.
 
-`find` decides from the publish run's artifact whether there is a digest to deploy. `deploy` sends the
-Systems Manager document `socboard-deploy` with that digest, waits for the result, reads it by the script's
-fixed lines (#237), checks the public health URL and writes the record that the promote workflow reads.
+`find` decides from the publish run's artifact and the switch DEV_DEPLOYS (#391) whether there is a digest
+to deploy. `deploy` sends the Systems Manager document `socboard-deploy` with that digest, waits for the result,
+reads it by the script's fixed lines (#237), checks the public health URL and writes the record that the promote
+workflow reads.
 
 The workflow holds the deploy role while this runs, so: no environment value is printed, no output of the
 server is printed except the script's own fixed lines, and every value from the workflow is checked against
@@ -42,6 +43,7 @@ HEALTH_TRIES = 6
 HEALTH_WAIT_SECONDS = 10
 HEALTH_TIMEOUT_SECONDS = 10
 RUNNING = {"Pending", "InProgress", "Delayed"}
+SWITCHED_OFF = "Skipped: no dev server is set up. The repository variable DEV_DEPLOYS is not set to on."
 
 DEPLOYED = "socboard-deploy: deployed."
 ALREADY = "socboard-deploy: already deployed. Nothing was changed."
@@ -104,7 +106,7 @@ def check_artifact(text, repository, head_sha):
     return data
 
 
-def find(args, out):
+def find(args, env, out):
     repository, head_sha = args.repository, args.head_sha
     if not REVISION.fullmatch(head_sha.lower()):
         raise Refused("the publish run's commit is malformed")
@@ -112,6 +114,16 @@ def find(args, out):
         print("this publish run published nothing")
         print("deploy=false", file=out)
         return 0
+    switch = env.get("DEV_DEPLOYS", "")
+    if switch in ("", "off"):
+        print(SWITCHED_OFF)
+        if env.get("GITHUB_STEP_SUMMARY"):
+            with open(env["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as handle:
+                handle.write(f"### Deploy to dev\n\n{SWITCHED_OFF}\n")
+        print("deploy=false", file=out)
+        return 0
+    if switch != "on":
+        raise Refused("the repository variable DEV_DEPLOYS must be exactly on or off (not set means off)")
     with open(args.file, encoding="utf-8") as handle:
         data = check_artifact(handle.read(), repository, head_sha)
     if not REVISION.fullmatch(args.main_head.lower()):
@@ -352,8 +364,8 @@ def main(argv=None, env=None, out=None):
         if args.command == "find":
             if args.output:
                 with open(args.output, "a", encoding="utf-8") as handle:
-                    return find(args, handle)
-            return find(args, out)
+                    return find(args, env, handle)
+            return find(args, env, out)
         if args.command == "check":
             check_environment(env)
             print("DEPLOY_INSTANCE_ID and DEPLOY_URL are set and well formed")

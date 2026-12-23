@@ -1,0 +1,54 @@
+{
+  "issue": 391,
+  "findings": [
+    {
+      "id": "F-391-1",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/391#issuecomment-7992478263",
+      "commit": "ecbee23",
+      "category": "hardening",
+      "summary": "The workflow rules look for the name DEV_DEPLOYS, so a deploy job that dumped every repository variable with toJSON(vars) would pass them; the real workflow does not do this."
+    },
+    {
+      "id": "F-391-2",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/391#issuecomment-7992478263",
+      "commit": "ecbee23",
+      "category": "docs",
+      "summary": "Runbook Step 1.2 relies on DEPLOY_URL being right, but Step 1.1 compares only the instance id and no step sets DEPLOY_URL, which a rebuilt server with a new address probably needs."
+    },
+    {
+      "id": "F-391-3",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/391#issuecomment-7992478263",
+      "commit": "ecbee23",
+      "category": "docs",
+      "summary": "Runbook Step 9.0.1 lists only the newest five deploy runs, and one push starts about that many, so a run still in progress could be missed before a teardown."
+    },
+    {
+      "id": "F-391-4",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/391#issuecomment-7992478263",
+      "commit": "ecbee23",
+      "category": "docs",
+      "summary": "The README still says a green main is deployed to dev automatically, which is now true only while the switch is on."
+    },
+    {
+      "id": "F-391-5",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/391#issuecomment-7992478263",
+      "commit": "ecbee23",
+      "category": "wording",
+      "summary": "The script does not print a refused switch value, but GitHub's job log probably shows it among the step's environment values; it is not a secret and this was not seen in a run."
+    },
+    {
+      "id": "F-391-6",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/391#issuecomment-7987799726",
+      "commit": "ecbee23",
+      "category": "docs",
+      "summary": "The last paragraph of Deploy to dev in operations.md says the runbook's server steps are not yet run, while the runbook's own status line says the deploy path and the teardown did run."
+    },
+    {
+      "id": "F-391-7",
+      "source": "_session-summaries/2026-12-23T1310Z-issue-391-orchestrator-dev-deploy-switch.md (reported by the PM to the orchestrator, not in a comment)",
+      "commit": "825383f",
+      "category": "process",
+      "summary": "The Terraform plan workflow probably fails on a pull request that changes the server's Terraform, because the runbook says the role it assumes and the state bucket are gone; not seen, since it last ran on 2026-11-17."
+    }
+  ]
+}

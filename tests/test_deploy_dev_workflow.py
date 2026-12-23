@@ -40,7 +40,7 @@ DOWNLOAD = {
     "github-token": "${{ github.token }}",
     "repository": "${{ github.repository }}",
 }
-FIND_ENV = {"GH_TOKEN": "${{ github.token }}", "HEAD_SHA": "${{ github.event.workflow_run.head_sha }}", "FOUND": "${{ steps.look.outputs.found }}"}
+FIND_ENV = {"GH_TOKEN": "${{ github.token }}", "HEAD_SHA": "${{ github.event.workflow_run.head_sha }}", "FOUND": "${{ steps.look.outputs.found }}", "DEV_DEPLOYS": "${{ vars.DEV_DEPLOYS }}"}
 DEPLOY_ENV = {
     "DEPLOY_INSTANCE_ID": "${{ vars.DEPLOY_INSTANCE_ID }}",
     "DEPLOY_URL": "${{ vars.DEPLOY_URL }}",
@@ -161,8 +161,14 @@ def problems(doc, text):
                 found.append(f"{name} uses {uses(step)}, not one of the pinned actions")
     if set(re.findall(r"secrets\.([A-Za-z0-9_]+)", text)) != {"AWS_DEPLOY_ROLE_ARN", "AWS_DEPLOY_ROLE_ID"}:
         found.append("the workflow reads a secret other than AWS_DEPLOY_ROLE_ARN and AWS_DEPLOY_ROLE_ID, or none")
-    if set(re.findall(r"vars\.([A-Za-z0-9_]+)", text)) != {"DEPLOY_INSTANCE_ID", "DEPLOY_URL"}:
-        found.append("the workflow reads variables other than DEPLOY_INSTANCE_ID and DEPLOY_URL")
+    if set(re.findall(r"vars\.([A-Za-z0-9_]+)", text)) != {"DEPLOY_INSTANCE_ID", "DEPLOY_URL", "DEV_DEPLOYS"}:
+        found.append("the workflow reads variables other than DEPLOY_INSTANCE_ID, DEPLOY_URL and DEV_DEPLOYS, or lacks one")
+    elsewhere = copy.deepcopy(doc)
+    for step in steps(elsewhere["jobs"]["find"]):
+        if "scripts/ci_deploy.py find" in step.get("run", ""):
+            (step.get("env") or {}).pop("DEV_DEPLOYS", None)
+    if "DEV_DEPLOYS" in str(elsewhere):
+        found.append("DEV_DEPLOYS is read outside the find step")
     for block in run_blocks(doc):
         if "${{" in block:
             found.append("a run block interpolates an expression (values must come through env:)")
@@ -195,7 +201,7 @@ def find_step_problems(find):
     elif 'main_head="$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"' not in script[0]["run"] or '--main-head "$main_head"' not in script[0]["run"] or '--head-sha "$HEAD_SHA"' not in script[0]["run"]:
         found.append("the find job does not compare the publish run's commit with the head of main")
     elif (script[0].get("env") or {}) != FIND_ENV:
-        found.append("the find step's environment is not the token, the publish run's commit and the look result")
+        found.append("the find step's environment is not the token, the publish run's commit, the look result and the switch DEV_DEPLOYS")
     return found
 
 
@@ -333,6 +339,29 @@ def test_a_second_secret_is_refused():
 
 def test_a_third_variable_is_refused():
     assert any("variables other than" in line for line in broken(lambda doc, text: text + "\n# ${{ vars.DEPLOY_PASSWORD }}\n"))
+
+
+def test_a_find_step_without_the_switch_is_refused():
+    def change(doc, text):
+        del run_step(doc, "find", "scripts/ci_deploy.py find")["env"]["DEV_DEPLOYS"]
+
+    assert any("find step's environment" in line for line in broken(change))
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda jobs: jobs["deploy"]["steps"][1]["env"].update(DEV_DEPLOYS="${{ vars.DEV_DEPLOYS }}"),
+        lambda jobs: jobs["deploy"].update(env={"SWITCH": "${{ vars['DEV_DEPLOYS'] }}"}),
+        lambda jobs: jobs["deploy"].update({"if": "needs.find.outputs.deploy == 'true' && vars.DEV_DEPLOYS == 'on'"}),
+        lambda jobs: jobs["find"].update({"if": jobs["find"]["if"] + " && vars.DEV_DEPLOYS == 'on'"}),
+        lambda jobs: jobs["find"]["steps"][1]["env"].update(DEV_DEPLOYS="${{ vars.DEV_DEPLOYS }}"),
+    ],
+    ids=["deploy step", "deploy job env", "deploy condition", "find condition", "another find step"],
+)
+def test_the_switch_read_outside_the_find_step_is_refused(change):
+    found = broken(lambda doc, text: change(doc["jobs"]))
+    assert "DEV_DEPLOYS is read outside the find step" in found, found
 
 
 def run_step(doc, job, needle):

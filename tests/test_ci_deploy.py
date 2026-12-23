@@ -43,14 +43,17 @@ def artifact(**changes):
 # --- find ----------------------------------------------------------------------------------------
 
 
-def run_find(tmp_path, text, main_head=SHA, head_sha=SHA, present=True):
+def run_find(tmp_path, text, main_head=SHA, head_sha=SHA, present=True, switch="on"):
     path = tmp_path / "published-image.json"
     if present:
         path.write_text(text, encoding="utf-8")
     out = tmp_path / "out.txt"
     with out.open("w", encoding="utf-8") as handle:
         argv = ["find", "--repository", REPOSITORY, "--head-sha", head_sha, "--main-head", main_head, "--file", str(path)]
-        code = ci.main(argv, {}, handle)
+        env = {"GITHUB_STEP_SUMMARY": str(tmp_path / "summary.md")}
+        if switch is not None:
+            env["DEV_DEPLOYS"] = switch
+        code = ci.main(argv, env, handle)
     return code, out.read_text(encoding="utf-8")
 
 
@@ -110,6 +113,48 @@ def test_find_never_prints_the_value_of_a_refused_field(tmp_path, capsys):
 def test_find_refuses_a_head_of_main_it_could_not_read(tmp_path, capsys):
     code, _ = run_find(tmp_path, artifact(), main_head="")
     assert code == 1 and "head of main" in capsys.readouterr().err
+
+
+# The switch DEV_DEPLOYS (#391). The tests above run with it on.
+SKIP_REASON = "Skipped: no dev server is set up. The repository variable DEV_DEPLOYS is not set to on."
+REFUSED_SWITCHES = ["On", "ON", "true", "1", " on", "on ", "on\n", "Off", "off ", " ", CANARY]
+
+
+@pytest.mark.parametrize("switch", [None, "", "off", "on", *REFUSED_SWITCHES])
+def test_find_with_nothing_published_says_so_whatever_the_switch(tmp_path, capsys, switch):
+    code, out = run_find(tmp_path, "", present=False, switch=switch)
+    assert code == 0 and out == "deploy=false\n"
+    assert capsys.readouterr().out == "this publish run published nothing\n"
+    assert not (tmp_path / "summary.md").exists()
+
+
+@pytest.mark.parametrize("switch", [None, "", "off"])
+@pytest.mark.parametrize(
+    ("text", "main_head"), [(artifact(), SHA), (artifact(), OTHER_SHA), ("not json", SHA)], ids=["newest", "superseded", "malformed"]
+)
+def test_find_skips_a_published_image_with_the_reason_while_the_switch_is_off(tmp_path, capsys, switch, text, main_head):
+    code, out = run_find(tmp_path, text, main_head=main_head, switch=switch)
+    assert code == 0 and out == "deploy=false\n"
+    assert capsys.readouterr().out == SKIP_REASON + "\n"
+    assert (tmp_path / "summary.md").read_text(encoding="utf-8") == f"### Deploy to dev\n\n{SKIP_REASON}\n"
+
+
+def test_find_skips_without_a_summary_file(tmp_path, capsys):
+    path = tmp_path / "published-image.json"
+    path.write_text(artifact(), encoding="utf-8")
+    argv = ["find", "--repository", REPOSITORY, "--head-sha", SHA, "--main-head", SHA, "--file", str(path)]
+    assert ci.main(argv, {}) == 0
+    assert capsys.readouterr().out == f"{SKIP_REASON}\ndeploy=false\n"
+
+
+@pytest.mark.parametrize("switch", REFUSED_SWITCHES)
+def test_find_refuses_any_other_switch_value_without_printing_it(tmp_path, capsys, switch):
+    code, out = run_find(tmp_path, artifact(), switch=switch)
+    captured = capsys.readouterr()
+    assert code == 1 and out == "" and captured.out == ""
+    # The whole message is fixed, so it cannot hold the value found.
+    assert captured.err == "ci_deploy: the repository variable DEV_DEPLOYS must be exactly on or off (not set means off)\n"
+    assert not (tmp_path / "summary.md").exists()
 
 
 # --- deploy --------------------------------------------------------------------------------------
@@ -421,7 +466,7 @@ def test_find_writes_outputs_to_the_output_file_and_messages_to_stdout(tmp_path,
     output = tmp_path / "github_output"
     output.write_text("earlier=line\n", encoding="utf-8")
     argv = ["find", "--repository", REPOSITORY, "--head-sha", SHA, "--main-head", SHA, "--file", str(path), "--output", str(output)]
-    assert ci.main(argv, {}) == 0
+    assert ci.main(argv, {"DEV_DEPLOYS": "on"}) == 0
     lines = output.read_text(encoding="utf-8").splitlines()
     assert lines[0] == "earlier=line" and lines[1] == "deploy=true"
     assert all("=" in line for line in lines)

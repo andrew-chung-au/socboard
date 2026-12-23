@@ -7,6 +7,10 @@
 # `socboard-deploy` with the digest, reads the result by the script's fixed lines, checks the public health
 # URL and leaves the record `deploy-record-dev` that the promote workflow reads. The logic is
 # scripts/ci_deploy.py (tested); event values reach it only through `env:`.
+#
+# It deploys only while the repository variable DEV_DEPLOYS is `on` (#391). Not set, empty or `off` skips the
+# deploy with a reason; any other value fails the `find` job. The script compares the value, because a
+# comparison in a workflow expression ignores case.
 name: socboard deploy dev
 
 permissions:
@@ -76,6 +80,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
           FOUND: ${{ steps.look.outputs.found }}
+          DEV_DEPLOYS: ${{ vars.DEV_DEPLOYS }}
         run: |
           main_head="$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
           file=""
