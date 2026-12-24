@@ -102,6 +102,8 @@ This release is the whole project: a full-stack application taken from specifica
 
 **Phase 3: DevOps (built; the observability, alert and on-call stories are detailed in Section 4)** — separate dev and prod with automatic deploy to dev and a manual promotion to prod (with a rollback path), one key journey instrumented with metrics, traces and structured logs sharing a trace id and viewable in a self-hosted UI, one alert on real user impact (`QueueLatencyOverSLO`), and an on-call agent that wakes on that alert and opens a pull request with the fix, never merging it.
 
+**Hosted demo** — the frontend in mock mode, published to GitHub Pages from `main`. It has no backend, holds synthetic data only and keeps nothing. It is not the deployment of Phase 2, and Terraform does not create it.
+
 **Target Enhancements (Could)** — follow-on work after the three phases, never ahead of them (see roadmap for ordering):
 - Synthetic alert generator and Lead reassignment (the Should-haves), if not already pulled into Core.
 - A LangGraph triage step that *suggests* a severity and a summary for an analyst to confirm — advisory only, never in the critical scoring path.

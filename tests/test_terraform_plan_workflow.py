@@ -1,9 +1,9 @@
 """The workflow trigger rule and the Terraform plan workflow (#209), checked from their text.
 
 Rule: no workflow triggers on pull_request_target, and a workflow may grant `id-token: write` (workflow or job
-level) only if its triggers are exactly pull_request, except the two deploy workflows in exactly their shape
-(`DEPLOY_EXCEPTIONS`: one trigger each, no workflow-level grant, every granting job in its named Environment; #238,
-#269). A pull_request_target run carries the same
+level) only if its triggers are exactly pull_request, except the two deploy workflows and the hosted demo's in exactly
+their shape (`DEPLOY_EXCEPTIONS`: one trigger each, no workflow-level grant, every granting job in its named
+Environment; #238, #269, #393). A pull_request_target run carries the same
 `:pull_request` OIDC subject the plan role trusts, runs with the base repository's rights and can be started
 by a fork. Each rule has refused fixtures (text here, not files in .github/) and a replay over the real files.
 The plan workflow also masks the plan role's unique ID before the credentials step; the check of the plan job's
@@ -93,15 +93,22 @@ def rule_problems(name, text):
 
 DEPLOY_DEV = "deploy-dev.yml"
 PROMOTE_PROD = "promote-prod.yml"
+DEMO = "demo.yml"
 
 # The only exceptions to the pull_request-only rule: each deploy workflow, its one trigger and the one Environment every
-# job that grants id-token: write must name (#238, #269).
+# job that grants id-token: write must name (#238, #269, #393).
 # - workflow_run (dev) is started only from the default branch's copy of the file, never from a pull request or a fork.
 # - workflow_dispatch (prod) needs write access to the repository to start, and the `deploy-prod` Environment's branch
 #   rule (`main`) and required reviewer gate the job.
 # In both, the deploy role's token carries the Environment subject (the role trusts `environment:deploy` and
 # `environment:deploy-prod`), never the `:pull_request` subject this rule protects the plan role from.
-DEPLOY_EXCEPTIONS = {DEPLOY_DEV: ("workflow_run", "deploy"), PROMOTE_PROD: ("workflow_dispatch", "deploy-prod")}
+# - workflow_run (the hosted demo) needs the token for GitHub Pages only: its subject ends in `environment:github-pages`,
+#   which no AWS role trusts.
+DEPLOY_EXCEPTIONS = {
+    DEPLOY_DEV: ("workflow_run", "deploy"),
+    PROMOTE_PROD: ("workflow_dispatch", "deploy-prod"),
+    DEMO: ("workflow_run", "github-pages"),
+}
 
 
 def deploy_workflow_allowed(name, doc, triggers):
@@ -259,13 +266,54 @@ def test_the_prod_promote_workflow_is_an_exception_only_in_its_shape():
         assert rule_problems(name, text), label
 
 
+DEMO_GOOD = """
+on:
+  workflow_run:
+    workflows: [socboard verify]
+    types: [completed]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps: [{run: "true"}]
+  deploy:
+    environment: github-pages
+    permissions:
+      pages: write
+      id-token: write
+    runs-on: ubuntu-latest
+    steps: [{run: "true"}]
+"""
+
+
+def test_the_demo_workflow_is_an_exception_only_in_its_shape():
+    assert rule_problems(DEMO, DEMO_GOOD) == []
+    refused = {
+        "another file name": ("pages.yml", DEMO_GOOD),
+        "the dev file name": (DEPLOY_DEV, DEMO_GOOD),
+        "another trigger": (DEMO, DEMO_GOOD.replace("workflow_run:", "workflow_dispatch:")),
+        "a push trigger instead": (DEMO, DEMO_GOOD.replace("workflow_run:", "push:")),
+        "pull_request_target": (DEMO, DEMO_GOOD.replace("workflow_run:", "pull_request_target:")),
+        "a push trigger added": (DEMO, DEMO_GOOD.replace("on:\n", "on:\n  push:\n")),
+        "a pull_request trigger added": (DEMO, DEMO_GOOD.replace("on:\n", "on:\n  pull_request:\n")),
+        "no Environment": (DEMO, DEMO_GOOD.replace("    environment: github-pages\n", "")),
+        "dev's Environment": (DEMO, DEMO_GOOD.replace("environment: github-pages\n", "environment: deploy\n")),
+        "the grant at workflow level": (DEMO, DEMO_GOOD.replace("permissions:\n  contents: read\n", "permissions:\n  id-token: write\n", 1)),
+        "the grant on the build job": (DEMO, DEMO_GOOD.replace("  build:\n    runs-on", "  build:\n    permissions:\n      id-token: write\n    runs-on")),
+        "write-all on the build job": (DEMO, DEMO_GOOD.replace("  build:\n    runs-on", "  build:\n    permissions: write-all\n    runs-on")),
+    }
+    for label, (name, text) in refused.items():
+        assert rule_problems(name, text), label
+
+
 def test_replay_every_workflow_passes_and_only_the_plan_and_deploy_workflows_grant_id_token():
     files = workflow_files()
     assert files, "no workflow file found"
     problems = [p for f in files for p in rule_problems(f.name, f.read_text(encoding="utf-8"))]
     assert problems == []
     granting = {f.name for f in files if grants_any_id_token(f.read_text(encoding="utf-8"))}
-    assert granting == {PLAN, DEPLOY_DEV, PROMOTE_PROD}
+    assert granting == {PLAN, DEPLOY_DEV, PROMOTE_PROD, DEMO}
 
 
 # The plan workflow's own rules.

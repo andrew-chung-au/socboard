@@ -22,7 +22,7 @@ export function ErrorPage({ error, onRetry }: { error: unknown; onRetry: () => v
           <Button type="button" onClick={onRetry}>
             Try again
           </Button>
-          <a href="/" className={buttonVariants({ variant: "outline" })}>
+          <a href={import.meta.env.BASE_URL} className={buttonVariants({ variant: "outline" })}>
             Go home
           </a>
         </div>

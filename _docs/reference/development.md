@@ -4,6 +4,17 @@
 
 `make install`, then `make frontend-start` serves the real frontend on http://127.0.0.1:5173/ with an in-memory mock backend (`make frontend-stop` stops it). Sign in as `analyst-a` / `analyst-a-pass`, `analyst-b` / `analyst-b-pass` or `lead` / `lead-pass`. These sign-ins exist only in mock mode: they are in `frontend/src/services/mockService.ts`, a production build refuses to contain them, and they mean nothing on a deployed system. A new alert arrives every 20 seconds.
 
+## Hosted demo
+
+https://andrew-chung-au.github.io/socboard/ is the frontend in mock mode on GitHub Pages. It has no backend: everything runs in the visitor's browser with the sign-ins above, and a reload starts again from the original data. Decision: [the demo on GitHub Pages](../decisions/2026-12-24T0806Z-demo-on-github-pages.md).
+
+- **Build:** `make demo-build` builds the frontend with the mock on and the Reassign control off, for the path `/socboard/`, to `dist/demo`. `scripts/demo_site.py` then adds a Content-Security-Policy that blocks every network call the page's code makes, copies `index.html` to `404.html`, and fails on a missing page, a file loaded from outside the path, a mock that is off, an unexpected host, a secret or server output. The target sets every `VITE_` variable itself, so values in the shell are ignored, and it never touches `frontend/dist`.
+- **Publish:** `.github/workflows/demo.yml` (`socboard demo`) starts when `socboard verify` completes. It goes on only for a successful run of a push to `main`, builds the commit that was tested and publishes it only if it is still the newest on `main`. For a pull request both jobs are skipped. No make target publishes it.
+- **Direct links have status 404:** Pages serves `404.html` for an address that is not a file, such as `/socboard/cases/C-1001`. The app opens normally, but the browser's console shows the 404 and search engines do not list the address. The start page has status 200.
+- **Stop it:** disable the `socboard demo` workflow in the Actions tab, then unpublish the site under Settings, Pages. With Pages off and the workflow on, every run fails; nothing else is affected.
+
+To look at `dist/demo` locally, serve it under `/socboard/`: at any other path its files are not found.
+
 ## Working with the real backend
 
 Requires Python 3.12, uv, bun and make. From the project folder:
