@@ -215,6 +215,44 @@ def test_journey_two_triage_to_audit(client):
     assert times == sorted(times)
 
 
+# --- a Lead reassigns a claimed case (#394) -------------------------------------------------------
+
+
+def test_journey_a_lead_reassigns_a_claimed_case_and_the_new_owner_closes_it(client):
+    response = ingest(client, "failed_login", "kiosk-02", "2026-11-12T08:00:00Z")
+    assert response.status_code == 201
+    case_id = response.json()["id"]
+    analyst_a, analyst_b, lead = (login(client, name) for name in ("analyst-a", "analyst-b", "lead"))
+    close = {"to": "Closed", "closingReason": "false_positive"}
+
+    def post(action, headers, body=None):
+        return client.post(f"/api/cases/{case_id}/{action}", headers=headers, json=body)
+
+    assert post("claim", analyst_a).status_code == 200
+    assert post("transition", analyst_a, {"to": "Investigating"}).status_code == 200
+    users = {user["username"]: user["id"] for user in client.get("/api/users", headers=lead).json()}
+    moved = post("reassign", lead, {"userId": users["analyst-b"]})
+    assert moved.status_code == 200
+    assert (moved.json()["owner"]["username"], moved.json()["status"]) == ("analyst-b", "Investigating")
+
+    refused = post("transition", analyst_a, close)
+    assert (refused.status_code, refused.json()["code"]) == (contract_status("transitionCase", "forbidden"), "forbidden")
+    assert post("transition", analyst_b, close).status_code == 200
+
+    audit = client.get(f"/api/cases/{case_id}/audit", headers=lead)
+    assert audit.status_code == 200
+    entries = [
+        (e["action"], e["actor"] if e["actor"] == "system" else e["actor"]["username"], e["detail"]) for e in audit.json()
+    ]
+    assert entries[0][:2] == ("ingested", "system")  # its detail is not pinned (#110)
+    assert entries[1:] == [
+        ("claimed", "analyst-a", "Case claimed."),
+        ("status_changed", "analyst-a", "New -> Investigating"),
+        ("reassigned", "lead", "Ana Alvarez (analyst-a) -> Ben Okafor (analyst-b)"),
+        ("status_changed", "analyst-b", "Investigating -> Closed (false_positive)"),
+    ]
+
+
 # --- refusals -----------------------------------------------------------------------------------
 
 

@@ -1,10 +1,13 @@
 // The browser test (#234, D13): the built site, a real browser, the proxy, the app and the two Postgres roles.
 //
 // Requests one full run makes (the limits are the login limit #178 and the ingest limit #183):
-//   - ingest: 3 alerts for the journey and 1 for the hostile-text test = 4 of the key's 60 a minute;
-//   - sign-in: 4 that succeed (analyst-a, analyst-b and the Lead in the journey, analyst-a in the
-//     hostile-text test) and 1 that fails (a made-up username), so 1 counted failure of the 20 a client
-//     address may have in five minutes.
+//   - ingest: 3 alerts for the journey, 1 for the reassignment (#394) and 1 for the hostile-text test
+//     = 5 of the key's 60 a minute;
+//   - sign-in: 7 in all. 6 succeed (analyst-a, analyst-b and the Lead in the journey, analyst-a and the
+//     Lead in the reassignment, analyst-a in the hostile-text test) and 1 fails (a made-up username), so
+//     1 counted failure of the 20 a client address may have in five minutes.
+// The reassignment test: analyst-a claims a case and leaves its page open, the Lead moves the case to
+// analyst-b, and analyst-a's next action on the open page is refused and shows the new owner.
 // Cases are found by a unique marker in the alert text, never by counts, so the stack may hold other
 // cases, and a second run works (the cases of the first stay: the audit trail is append-only). The text
 // of the `ingested` audit entry is not pinned (#110 may change it).
@@ -141,6 +144,56 @@ test("two analysts and a lead: queue order, claim, a refused second claim, close
     await expect(audit.locator("tbody tr").nth(2).locator("td").nth(3)).toContainText("Investigating");
     await expect(audit.locator("tbody tr").nth(3).locator("td").nth(3)).toContainText("Closed");
     await contextLead.close();
+  });
+});
+
+test("a Lead reassigns a claimed case, and the previous owner's open page is refused and shows the new owner", async ({
+  page: pageA,
+  browser,
+}) => {
+  const base = stackAddress();
+  await assertStackUp(base);
+  const title = `${newMarker()} delta`;
+  await ingest(base, { type: "failed_login", asset: "kiosk-02", timestamp: EARLY, title, description: "Synthetic." });
+
+  await signIn(pageA, USERS.a);
+  await pageA.getByRole("row").filter({ hasText: title }).click();
+  await expect(pageA.getByRole("heading", { name: title })).toBeVisible();
+  const caseUrl = pageA.url();
+  await pageA.getByRole("button", { name: "Claim case" }).click();
+  await expect(pageA.getByText(`owner: ${USERS.a.displayName}`)).toBeVisible();
+  await expect(pageA.getByText("Reassign to")).toHaveCount(0);
+
+  await test.step("the Lead sees only the other analyst in the list, reassigns the case and reads the entry", async () => {
+    const contextLead = await browser.newContext({ baseURL: base });
+    const pageLead = await contextLead.newPage();
+    await signIn(pageLead, USERS.lead);
+    await pageLead.goto(caseUrl);
+    const reassign = pageLead.getByRole("button", { name: "Reassign", exact: true });
+    await expect(reassign).toBeDisabled();
+    await pageLead.getByRole("combobox", { name: "Reassign to" }).click();
+    const options = pageLead.getByRole("option");
+    await expect(options).toHaveText([`${USERS.b.displayName} (analyst)`]);
+    await options.first().click();
+    await reassign.click();
+    await expect(pageLead.getByText(`owner: ${USERS.b.displayName}`)).toBeVisible();
+    const entry = pageLead.getByRole("table").locator("tbody tr").filter({ hasText: "reassigned" });
+    await expect(entry.locator("td:nth-child(2)")).toHaveText([USERS.lead.displayName]);
+    await expect(entry.locator("td:nth-child(4)")).toHaveText([
+      `${USERS.a.displayName} (${USERS.a.username}) -> ${USERS.b.displayName} (${USERS.b.username})`,
+    ]);
+    await contextLead.close();
+  });
+
+  await test.step("analyst-a's open page still allows the start; the server refuses it (403) and the page shows the new owner", async () => {
+    const [answer] = await Promise.all([
+      pageA.waitForResponse((r) => r.request().method() === "POST" && /\/api\/cases\/[^/]+\/transition$/.test(new URL(r.url()).pathname)),
+      pageA.getByRole("button", { name: "Start investigating" }).click(),
+    ]);
+    expect(answer.status()).toBe(403);
+    await expect(pageA.getByRole("alert").filter({ hasText: "Server refused the action" })).toBeVisible();
+    await expect(pageA.getByText(`owner: ${USERS.b.displayName}`)).toBeVisible();
+    await expect(pageA.getByText("New", { exact: true })).toBeVisible();
   });
 });
 
