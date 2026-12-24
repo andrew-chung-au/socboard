@@ -2,6 +2,7 @@ import { RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
+import { isDarkTheme, showTheme } from "./lib/theme";
 import { getRouter } from "./router";
 // Self-hosted IBM Plex (SIL Open Font License), Latin subset, weights 400, 500 and 600.
 // The font files are built into dist/assets; nothing is requested from Google.
@@ -15,6 +16,9 @@ import "./styles.css";
 
 const rootElement = document.getElementById("root");
 if (!rootElement) throw new Error("index.html has no #root element");
+
+// Here and not only in ThemeToggle: the not-found and error pages have no toggle.
+showTheme(isDarkTheme());
 
 createRoot(rootElement).render(
   <StrictMode>
