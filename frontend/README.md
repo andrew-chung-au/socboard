@@ -42,6 +42,12 @@ With the mock off, the dev server proxies `/api` to the backend on `http://127.0
 
 Run `make frontend-test` from the repository root. In a fresh environment run `make install` once first; `make frontend-test`, `make test` and `make verify` fail until the frontend packages are installed. Tests are `*.test.ts` and `*.test.tsx` files under `src/` (Vitest with jsdom and Testing Library).
 
+## The hosted demo
+
+`make demo-build` builds the frontend with the mock on, for the path `/socboard/`, to `dist/demo`. This is the one published build that holds the mock, its demo accounts and its hostile fixtures. It has its own folder and its own checks (`scripts/demo_site.py`), and `make frontend-build` still refuses the mock in `frontend/dist`, as described below. How it is published and stopped: [development](../_docs/reference/development.md#hosted-demo).
+
+The path comes only from Vite's `base`: code that needs it reads `import.meta.env.BASE_URL`.
+
 ## What the production-bundle check does not prove
 
 `make frontend-build` builds with the mock off and then searches the built files for four literal strings: `analyst-a-pass`, `analyst-b-pass`, `lead-pass` and `<script>alert(`. It catches an accidental inclusion of the mock. It does not catch a deliberate one: a string that is base64-encoded, split or concatenated passes. It does not search for the other two hostile strings (the `<img src=x onerror=alert(1)>` payload and the "Ignore previous instructions" line), and it does not search for the demo alert's text.

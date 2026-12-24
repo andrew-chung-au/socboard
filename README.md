@@ -26,11 +26,11 @@ Three more: [the close dialog, which needs a reason](_docs/evidence/ui/2026-12-2
 
 ## Try it
 
-The AWS deployment was removed on 2026-12-03, so there is no hosted copy to open. Each way below says what it needs.
+The AWS deployment was removed on 2026-12-03. Each way below says what it needs.
 
 | You have | Do this |
 |---|---|
-| A browser and nothing else | Read the [evidence](#evidence): CI runs, pull requests, screenshots and records. |
+| A browser and nothing else | Open the [hosted demo](https://andrew-chung-au.github.io/socboard/) and sign in with an account listed on its sign-in page. It has no backend and keeps nothing: a reload starts again. Or read the [evidence](#evidence): CI runs, pull requests, screenshots and records. |
 | Python 3.12, uv, bun and make | The local demo below: the real frontend with an in-memory mock backend and built-in demo sign-ins. |
 | Docker | `make compose-up`: Postgres, the app and a proxy with one command, with its own generated secrets. |
 | An AWS account | [Reproduce the deployment](#reproduce-the-deployment) with Terraform. |
