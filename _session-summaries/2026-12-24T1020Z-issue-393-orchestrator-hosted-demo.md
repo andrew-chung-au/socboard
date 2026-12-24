@@ -68,6 +68,7 @@ Copied from the notifications. A resumed launch's figure may include its earlier
 - `frontend/src/router.tsx`, `frontend/src/components/soc/ErrorPage.tsx`, `frontend/src/routes/login.tsx`, `frontend/src/test/hosted-demo.test.tsx`
 - `README.md`, `frontend/README.md`, `_docs/reference/development.md`, `_docs/index.md`, `_docs/decisions/2026-12-24T0806Z-demo-on-github-pages.md`
 - `_human-tasks/2026-12-24T0806Z-human-task-393-engineer-turn-on-pages-for-the-demo.md`
+- `_docs/specs.md` (protected; the human approved the exact paragraph, added after QA)
 - `_docs/records/findings/393.json`
 - this summary
 
@@ -79,7 +80,7 @@ Copied from the notifications. A resumed launch's figure may include its earlier
 
 ## Mismatches with the spec or design docs
 
-- Section 6 of the spec does not mention the hosted demo. The PM proposed a paragraph; it waits for the human's decision.
+- none left: Section 6 of the spec did not mention the hosted demo, and the human approved the PM's paragraph, which is added on this branch.
 
 ## Commands to validate
 
