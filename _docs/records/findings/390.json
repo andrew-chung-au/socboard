@@ -1,0 +1,47 @@
+{
+  "issue": 390,
+  "findings": [
+    {
+      "id": "F-390-1",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/390#issuecomment-8018367894",
+      "commit": "f55af20",
+      "category": "wording",
+      "summary": "With localStorage blocked, the sign-in page now opens instead of showing \"This page didn't load\"; the issue's out-of-scope text no longer describes what happens."
+    },
+    {
+      "id": "F-390-2",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/390#issuecomment-8018367894",
+      "commit": "f55af20",
+      "category": "hardening",
+      "summary": "With localStorage blocked, pressing the theme toggle changes the theme but raises an uncaught SecurityError in AppShell.tsx, and the choice is not kept."
+    },
+    {
+      "id": "F-390-3",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/390#issuecomment-8018367894",
+      "commit": "f55af20",
+      "category": "wording",
+      "summary": "The ring in the user list also shows on the option under the pointer when the list is opened with the mouse; the criterion covers the keyboard only."
+    },
+    {
+      "id": "F-390-4",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/390#issuecomment-8018367894",
+      "commit": "f55af20",
+      "category": "test-gap",
+      "summary": "No automated test covers the ring on the focused option in the user list, so removing it would fail no test."
+    },
+    {
+      "id": "F-390-5",
+      "source": "_session-summaries/2026-12-24T0259Z-issue-390-orchestrator-frontend-theme-access.md (reported by the Engineer to the orchestrator, not in a comment)",
+      "commit": "f55af20",
+      "category": "test-gap",
+      "summary": "No gate runs a type check on the frontend, and tsc --noEmit reports 7 type errors in existing test files."
+    },
+    {
+      "id": "F-390-6",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/390#issuecomment-8014290153",
+      "commit": "f55af20",
+      "category": "process",
+      "summary": "make frontend-test has no overall time limit, so a test that loops forever hangs it."
+    }
+  ]
+}
