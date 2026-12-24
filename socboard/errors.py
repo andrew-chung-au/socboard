@@ -41,6 +41,11 @@ EMPTY_NOTE = "empty_note"
 # Transitions (#17)
 INVALID_TRANSITION = "invalid_transition"
 REASON_REQUIRED = "reason_required"
+# Reassignment (#394)
+NOT_CLAIMED = "not_claimed"
+USER_NOT_FOUND = "user_not_found"
+SAME_OWNER = "same_owner"
+INVALID_TARGET = "invalid_target"
 
 VALIDATION_MESSAGE = "The request is not valid."
 INTERNAL_MESSAGE = "Something went wrong."
