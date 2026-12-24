@@ -313,14 +313,14 @@ Fill the table once, when you run the steps, with the date, what you saw, and th
 
 | Step | Date | Pass or fail | Output or note | Link |
 |---|---|---|---|---|
-| 1 secret and variable | 2026-11-16 | DONE: secret `socboard/app-prod` created empty (maintainer). Variable-file line and read-backs: NOT CHECKED | | |
-| 2 `iam-and-budgets/` plan and apply | | NOT CHECKED | | |
-| 3 `ci-access/` plan and apply | | NOT CHECKED | | |
+| 1 secret and variable | 2026-11-16 | DONE: secret `socboard/app-prod` created empty (maintainer). Variable-file line and read-backs: NOT CHECKED | No result was recorded before the deployment was removed on 2026-12-03, so this can no longer be checked. | |
+| 2 `iam-and-budgets/` plan and apply | | NOT CHECKED | A re-apply of this folder is recorded in the #267 task file. No result was recorded before the deployment was removed on 2026-12-03, so this can no longer be checked. | |
+| 3 `ci-access/` plan and apply | | NOT CHECKED | No result was recorded before the deployment was removed on 2026-12-03, so this can no longer be checked. | |
 | 4 Environment and read-back | 2026-11-16 | DONE: Environment `deploy-prod` created (maintainer); `can_admins_bypass` verified as the field name. The read-back of this step: NOT CHECKED | | |
 | 5 `AWS_DEPLOY_ROLE_ID` | 2026-11-16 | DONE: secret set (maintainer). The read-back of this step: NOT CHECKED | | |
-| 6a refused run (throwaway branch) | | NOT CHECKED | | |
-| 6b control run (branch allowed, approved) | | NOT CHECKED | | |
-| 6c refused again (allowance removed) | | NOT CHECKED | | |
+| 6a refused run (throwaway branch) | | NOT CHECKED | No result was recorded before the deployment was removed on 2026-12-03, so this can no longer be checked. | |
+| 6b control run (branch allowed, approved) | | NOT CHECKED | No result was recorded before the deployment was removed on 2026-12-03, so this can no longer be checked. | |
+| 6c refused again (allowance removed) | | NOT CHECKED | No result was recorded before the deployment was removed on 2026-12-03, so this can no longer be checked. | |
 
 ## Risk
 

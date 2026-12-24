@@ -12,13 +12,25 @@ It is a full-stack project taken from specification to production: React + TypeS
 
 All data is synthetic. There is no machine learning in the critical path, so every severity and every status change can be explained and tested.
 
+These pictures are from the [local demo](#try-it), with sample data and sample severities.
+
+The open queue, most severe first:
+
+![The open queue, signed in as an Analyst: 12 open cases in a table with severity, title, type, asset, age, owner and status. Two are Critical, three High, four Medium and three Low, and one title contains a script tag shown as plain text.](_docs/evidence/ui/2026-12-24/queue.png)
+
+A case being investigated:
+
+![Case C-1001, "Ransomware binary executed on finance file server": Critical, Investigating, owned by Ana Alvarez. The page shows the alert with its severity rule and description, one note, a box to add a note, and the actions, of which only "Close case" is enabled.](_docs/evidence/ui/2026-12-24/case.png)
+
+Three more: [the close dialog, which needs a reason](_docs/evidence/ui/2026-12-24/close-case-dialog.png), [the closed cases with their reasons](_docs/evidence/ui/2026-12-24/closed-cases.png) and [a closed case with its audit trail](_docs/evidence/ui/2026-12-24/audit-trail.png).
+
 ## Try it
 
-The live system and these docs can be out of step, so each way below says what it needs.
+The AWS deployment was removed on 2026-12-03, so there is no hosted copy to open. Each way below says what it needs.
 
 | You have | Do this |
 |---|---|
-| A browser and nothing else | Read the [evidence](#evidence-that-does-not-need-the-live-system): CI runs, pull requests, screenshots and records. |
+| A browser and nothing else | Read the [evidence](#evidence): CI runs, pull requests, screenshots and records. |
 | Python 3.12, uv, bun and make | The local demo below: the real frontend with an in-memory mock backend and built-in demo sign-ins. |
 | Docker | `make compose-up`: Postgres, the app and a proxy with one command, with its own generated secrets. |
 | An AWS account | [Reproduce the deployment](#reproduce-the-deployment) with Terraform. |
@@ -52,7 +64,7 @@ SOCBoard gives every alert one owner, one consistent severity and one recorded h
 ### Users
 
 - Analyst: works the queue, adds notes, moves cases through the workflow.
-- Lead: reviews the queue, reassigns cases and reads the audit trail.
+- Lead: reviews the queue and the closed cases, and reads the audit trail.
 
 ### Core functionality
 
@@ -68,7 +80,7 @@ New → Investigating → Closed, with a required closing reason (for example tr
 
 ### Expected behavior
 
-- A new alert appears in the queue within 5 seconds with a severity. This is the product's one promise, and an [alert](observability/alerts/queue_latency.yml) watches it.
+- A new alert appears in the queue within 5 seconds with a severity. This is the product's one promise, and an [alert](observability/alerts/queue_latency.yml) is defined for it.
 - An alert can have only one owner at a time.
 - Closing a case requires a reason.
 - The audit trail for a case can be read in order, start to finish.
@@ -92,26 +104,26 @@ The full product description is in [`_docs/specs.md`](_docs/specs.md).
 
 ## Engineering highlights
 
-Each point links to where it can be checked.
+Each point links to where it can be checked. The points about AWS and deploys describe the deployment of 2026-11-16 to 2026-12-03 and the code that builds it.
 
 - **Tamper-evident audit trail.** Postgres triggers refuse an update, delete, id reuse or truncate of the audit table, and the application's database role cannot switch them off. [Compose stack](_docs/reference/operations.md#compose-stack), [data model decision](_docs/decisions/2026-11-12T0834Z-data-model.md).
 - **Security by default.** Signed stateless tokens and scrypt password hashes, login and ingest rate limits, a deployed mode that refuses to start with a weak or missing secret, and no secret in the repository, the image, the bundle or Terraform state. [Configuration](_docs/reference/configuration.md), [deploy decision](_docs/decisions/2026-11-13T2156Z-deploy.md).
 - **Testing at four levels.** More than 3,000 Python tests, the frontend's Vitest tests, Postgres integration tests, and user journeys plus a Playwright browser test against the real Compose stack. A check fails the build if a test is deleted or weakened, and the OpenAPI contract is validated. [Workflows](.github/workflows/).
-- **Infrastructure as code.** Terraform in four parts (state bucket, CI access, IAM and budgets, server), checked offline with `terraform test` on a mock provider and planned on every pull request. [`terraform/README.md`](terraform/README.md).
+- **Infrastructure as code.** Terraform in four parts (state bucket, CI access, IAM and budgets, server), checked offline with `terraform test` on a mock provider. A plan runs on pull requests that change the server's Terraform. [`terraform/README.md`](terraform/README.md).
 - **No long-lived cloud keys.** GitHub Actions reaches AWS through OIDC with three narrow roles (plan, apply, deploy). CI cannot widen its own permissions; a person applies the access definitions. [Decision](_docs/decisions/2026-11-14T0928Z-ci-oidc-roles.md).
-- **Deploy by digest, with a rollback path.** A green `main` is published to the container registry, deployed to dev automatically, and promoted to prod by hand after an approval. The deploy script proves the new image as a candidate before a short-outage swap and restores the previous one if the check fails. [Deploy to dev](_docs/reference/operations.md#deploy-to-dev), [promote to prod](_docs/reference/operations.md#promote-to-prod).
+- **Deploy by digest, with a rollback path.** A green `main` is published to the container registry. A published `main` is deployed to dev only while the repository variable `DEV_DEPLOYS` is `on`, and a digest dev has run is promoted to prod by hand after an approval. The deploy script proves the new image as a candidate before a short-outage swap and restores the previous one if the check fails. [Deploy to dev](_docs/reference/operations.md#deploy-to-dev), [promote to prod](_docs/reference/operations.md#promote-to-prod).
 - **Observability tied to user impact.** The app emits a trace, structured logs and a metric that share one trace id, with no alert text or secret in any signal. CI proves the shared id in Tempo, Loki and Prometheus exemplars and searches all stores for planted canary secrets. One alert, `QueueLatencyOverSLO`, fires when the 95th percentile of time-to-queue exceeds 5 seconds, with `promtool` tests. [Contract](observability/CONTRACT.md), [alert](observability/alerts/queue_latency.yml), [setup and evidence](_docs/reference/operations.md#observability).
 - **An on-call agent, with limits.** In a recorded drill a planted defect made the alert fire, an agent read the incident bundle and opened a draft pull request with a fix and a failing-then-passing test. The agent runs read-only, hands back a patch, and a separate job with no model key checks it with a guard taken from `main`. It never merges. [Drill](_docs/reference/operations.md#on-call-drill), [mandate](observability/oncall/MANDATE.md).
 
 ```mermaid
 flowchart LR
   Browser --> Caddy
-  subgraph Server["AWS: one EC2 server, dev and prod stacks"]
+  subgraph Server["AWS, 2026-11-16 to 2026-12-03: one EC2 server, dev and prod stacks"]
     Caddy --> App["FastAPI app + built React site"]
     App --> PG[("Postgres 16")]
   end
   GH["GitHub Actions"] -->|"OIDC, image digest"| SSM["Systems Manager document"] --> Server
-  subgraph Obs["Observability stack (runs in CI and locally today)"]
+  subgraph Obs["Observability stack (runs in CI and locally only)"]
     Collector --> Tempo & Loki & Prometheus
     Prometheus --> Alertmanager --> Agent["On-call agent: draft PR"]
     Tempo & Loki & Prometheus --> Grafana
@@ -119,11 +131,12 @@ flowchart LR
   App -->|OTLP| Collector
 ```
 
-## Evidence that does not need the live system
+## Evidence
 
 - **Tracker:** over 145 issues (over 110 closed) with acceptance criteria, filed from an [intake template](.github/ISSUE_TEMPLATE/intake.yml). Agents comment as `PM:`, `Engineer:`, `QA:` and `Orchestrator:`. See [#234](https://github.com/andrew-chung-au/socboard/issues/234) for a finished issue with grooming, two QA failures and the final pass. Over 200 merged pull requests.
 - **CI:** the [Actions tab](https://github.com/andrew-chung-au/socboard/actions). Every pull request runs the full tests, the Postgres tests, the image build and the Compose stack with a browser test.
 - **Deploys:** the first deploy from CI, [run 43979237337](https://github.com/andrew-chung-au/socboard/actions/runs/43979237337) (2026-11-16), and the first promotion to prod, [run 44001761105](https://github.com/andrew-chung-au/socboard/actions/runs/44001761105) (2026-11-17), with the recorded results in the [dev deploy](_human-tasks/2026-11-15T2100Z-human-task-238-engineer-deploy-dev-workflow.md#record-the-result) and [promote](_human-tasks/2026-11-16T0332Z-human-task-269-engineer-promote-and-rollback.md#record-the-result) task files. The last dev deploy record (digest, tag, revision and run) is committed [here](_docs/evidence/deploy/deploy-record-dev.json).
+- **Interface:** [five pictures of the local demo](_docs/evidence/ui/2026-12-24/), taken in mock mode on 2026-12-24.
 - **Observability:** [dashboard, trace and log screenshots](_docs/evidence/observability/2026-11-17/), the [CI proof of the shared trace id](https://github.com/andrew-chung-au/socboard/actions/runs/44016640671), and the [on-call drill record](_docs/evidence/observability/2026-11-17-oncall-drill/README.md) with the agent's [pull request #381](https://github.com/andrew-chung-au/socboard/pull/381).
 - **Timeline of checks on real systems, with two incidents and how they were handled:** [deploy evidence timeline](_docs/records/2026-11-16T0000Z-measure-planning-deploy-evidence-timeline.md).
 
@@ -151,7 +164,7 @@ An AWS account and a GitHub repository of your own are needed. IAM and budgets a
 
 **Planned**
 
-- Show the observability stack on the deployed dev server ([#301](https://github.com/andrew-chung-au/socboard/issues/301)); today it and the on-call drill run on a stack inside CI. A webhook from Alertmanager to `repository_dispatch` is the intended live alert path.
+- Reassigning a case to another analyst, as a Lead ([#394](https://github.com/andrew-chung-au/socboard/issues/394)).
 - A LangGraph step that suggests a severity and a summary for an analyst to confirm. It is advisory only and never in the scoring path.
 - n8n workflows for intake and escalation.
 - An MCP server for querying cases and checking a vulnerability tracker for known exposures.
@@ -159,7 +172,8 @@ An AWS account and a GitHub repository of your own are needed. IAM and budgets a
 **Deliberate limits**
 
 - Real log sources, real customer data and automated response actions are out of scope. The on-call agent acts on SOCBoard's own latency alert, not on security alerts, and only opens a pull request.
-- One server, one region, one database, no high availability. Dev and prod are two Compose stacks on the same server.
+- The deployment is designed as one server, one region and one database, with no high availability. Dev and prod are two Compose stacks on the same server.
+- The observability stack runs in CI and locally, and the on-call drill ran in CI. Neither ever ran on the deployed server.
 - Login and ingest rate limits live in the process, assume one worker and reset on restart.
 - The observability stores are in memory: a restart starts empty.
 - Rollback is the promote workflow with an earlier digest. Which promote, rollback and refusal runs have been recorded is in the [promote task file](_human-tasks/2026-11-16T0332Z-human-task-269-engineer-promote-and-rollback.md).

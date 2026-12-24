@@ -1,0 +1,40 @@
+{
+  "issue": 392,
+  "findings": [
+    {
+      "id": "F-392-1",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/392#issuecomment-8018948868",
+      "commit": "85a2e33",
+      "category": "docs",
+      "summary": "terraform/README.md still says in four places that the teardown steps are not yet run, while the runbook records the teardown of 2026-12-03."
+    },
+    {
+      "id": "F-392-2",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/392#issuecomment-8018948868",
+      "commit": "85a2e33",
+      "category": "docs",
+      "summary": "The spec's Phase 3 paragraph says dev is deployed automatically, without the condition that DEV_DEPLOYS is on; changing it needs a spec decision by the human."
+    },
+    {
+      "id": "F-392-3",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/392#issuecomment-8018948868",
+      "commit": "85a2e33",
+      "category": "docs",
+      "summary": "The README says the observability stack runs locally, which rests on the make observability-up target; no record of a local run was found."
+    },
+    {
+      "id": "F-392-4",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/392#issuecomment-8018948868",
+      "commit": "85a2e33",
+      "category": "docs",
+      "summary": "The README diagram draws the app inside the AWS box sending signals to the collector, although the stack never ran there; the labels say so correctly."
+    },
+    {
+      "id": "F-392-5",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/392#issuecomment-8018166602",
+      "commit": "85a2e33",
+      "category": "process",
+      "summary": "The Engineer made text edits with a rewrite script and one sed -i, which AGENTS.md rules out, and disclosed it; QA found the resulting diff correct."
+    }
+  ]
+}
