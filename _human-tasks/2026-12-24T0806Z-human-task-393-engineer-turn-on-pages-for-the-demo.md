@@ -13,7 +13,7 @@ A browser: the repository's settings on github.com as its owner, then the publis
 1. Check that the pull request for #393 is not merged yet.
 
 Expected: the pull request is open.
-If different: the `deploy` job of the first `socboard demo` run has failed, and nothing else is affected. Do steps 1 and 2, then open that run in the Actions tab, choose "Re-run failed jobs" and go on with step 4.
+If different: the `deploy` job of the first `socboard demo` run has failed, and nothing else is affected. Do steps 1 and 2, then open the newest `socboard demo` run for `main` in the Actions tab, choose "Re-run failed jobs" and go on with step 4. Do this only on the newest run: "Re-run failed jobs" repeats only `deploy` and keeps the earlier answer of `build` that its commit is the newest, so on an older run it could publish an older commit.
 
 ## Steps
 
@@ -45,7 +45,7 @@ Risk: the merge publishes the site. To undo it, see Risk at the end.
 Open the Actions tab, `socboard demo`, and the run for the merge commit.
 
 Expected: the `build` and `deploy` jobs succeeded, and `deploy` names the Environment `github-pages`.
-If different: with `deploy` failed, check steps 1 and 2 and choose "Re-run failed jobs" once. With `deploy` skipped, a newer commit was on `main`: look at the run for that commit. Anything else: stop and send the orchestrator the link to the run.
+If different: with `deploy` failed, check steps 1 and 2. If this is still the newest `socboard demo` run for `main`, choose "Re-run failed jobs" once; if not, look at the newest one instead and never re-run the older one's failed jobs (the reason is under "Before you start"). With `deploy` skipped, a newer commit was on `main`: look at the run for that commit. Anything else: stop and send the orchestrator the link to the run.
 
 ### Step 5: check the site as an Analyst
 
