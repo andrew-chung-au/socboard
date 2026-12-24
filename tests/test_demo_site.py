@@ -70,6 +70,7 @@ def index_with(old, new):
 # Joined here so that this file does not match the secret patterns itself.
 FAKE_KEY = "AKIA" + "A" * 16
 OUTSIDE = "index.html: loads a script, style or icon from outside the base path"
+MARKUP = "index.html: holds markup not on the allowed list"
 MOCK_OFF = "the mock was off"
 OTHER_HOST = "names a host that is not on the allowed list"
 SERVER = "server or worker output"
@@ -85,6 +86,23 @@ REFUSED = {
     "path that starts alike": (index_with('src="/socboard/', 'src="/socboard2/'), "index.html", OUTSIDE, "socboard2"),
     "path that climbs out": (index_with('src="/socboard/', 'src="/socboard/../'), "index.html", OUTSIDE, ".."),
     "encoded path that climbs out": (index_with('src="/socboard/', 'src="/socboard/%2e%2e/'), "index.html", OUTSIDE, "%2e"),
+    "backslashes in a script's address": (index_with("</head>", '<script src="/socboard/..\\..\\x.js"></script></head>'), "index.html", OUTSIDE, "x.js"),
+    "backslash in a style's address": (index_with("</head>", '<link rel="stylesheet" href="/socboard/..\\x.css"></head>'), "index.html", OUTSIDE, "x.css"),
+    "backslash as an entity": (index_with('src="/socboard/', 'src="/socboard/..&#92;'), "index.html", OUTSIDE, ".."),
+    "tab between the dots": (index_with('src="/socboard/', 'src="/socboard/.\t./'), "index.html", OUTSIDE, ".\t."),
+    "newline between the dots": (index_with('src="/socboard/', 'src="/socboard/.\n./'), "index.html", OUTSIDE, "./"),
+    "address that ends in dots": (index_with("/socboard/favicon.ico", "/socboard/.."), "index.html", OUTSIDE, ".."),
+    "script in an svg": (index_with("<body>", '<body><svg><script href="/x.js"></script></svg>'), "index.html", OUTSIDE, "x.js"),
+    "svg script by xlink:href": (index_with("<body>", '<body><svg><script xlink:href="/x.js"/></svg>'), "index.html", MARKUP, "x.js"),
+    "import in a style element": (index_with("</head>", '<style>@import "/x.css";</style></head>'), "index.html", MARKUP, "x.css"),
+    "address in a style attribute": (index_with("<body>", '<body style="background:url(/x.png)">'), "index.html", MARKUP, "x.png"),
+    "base element": (index_with("<head>", '<head><base href="/socboard/x/">'), "index.html", MARKUP, None),
+    "object": (index_with("<body>", '<body><object data="/x.svg"></object>'), "index.html", MARKUP, "x.svg"),
+    "image with a srcset": (index_with("<body>", '<body><img srcset="/x.png 2x">'), "index.html", MARKUP, "x.png"),
+    "preload with a source set": (index_with("</head>", '<link rel="preload" imagesrcset="/x.png 2x"></head>'), "index.html", MARKUP, "x.png"),
+    "refresh to another address": (index_with("</head>", '<meta http-equiv="refresh" content="0;url=/x"></head>'), "index.html", MARKUP, "url="),
+    "comment that a browser ends early": (index_with("<body>", '<body><!--><script src="/x.js"></script>-->'), "index.html", MARKUP, "x.js"),
+    "end tag with an attribute": (index_with("</script>", '</script x><script src="/x.js"></script>'), "index.html", MARKUP, "x.js"),
     "script of another site": (index_with('src="/socboard/', 'src="//cdn.example/'), "index.html", OUTSIDE, "cdn.example"),
     "no demo account": ({"assets/app.js": "const a = 1;\n"}, "index.html", MOCK_OFF, None),
     "one demo account missing": ({"assets/app.js": APP.replace("lead-pass", "x")}, "index.html", MOCK_OFF, None),

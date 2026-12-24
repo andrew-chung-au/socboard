@@ -9,18 +9,16 @@ only.
 Exit 0 when nothing is found. Exit 1 with one line per finding, naming the file and the reason, never a
 matched value. Exit 2 when the arguments are wrong or a pattern in the secret list does not compile.
 
-Refused: a missing index.html; a script, style or icon of index.html from outside the base path; no demo
-accounts (the mock was off); a host other than ALLOWED_HOSTS in an HTML, script or style file; a line that
-matches _docs/agent-kit/scripts/secret-patterns.txt; server or worker output.
+Refused: a missing index.html; an index.html that loads from outside the base path, or holds markup not in
+PAGE_MARKUP; no demo accounts (the mock was off); a host other than ALLOWED_HOSTS in an HTML, script or style
+file; a line that matches _docs/agent-kit/scripts/secret-patterns.txt; server or worker output.
 """
 
 import fnmatch
-import posixpath
 import re
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import unquote
 
 from check_image_files import SERVER_OUTPUT_NAMES, load_secret_patterns
 
@@ -35,21 +33,48 @@ ALLOWED_HOSTS = {"localhost", "www.w3.org", "react.dev"}
 # The part between the slashes, also where a script writes them as \/.
 AUTHORITY = re.compile(r"""https?:(?:\\?/){2}([^/\\?#\s"'`<>)]*)""", re.IGNORECASE)
 TEXT_SUFFIXES = (".html", ".js", ".css")
+# All that Vite's index.html holds. Anything else (style, svg, base, object, srcset, ...) could load a file in a way
+# this check does not read, so it is refused.
+PAGE_MARKUP = {
+    "html": {"lang"},
+    "head": set(),
+    "meta": {"charset", "name", "content", "http-equiv"},
+    "title": set(),
+    "link": {"rel", "href", "type", "crossorigin"},
+    "script": {"type", "src", "crossorigin"},
+    "body": set(),
+    "div": {"id"},
+}
+# A comment, or an end tag with more than its name: browsers and Python can disagree on where these end.
+OTHER_MARKUP = re.compile(r"<(?!!doctype html>|[a-z]|/[a-z]+>)", re.IGNORECASE)
 
 
-class LoadedAddresses(HTMLParser):
-    """Every address the page loads by itself: each `src`, and the `href` of each link element."""
+class PageCheck(HTMLParser):
+    """Whether the page holds only PAGE_MARKUP, and loads only from under the base path."""
 
-    def __init__(self) -> None:
+    def __init__(self, page: str, base: str) -> None:
         super().__init__()
-        self.found: list[str] = []
+        self.base = base
+        self.known_markup = not OTHER_MARKUP.search(page)
+        self.under_base = True
+        self.feed(page)
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        self.found += [value or "" for name, value in attrs if name == "src" or (tag == "link" and name == "href")]
+        for name, value in attrs:
+            if name in ("src", "href") and not is_under_base(value or "", self.base):
+                self.under_base = False
+            if name == "http-equiv" and value != "Content-Security-Policy":  # "refresh" opens another address
+                self.known_markup = False
+        if tag not in PAGE_MARKUP or not {name for name, _ in attrs} <= PAGE_MARKUP[tag]:
+            self.known_markup = False
 
 
-def under_base(address: str, base: str) -> bool:
-    return address.startswith(base) and posixpath.normpath(unquote(address)).startswith(base)
+def is_under_base(address: str, base: str) -> bool:
+    """True only for the base and plain names. A backslash, `%`, space or control character is refused: browsers
+    read some of them as a slash, a dot or nothing."""
+    names = address.removeprefix(base)
+    plain = re.fullmatch(r"[A-Za-z0-9_./-]+", names) is not None
+    return address.startswith(base) and plain and all(name.strip(".") for name in names.split("/"))
 
 
 def host(authority: str) -> str:
@@ -75,10 +100,11 @@ def check(site: Path, base: str) -> list[str]:
         for number, pattern in secret_patterns:
             if any(pattern.search(line) for line in text.splitlines()):
                 findings.append(f"{relative}: matches secret-patterns.txt line {number}")
-    page = LoadedAddresses()
-    page.feed((site / "index.html").read_text(encoding="utf-8"))
-    if not all(under_base(address.strip(), base) for address in page.found):
+    page = PageCheck((site / "index.html").read_text(encoding="utf-8"), base)
+    if not page.under_base:
         findings.append("index.html: loads a script, style or icon from outside the base path")
+    if not page.known_markup:
+        findings.append("index.html: holds markup not on the allowed list, so it may load from outside the base path")
     if accounts != set(DEMO_ACCOUNTS):
         findings.append("index.html and its scripts: the demo accounts are not in them, so the mock was off")
     return findings
