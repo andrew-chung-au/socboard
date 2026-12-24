@@ -58,6 +58,16 @@ class PageCheck(HTMLParser):
         self.known_markup = not OTHER_MARKUP.search(page)
         self.under_base = True
         self.feed(page)
+        self.close()  # hands over text that no tag follows
+
+    def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag not in ("meta", "link"):  # a browser ignores the slash and reads on inside the element
+            self.known_markup = False
+        self.handle_starttag(tag, attrs)
+
+    def handle_data(self, data: str) -> None:
+        if "<" in data:  # Python may take for text what a browser reads as a tag
+            self.known_markup = False
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         for name, value in attrs:
