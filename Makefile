@@ -191,6 +191,13 @@ frontend-build: ## Build the frontend to static files in frontend/dist (mock off
 	@if grep -rIlE 'fonts\.googleapis\.com|fonts\.gstatic\.com' frontend/dist; then echo "frontend-build: the build still mentions a Google fonts host"; exit 1; fi
 	@echo "frontend-build: frontend/dist has index.html, no server output, no demo data, no Google fonts host"
 
+# The hosted demo (#393): the mock on, served under the repository's name on GitHub Pages.
+DEMO_BASE := /socboard/
+
+demo-build: ## Build the hosted demo (mock on, path /socboard/) to dist/demo and check it; never touches frontend/dist
+	cd frontend && VITE_USE_MOCK=true VITE_FEATURE_REASSIGN=false VITE_API_BASE_URL= VITE_POLL_INTERVAL_MS= bun run build --base=$(DEMO_BASE) --outDir=../dist/demo
+	python3 scripts/demo_site.py dist/demo $(DEMO_BASE)
+
 frontend-test: ## Run the frontend tests (Vitest); run make frontend-install first
 	@test -x frontend/node_modules/.bin/vitest || { echo "frontend-test: frontend/node_modules/.bin/vitest is missing; run make frontend-install first"; exit 1; }
 	cd frontend && bun run test
