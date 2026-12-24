@@ -64,14 +64,14 @@ SOCBoard gives every alert one owner, one consistent severity and one recorded h
 ### Users
 
 - Analyst: works the queue, adds notes, moves cases through the workflow.
-- Lead: reviews the queue and the closed cases, and reads the audit trail.
+- Lead: reviews the queue and the closed cases, reassigns cases, and reads the audit trail.
 
 ### Core functionality
 
 1. Ingest: alerts come in through the API with a source, type, affected asset and timestamp.
 2. Score: a fixed rule set assigns severity from alert type and asset criticality.
 3. Queue: analysts see open alerts sorted by severity and age.
-4. Triage: an analyst claims an alert, adds notes and moves it through the workflow.
+4. Triage: an analyst claims an alert, adds notes and moves it through the workflow. A Lead can reassign a claimed case to another analyst.
 5. Audit: every status change, assignment and note records who, what and when.
 
 ### Case workflow
@@ -164,7 +164,6 @@ An AWS account and a GitHub repository of your own are needed. IAM and budgets a
 
 **Planned**
 
-- Reassigning a case to another analyst, as a Lead ([#394](https://github.com/andrew-chung-au/socboard/issues/394)).
 - A LangGraph step that suggests a severity and a summary for an analyst to confirm. It is advisory only and never in the scoring path.
 - n8n workflows for intake and escalation.
 - An MCP server for querying cases and checking a vulnerability tracker for known exposures.
