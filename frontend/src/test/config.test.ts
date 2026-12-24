@@ -86,7 +86,7 @@ describe("services index: which service is selected", () => {
   });
 });
 
-describe("config: VITE_FEATURE_REASSIGN with VITE_USE_MOCK (#131)", () => {
+describe("config: VITE_FEATURE_REASSIGN with VITE_USE_MOCK (#131, #394)", () => {
   async function reassignFor(flag: string | undefined, useMock: string | undefined) {
     vi.resetModules();
     vi.stubEnv("VITE_FEATURE_REASSIGN", flag);
@@ -94,19 +94,21 @@ describe("config: VITE_FEATURE_REASSIGN with VITE_USE_MOCK (#131)", () => {
     return (await import("@/services/config")).config.featureReassign;
   }
 
-  // The four combinations of the two flags: with the mock off the control is never shown,
-  // because reassignCase is x-status: planned in openapi.yaml and the backend has no route.
+  // The flag means the same with the mock on and off: only the string "false" hides the control.
   it.each<[string, string | undefined, boolean]>([
     ["true", undefined, true],
-    ["true", "false", false],
+    ["true", "false", true],
     ["false", undefined, false],
     ["false", "false", false],
+    ["", undefined, true],
+    ["", "false", true],
+    ["yes", "false", true],
   ])("flag %j with VITE_USE_MOCK %j gives %j", async (flag, useMock, shown) => {
     expect(await reassignFor(flag, useMock)).toBe(shown);
   });
 
-  it("unset follows the mock: on in mock mode, off with the mock off", async () => {
+  it("unset shows the control, in mock mode and with the mock off", async () => {
     expect(await reassignFor(undefined, undefined)).toBe(true);
-    expect(await reassignFor(undefined, "false")).toBe(false);
+    expect(await reassignFor(undefined, "false")).toBe(true);
   });
 });

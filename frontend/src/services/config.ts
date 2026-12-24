@@ -1,11 +1,9 @@
 const useMock = import.meta.env.VITE_USE_MOCK !== "false";
 
-// VITE_FEATURE_REASSIGN: with the mock off the Reassign control is never shown, whatever the flag
-// says, because `reassignCase` is `x-status: planned` in openapi.yaml and the backend has no such
-// route (#131). In mock mode "false" hides it and anything else (unset, empty, "true", another
-// word) shows it. The flag only hides the control; the service still refuses a non-Lead.
-const reassignFlag = import.meta.env.VITE_FEATURE_REASSIGN;
-const featureReassign = useMock && reassignFlag !== "false";
+// VITE_FEATURE_REASSIGN: "false" hides the Lead's Reassign control and anything else (unset, empty,
+// "true", another word) shows it, with the mock on or off (#394). The flag only hides the control;
+// the service still refuses a non-Lead.
+const featureReassign = import.meta.env.VITE_FEATURE_REASSIGN !== "false";
 
 export const config = {
   useMock,
