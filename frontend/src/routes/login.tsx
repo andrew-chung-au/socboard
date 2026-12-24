@@ -100,6 +100,12 @@ function LoginPage() {
         </form>
         {import.meta.env.VITE_USE_MOCK !== "false" && (
           <div className="mt-4 rounded-md border border-dashed p-3 text-xs">
+            <p className="mb-3">
+              This is a demo with made-up data. It runs only in your browser: nothing you type is
+              sent anywhere, and your changes are lost when you reload or close the page. A new
+              alert arrives every 20 seconds. To try another role, log out and sign in again in the
+              same tab.
+            </p>
             <div className="mb-1.5 font-medium text-muted-foreground">
               Mock mode — test accounts
             </div>

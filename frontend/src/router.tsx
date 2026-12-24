@@ -17,6 +17,8 @@ export const getRouter = () => {
   const router = createRouter({
     routeTree,
     context: { queryClient },
+    // Vite's `base`: "/" unless a build sets another path, as the hosted demo does (#393).
+    basepath: import.meta.env.BASE_URL,
     scrollRestoration: true,
     // Lets Query own freshness; set caching defaults on the QueryClient, not the router.
     defaultPreloadStaleTime: 0,
