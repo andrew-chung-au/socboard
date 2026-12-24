@@ -28,6 +28,23 @@ function contrast(a: string, b: string): number {
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 }
 
+/** The colour a `--color-<name>: color-mix(in srgb, var(--a), var(--b) N%)` line in styles.css gives. */
+function mixed(name: string, vars: Record<string, string>): string {
+  const line = new RegExp(
+    `--color-${name}: color-mix\\(in srgb, var\\(--([\\w-]+)\\), var\\(--([\\w-]+)\\) (\\d+)%\\);`,
+  ).exec(css);
+  if (!line) throw new Error(`styles.css has no color-mix line for --color-${name}`);
+  const [a, b] = [vars[line[1]!]!, vars[line[2]!]!];
+  const share = Number(line[3]) / 100;
+  const channels = [1, 3, 5].map((i) => {
+    const [x, y] = [a, b].map((hex) => parseInt(hex.slice(i, i + 2), 16)) as [number, number];
+    return Math.round(x * (1 - share) + y * share)
+      .toString(16)
+      .padStart(2, "0");
+  });
+  return `#${channels.join("")}`;
+}
+
 const PAIRS = [
   ...["background", "card", "surface-low", "muted", "surface-high"].flatMap((bg) => [
     ["foreground", bg],
@@ -47,6 +64,13 @@ describe.each([":root", ".dark"])("theme %s", (selector) => {
   it.each(PAIRS)("%s on %s has a contrast of at least 4.5", (fg, bg) => {
     expect(contrast(vars[fg]!, vars[bg]!)).toBeGreaterThanOrEqual(4.5);
   });
+  it.each(["primary", "destructive"].flatMap((b) => [`${b}-hover`, `${b}-active`]))(
+    "button text on %s has a contrast of at least 4.5",
+    (name) => {
+      const text = vars[name.replace(/-\w+$/, "-foreground")]!;
+      expect(contrast(text, mixed(name, vars))).toBeGreaterThanOrEqual(4.5);
+    },
+  );
 });
 
 describe("badges", () => {

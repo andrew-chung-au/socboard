@@ -3,23 +3,16 @@ import { useEffect, useState, type ReactNode } from "react";
 import { LogOut, Moon, Shield, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/lib/auth";
+import { isDarkTheme, showTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import { config, session } from "@/services";
 
 function ThemeToggle() {
-  const [dark, setDark] = useState(false);
-  useEffect(() => {
-    const stored = localStorage.getItem("socboard.theme");
-    const d = stored
-      ? stored === "dark"
-      : window.matchMedia("(prefers-color-scheme: dark)").matches;
-    setDark(d);
-    document.documentElement.classList.toggle("dark", d);
-  }, []);
+  const [dark, setDark] = useState(isDarkTheme);
+  useEffect(() => showTheme(dark), [dark]);
   const toggle = () => {
     const d = !dark;
     setDark(d);
-    document.documentElement.classList.toggle("dark", d);
     localStorage.setItem("socboard.theme", d ? "dark" : "light");
   };
   return (
