@@ -12,6 +12,18 @@ It is a full-stack project taken from specification to production: React + TypeS
 
 All data is synthetic. There is no machine learning in the critical path, so every severity and every status change can be explained and tested.
 
+These pictures are from the [local demo](#try-it), with sample data and sample severities.
+
+The open queue, most severe first:
+
+![The open queue, signed in as an Analyst: 12 open cases in a table with severity, title, type, asset, age, owner and status. Two are Critical, three High, four Medium and three Low, and one title contains a script tag shown as plain text.](_docs/evidence/ui/2026-12-24/queue.png)
+
+A case being investigated:
+
+![Case C-1001, "Ransomware binary executed on finance file server": Critical, Investigating, owned by Ana Alvarez. The page shows the alert with its severity rule and description, one note, a box to add a note, and the actions, of which only "Close case" is enabled.](_docs/evidence/ui/2026-12-24/case.png)
+
+Three more: [the close dialog, which needs a reason](_docs/evidence/ui/2026-12-24/close-case-dialog.png), [the closed cases with their reasons](_docs/evidence/ui/2026-12-24/closed-cases.png) and [a closed case with its audit trail](_docs/evidence/ui/2026-12-24/audit-trail.png).
+
 ## Try it
 
 The live system and these docs can be out of step, so each way below says what it needs.
@@ -124,6 +136,7 @@ flowchart LR
 - **Tracker:** over 145 issues (over 110 closed) with acceptance criteria, filed from an [intake template](.github/ISSUE_TEMPLATE/intake.yml). Agents comment as `PM:`, `Engineer:`, `QA:` and `Orchestrator:`. See [#234](https://github.com/andrew-chung-au/socboard/issues/234) for a finished issue with grooming, two QA failures and the final pass. Over 200 merged pull requests.
 - **CI:** the [Actions tab](https://github.com/andrew-chung-au/socboard/actions). Every pull request runs the full tests, the Postgres tests, the image build and the Compose stack with a browser test.
 - **Deploys:** the first deploy from CI, [run 43979237337](https://github.com/andrew-chung-au/socboard/actions/runs/43979237337) (2026-11-16), and the first promotion to prod, [run 44001761105](https://github.com/andrew-chung-au/socboard/actions/runs/44001761105) (2026-11-17), with the recorded results in the [dev deploy](_human-tasks/2026-11-15T2100Z-human-task-238-engineer-deploy-dev-workflow.md#record-the-result) and [promote](_human-tasks/2026-11-16T0332Z-human-task-269-engineer-promote-and-rollback.md#record-the-result) task files. The last dev deploy record (digest, tag, revision and run) is committed [here](_docs/evidence/deploy/deploy-record-dev.json).
+- **Interface:** [five pictures of the local demo](_docs/evidence/ui/2026-12-24/), taken in mock mode on 2026-12-24.
 - **Observability:** [dashboard, trace and log screenshots](_docs/evidence/observability/2026-11-17/), the [CI proof of the shared trace id](https://github.com/andrew-chung-au/socboard/actions/runs/44016640671), and the [on-call drill record](_docs/evidence/observability/2026-11-17-oncall-drill/README.md) with the agent's [pull request #381](https://github.com/andrew-chung-au/socboard/pull/381).
 - **Timeline of checks on real systems, with two incidents and how they were handled:** [deploy evidence timeline](_docs/records/2026-11-16T0000Z-measure-planning-deploy-evidence-timeline.md).
 

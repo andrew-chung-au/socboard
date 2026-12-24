@@ -1,5 +1,7 @@
 # Capture screenshots of the app's own interface before the dev server is taken down
 
+**Done in #392 on 2026-12-24:** the pictures are in `_docs/evidence/ui/2026-12-24/`, from the local demo (Part B). Part A was not run, because the server was removed on 2026-12-03.
+
 ## Purpose
 
 Keep a few pictures of the working interface in the repository, so a reader can see the product after the live system is gone. Today only the observability screenshots are committed. Issue: none.
@@ -121,18 +123,18 @@ Paste pass or fail for each step. Commit this file with the result. Results cont
 
 | Step | Pass or fail | Output or note |
 |---|---|---|
-| 1 | | |
-| 2 | | |
-| 3 | | |
-| 4 | | |
-| 5 | | |
-| 6 | | |
-| 7 | | |
-| 8 | | |
-| 9 | | |
-| 10 | | |
-| 11 | | |
-| 12 | | |
+| 1 | Not run | Not run: the server was removed on 2026-12-03. |
+| 2 | Not run | Not run: the server was removed on 2026-12-03. |
+| 3 | Not run | Not run: the server was removed on 2026-12-03. |
+| 4 | Not run | Not run: the server was removed on 2026-12-03. |
+| 5 | Not run | Not run: the server was removed on 2026-12-03. |
+| 6 | Not run | Not run: the server was removed on 2026-12-03. |
+| 7 | Not run | Not run: the server was removed on 2026-12-03. |
+| 8 | Not run | The packages were already installed in the cloud session. |
+| 9 | Pass | An agent ran it at commit 4143866; the mock-mode server started on http://127.0.0.1:5173/. |
+| 10 | Pass | An agent took the pictures with a script (Playwright and Chromium, light mode, 1440 by 1024), within 20 seconds of each page load instead of after a minute's wait: the sample data already has all four severities. The file names are `queue.png`, `case.png`, `close-case-dialog.png`, `closed-cases.png` and `audit-trail.png`, not the ones in the step. |
+| 11 | Pass | An agent ran it: `frontend stopped`. |
+| 12 | Pass | An agent put the five files in `_docs/evidence/ui/2026-12-24/`, named for the capture date, not `_docs/evidence/ui/2026-11-30/`. The README describes them as the local demo. |
 
 ## Risk
 
