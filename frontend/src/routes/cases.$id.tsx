@@ -379,10 +379,10 @@ function CasePage() {
               )}
               {canReassign && (
                 <div className="space-y-1 border-t pt-3">
-                  <Label>Reassign to</Label>
+                  <Label htmlFor="reassign-to">Reassign to</Label>
                   <div className="flex gap-2">
                     <Select value={reassignTo} onValueChange={setReassignTo}>
-                      <SelectTrigger className="min-w-0">
+                      <SelectTrigger id="reassign-to" className="min-w-0">
                         <SelectValue placeholder="Choose user" />
                       </SelectTrigger>
                       <SelectContent>

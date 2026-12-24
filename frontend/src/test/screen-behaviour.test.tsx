@@ -223,6 +223,34 @@ describe("Lead-only actions", () => {
     },
     TEST_TIMEOUT,
   );
+
+  it(
+    "name the Reassign select and offer every user but the owner",
+    async () => {
+      // jsdom has no scrollIntoView, which the open list calls.
+      Element.prototype.scrollIntoView ??= () => {};
+      signIn(LEE);
+      serveCase(() => makeCase({ owner: ANA }));
+
+      await openCasePage();
+
+      const select = await screen.findByRole("combobox", { name: "Reassign to" }, WAIT);
+      expect(select).toHaveTextContent("Choose user");
+      await waitFor(() => expect(api.listUsers).toHaveBeenCalled(), WAIT);
+      fireEvent.keyDown(select, { key: "Enter" });
+      const options = await screen.findAllByRole("option", {}, WAIT);
+      expect(options.map((o) => o.textContent)).toEqual([
+        "Ben Okafor (analyst)",
+        "Lee Tanaka (lead)",
+      ]);
+
+      fireEvent.keyDown(options[0]!, { key: "Enter" });
+
+      await waitFor(() => expect(screen.queryByRole("option")).toBeNull(), WAIT);
+      expect(screen.getByRole("combobox", { name: "Reassign to" })).toHaveTextContent("Ben Okafor");
+    },
+    TEST_TIMEOUT,
+  );
 });
 
 describe("VITE_FEATURE_REASSIGN: the Reassign control for a Lead on a claimed open case", () => {
