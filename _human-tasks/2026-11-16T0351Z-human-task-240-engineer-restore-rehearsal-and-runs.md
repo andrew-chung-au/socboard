@@ -92,22 +92,22 @@ Paste the output or write pass or fail for each step. Commit this file with the 
 
 | Step | Pass or fail | Output or note |
 |---|---|---|
-| 0. Date, start time and end time of the rehearsal | NOT CHECKED | |
-| 1. Newest snapshot's age at the rehearsal | NOT CHECKED | |
-| 2. Rehearsal steps 7.1.1 to 7.1.5 (list, zone, create, attach, mount) | NOT CHECKED | |
-| 3. Postgres version file's value (Step 7.1.6) | NOT CHECKED | |
-| 4. Throwaway container started, log shows recovery and ready (Step 7.1.7) | NOT CHECKED | |
-| 5. Row count of `cases` (Step 7.1.8) | NOT CHECKED | |
-| 6. Clean-up: container removed, unmounted, detached (Steps 7.1.9 to 7.1.11) | NOT CHECKED | |
-| 7. The scratch volume is deleted at the end (Step 7.1.12), and the live data was not touched | NOT CHECKED | |
-| 8. Time the rehearsal took | NOT CHECKED | |
-| 9. A routine deploy by hand: `deployed.` or `already deployed` (Steps 2.2.1 to 2.2.4) | NOT CHECKED | |
-| 10. The refusal digest of 64 zeros: exit 4 and its fixed text (Step 2.3.2) | NOT CHECKED | |
-| 11. The refusal of the value `latest` (Step 2.3.1) | NOT CHECKED | |
-| 12. The output matched section 3's table | NOT CHECKED | |
-| 13. One rotation of the ingest key end to end, no value printed (section 6.2) | NOT CHECKED | |
+| 0. Date, start time and end time of the rehearsal | NOT CHECKED | No result was recorded before the deployment was removed on 2026-12-03, so this can no longer be checked. |
+| 1. Newest snapshot's age at the rehearsal | NOT CHECKED | No result was recorded before the deployment was removed on 2026-12-03, so this can no longer be checked. |
+| 2. Rehearsal steps 7.1.1 to 7.1.5 (list, zone, create, attach, mount) | NOT CHECKED | No result was recorded before the deployment was removed on 2026-12-03, so this can no longer be checked. |
+| 3. Postgres version file's value (Step 7.1.6) | NOT CHECKED | No result was recorded before the deployment was removed on 2026-12-03, so this can no longer be checked. |
+| 4. Throwaway container started, log shows recovery and ready (Step 7.1.7) | NOT CHECKED | No result was recorded before the deployment was removed on 2026-12-03, so this can no longer be checked. |
+| 5. Row count of `cases` (Step 7.1.8) | NOT CHECKED | No result was recorded before the deployment was removed on 2026-12-03, so this can no longer be checked. |
+| 6. Clean-up: container removed, unmounted, detached (Steps 7.1.9 to 7.1.11) | NOT CHECKED | No result was recorded before the deployment was removed on 2026-12-03, so this can no longer be checked. |
+| 7. The scratch volume is deleted at the end (Step 7.1.12), and the live data was not touched | NOT CHECKED | No result was recorded before the deployment was removed on 2026-12-03, so this can no longer be checked. |
+| 8. Time the rehearsal took | NOT CHECKED | No result was recorded before the deployment was removed on 2026-12-03, so this can no longer be checked. |
+| 9. A routine deploy by hand: `deployed.` or `already deployed` (Steps 2.2.1 to 2.2.4) | NOT CHECKED | No result was recorded before the deployment was removed on 2026-12-03, so this can no longer be checked. |
+| 10. The refusal digest of 64 zeros: exit 4 and its fixed text (Step 2.3.2) | NOT CHECKED | No result was recorded before the deployment was removed on 2026-12-03, so this can no longer be checked. |
+| 11. The refusal of the value `latest` (Step 2.3.1) | NOT CHECKED | No result was recorded before the deployment was removed on 2026-12-03, so this can no longer be checked. |
+| 12. The output matched section 3's table | NOT CHECKED | No result was recorded before the deployment was removed on 2026-12-03, so this can no longer be checked. |
+| 13. One rotation of the ingest key end to end, no value printed (section 6.2) | NOT CHECKED | No result was recorded before the deployment was removed on 2026-12-03, so this can no longer be checked. |
 | 14. The teardown steps were read against the README sections (Step 4) | NOT CHECKED | |
-| 15. The runbook's `Expected:` lines replaced by what was seen | NOT CHECKED | |
+| 15. The runbook's `Expected:` lines replaced by what was seen | NOT CHECKED | No result was recorded before the deployment was removed on 2026-12-03, so this can no longer be checked. |
 
 ## Risk
 

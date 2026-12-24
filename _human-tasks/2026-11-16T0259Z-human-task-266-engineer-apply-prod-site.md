@@ -36,7 +36,7 @@ Rows are PASS, FAIL, NOT CHECKED or "Not reported". "Not reported" means the mai
 | 12 | A second `terraform plan` | PASS | `No changes`. |
 | 13 | Reboot | NOT CHECKED | Not re-tested: D19b proved it, and this change does not touch the mount or Docker. |
 | 14 | `DEPLOY_INSTANCE_ID` updated | NOT CHECKED | The variable was not set yet, so there was nothing to update. #238's steps set it from the current `terraform output instance_id`. |
-| 15 | The peer address of the prod app behind Caddy (`10.231.78.1`) | NOT CHECKED | No prod stack runs yet, so there was no peer to measure. |
+| 15 | The peer address of the prod app behind Caddy (`10.231.78.1`) | NOT CHECKED | No prod stack runs yet, so there was no peer to measure. No result was recorded before the deployment was removed on 2026-12-03, so this can no longer be checked. |
 
 ## Risk
 
