@@ -1,0 +1,89 @@
+{
+  "issue": 393,
+  "findings": [
+    {
+      "id": "F-393-1",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/393#issuecomment-8029531896",
+      "commit": "25e8989",
+      "category": "test-gap",
+      "summary": "The rule tests for demo.yml check only uses and run on most build steps, so a copy with continue-on-error on make demo-build passes them and would publish a site its own check refused; the real file has no such key."
+    },
+    {
+      "id": "F-393-2",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/393#issuecomment-8029531896",
+      "commit": "25e8989",
+      "category": "test-gap",
+      "summary": "No check on a pull request runs make demo-build, so a broken demo build is seen only after the merge."
+    },
+    {
+      "id": "F-393-3",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/393#issuecomment-8029019481",
+      "commit": "25e8989",
+      "category": "test-gap",
+      "summary": "No test fails when the self.close() call is removed from the page check in scripts/demo_site.py."
+    },
+    {
+      "id": "F-393-4",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/393#issuecomment-8027839567",
+      "commit": "d63424c",
+      "category": "hardening",
+      "summary": "Re-run failed jobs on an old demo run repeats only the deploy job with the build job's earlier newest answer, so it could publish an older commit; the task file warns against it, but the workflow does not prevent it, and it was found by reading, not tried."
+    },
+    {
+      "id": "F-393-5",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/393#issuecomment-8027839567",
+      "commit": "d63424c",
+      "category": "hardening",
+      "summary": "The host check in scripts/demo_site.py does not see an address without a scheme, a wss address, a host split over two strings or a host in an SVG file; the page's policy blocks the calls."
+    },
+    {
+      "id": "F-393-6",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/393#issuecomment-8029019481",
+      "commit": "25e8989",
+      "category": "hardening",
+      "summary": "The page check accepts a script written before the head element, where the policy does not apply yet; Vite writes no such script, and the human limited the criterion to src and href."
+    },
+    {
+      "id": "F-393-7",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/393#issuecomment-8028379361",
+      "commit": "f181a4a",
+      "category": "hardening",
+      "summary": "A page with no icon link passes the check, and a browser may then ask for the icon at the root of the host; the current page has the link."
+    },
+    {
+      "id": "F-393-8",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/393#issuecomment-8029531896",
+      "commit": "25e8989",
+      "category": "hardening",
+      "summary": "scripts/demo_site.py reports any missing file, such as the secret pattern list, as a missing index.html; it still exits 1."
+    },
+    {
+      "id": "F-393-9",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/393#issuecomment-8029531896",
+      "commit": "25e8989",
+      "category": "hardening",
+      "summary": "scripts/demo_site.py refuses an index.html that is not UTF-8, but its message does not name the file and shows the byte."
+    },
+    {
+      "id": "F-393-10",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/393#issuecomment-8029531896",
+      "commit": "25e8989",
+      "category": "wording",
+      "summary": "development.md and the decision record say the policy blocks every network call of the page's code, although scripts, styles, fonts and images from the same host still load."
+    },
+    {
+      "id": "F-393-11",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/393#issuecomment-8027839567",
+      "commit": "d63424c",
+      "category": "wording",
+      "summary": "The addresses /socboard/index.html and /socboard/404.html answer with status 200 but show the Page not found text; nothing links to them."
+    },
+    {
+      "id": "F-393-12",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/393#issuecomment-8026527578",
+      "commit": "d63424c",
+      "category": "process",
+      "summary": "The Engineer used sed -i once and chained several commands, which AGENTS.md rules out, and disclosed it; the resulting text was checked."
+    }
+  ]
+}
