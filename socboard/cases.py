@@ -40,14 +40,7 @@ from sqlalchemy.orm import Session
 
 from socboard import telemetry
 from socboard.audit import append_audit
-from socboard.auth import (
-    ROLE_LEAD,
-    CurrentUser,
-    current_user,
-    ensure_lead,
-    forbidden,
-    require_lead,
-)
+from socboard.auth import ROLE_LEAD, CurrentUser, current_user, forbidden, require_lead
 from socboard.domain import ACTION_CLAIMED, SEVERITIES, STATUS_CLOSED
 from socboard.errors import (
     ALREADY_CLAIMED,
@@ -63,6 +56,7 @@ from socboard.errors import (
     ApiError,
     ApiHTTPException,
 )
+from socboard.auth import ensure_lead  # on its own: observability/drill/defect.patch edits the import above
 from socboard.ids import from_public_id, to_public_id
 from socboard.models import Alert, AuditEntry, Case, Note
 from socboard.models import User as UserRow
