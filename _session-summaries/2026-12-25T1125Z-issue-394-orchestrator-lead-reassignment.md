@@ -81,7 +81,7 @@ Copied from the notifications. A resumed launch's figure may include its earlier
 
 ## Mismatches with the spec or design docs
 
-- Section 6 of the spec still lists Lead reassignment as work to come. The PM proposed new wording; it waits for the human's decision.
+- none left: Section 6 of the spec listed Lead reassignment as work to come, and the human approved the PM's wording, which is added on this branch after QA (`_docs/specs.md`, protected).
 
 ## Commands to validate
 
