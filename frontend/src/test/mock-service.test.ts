@@ -293,6 +293,22 @@ describe("mock service: refused actions return ApiError with status and code", (
       status: 404,
       code: "user_not_found",
     },
+    {
+      name: "reassign to a Lead, here the caller (Lead)",
+      as: "lead",
+      caseId: "C-1001",
+      run: (m) => m.reassignCase("C-1001", "u3"),
+      status: 422,
+      code: "invalid_target",
+    },
+    {
+      name: "reassign to the current owner who is a Lead (Lead)",
+      as: "lead",
+      caseId: "C-1004",
+      run: (m) => m.reassignCase("C-1004", "u3"),
+      status: 409,
+      code: "same_owner",
+    },
   ];
 
   async function signIn(as: Actor) {
@@ -530,6 +546,8 @@ describe("mock service: every successful action appends exactly one matching aud
     expect(entry.actor).toEqual(lead);
     expect(entry.detail).toContain("Ana Alvarez");
     expect(entry.detail).toContain("Ben Okafor");
+    // The whole text, as the backend writes it (tests/test_reassign_api.py, #394).
+    expect(entry.detail).toBe("Ana Alvarez (analyst-a) -> Ben Okafor (analyst-b)");
   });
 
   it("a successful action writes to its own case's trail only", async () => {

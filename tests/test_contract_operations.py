@@ -49,14 +49,14 @@ def test_the_app_and_the_contract_have_the_same_operations():
     assert differences == [], "\n".join(differences)
 
 
-def test_the_only_planned_operation_today_is_reassign_case():
+def test_no_operation_is_planned_today():
     planned = [
         operation["operationId"]
         for item in load_contract()["paths"].values()
         for operation in item.values()
         if isinstance(operation, dict) and operation.get("x-status") == "planned"
     ]
-    assert planned == ["reassignCase"]
+    assert planned == []
 
 
 # --- the check refuses a contract that differs ---------------------------------------------------
@@ -84,9 +84,12 @@ def test_a_contract_with_an_operation_id_changed_is_reported():
 
 def test_a_planned_operation_that_lost_its_marker_is_reported():
     contract = load_contract()
-    del contract["paths"]["/cases/{id}/reassign"]["post"]["x-status"]
+    planned = {"operationId": "extraCase", "x-status": "planned", "responses": {}}
+    contract["paths"]["/cases/{id}/extra"] = {"post": planned}
+    assert operation_differences(app_schema(), contract) == []
+    del planned["x-status"]
     assert operation_differences(app_schema(), contract) == [
-        "only in openapi.yaml: ('post', '/api/cases/{id}/reassign')"
+        "only in openapi.yaml: ('post', '/api/cases/{id}/extra')"
     ]
 
 

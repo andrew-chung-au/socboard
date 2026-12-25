@@ -225,7 +225,7 @@ describe("Lead-only actions", () => {
   );
 
   it(
-    "name the Reassign select and offer every user but the owner",
+    "name the Reassign select and offer every Analyst but the owner, and no Lead",
     async () => {
       // jsdom has no scrollIntoView, which the open list calls.
       Element.prototype.scrollIntoView ??= () => {};
@@ -239,15 +239,183 @@ describe("Lead-only actions", () => {
       await waitFor(() => expect(api.listUsers).toHaveBeenCalled(), WAIT);
       fireEvent.keyDown(select, { key: "Enter" });
       const options = await screen.findAllByRole("option", {}, WAIT);
-      expect(options.map((o) => o.textContent)).toEqual([
-        "Ben Okafor (analyst)",
-        "Lee Tanaka (lead)",
-      ]);
+      expect(options.map((o) => o.textContent)).toEqual(["Ben Okafor (analyst)"]);
 
       fireEvent.keyDown(options[0]!, { key: "Enter" });
 
       await waitFor(() => expect(screen.queryByRole("option")).toBeNull(), WAIT);
       expect(screen.getByRole("combobox", { name: "Reassign to" })).toHaveTextContent("Ben Okafor");
+    },
+    TEST_TIMEOUT,
+  );
+});
+
+describe("the Reassign control (#394)", () => {
+  const reassignButton = () => screen.getByRole("button", { name: "Reassign" });
+  const reassignSelect = () => screen.getByRole("combobox", { name: "Reassign to" });
+
+  /** Opens the list with the keyboard and returns its options. */
+  async function openList() {
+    Element.prototype.scrollIntoView ??= () => {}; // jsdom has none, and the open list calls it
+    await waitFor(() => expect(api.listUsers).toHaveBeenCalled(), WAIT);
+    fireEvent.keyDown(reassignSelect(), { key: "Enter" });
+    return screen.findAllByRole("option", {}, WAIT);
+  }
+
+  async function choose(user: User) {
+    const option = (await openList()).find((o) => o.textContent?.startsWith(user.displayName));
+    fireEvent.keyDown(option!, { key: "Enter" });
+    await waitFor(() => expect(screen.queryByRole("option")).toBeNull(), WAIT);
+  }
+
+  it.each<[string, User, Partial<CaseDetail>]>([
+    ["an Analyst who owns the case", ANA, { owner: ANA }],
+    ["a Lead on an unclaimed case", LEE, { owner: null }],
+    ["a Lead on a Closed case", LEE, { status: "Closed", closingReason: "duplicate" }],
+  ])(
+    "is not shown to %s",
+    async (_who, user, over) => {
+      signIn(user);
+      serveCase(() => makeCase(over));
+
+      await openCasePage();
+
+      // Positive control: the actions panel is drawn.
+      expect(await screen.findByRole("button", { name: "Claim case" }, WAIT)).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Reassign" })).toBeNull();
+      expect(screen.queryByText("Reassign to")).toBeNull();
+    },
+    TEST_TIMEOUT,
+  );
+
+  it(
+    "offers both Analysts when a Lead owns the case",
+    async () => {
+      signIn(LEE);
+      serveCase(() => makeCase({ owner: LEE }));
+      await openCasePage();
+
+      expect((await openList()).map((o) => o.textContent)).toEqual([
+        "Ana Alvarez (analyst)",
+        "Ben Okafor (analyst)",
+      ]);
+    },
+    TEST_TIMEOUT,
+  );
+
+  it(
+    "sends the chosen user, once one is chosen, and shows the new owner",
+    async () => {
+      signIn(LEE);
+      let owner = ANA;
+      serveCase(() => makeCase({ owner }));
+      const reassign = vi.spyOn(api, "reassignCase").mockImplementation(async () => {
+        owner = BEN;
+        return makeCase({ owner });
+      });
+      await openCasePage();
+
+      expect(reassignButton()).toBeDisabled();
+      await choose(BEN);
+      expect(reassignButton()).toBeEnabled();
+      fireEvent.click(reassignButton());
+
+      expect(await screen.findByText("owner: Ben Okafor", undefined, WAIT)).toBeInTheDocument();
+      expect(reassign.mock.calls).toEqual([[CASE_ID, BEN.id]]);
+      expect(reassignSelect()).toHaveTextContent("Choose user");
+      expect(reassignButton()).toBeDisabled();
+    },
+    TEST_TIMEOUT,
+  );
+
+  it(
+    "forgets the choice when a reload shows that user as the owner, also if the case moves again",
+    async () => {
+      signIn(LEE);
+      let owner = ANA;
+      serveCase(() => makeCase({ status: "New", owner }));
+      // Any action reloads the case; meanwhile another Lead has moved it.
+      const start = vi.spyOn(api, "transitionCase");
+      const reloadWithOwner = async (user: User) => {
+        start.mockImplementation(async () => {
+          owner = user;
+          return makeCase({ owner });
+        });
+        fireEvent.click(screen.getByRole("button", { name: "Start investigating" }));
+        await screen.findByText(`owner: ${user.displayName}`, undefined, WAIT);
+      };
+      await openCasePage();
+      await choose(BEN);
+      expect(reassignSelect()).toHaveTextContent("Ben Okafor");
+
+      for (const user of [BEN, ANA]) {
+        await reloadWithOwner(user);
+
+        await waitFor(
+          () => expect(screen.getByRole("button", { name: "Start investigating" })).toBeEnabled(),
+          WAIT,
+        );
+        expect(reassignSelect()).toHaveTextContent("Choose user");
+        expect(reassignButton()).toBeDisabled();
+      }
+    },
+    TEST_TIMEOUT,
+  );
+
+  it(
+    "shows the server's refusal and reloads the case and its audit trail",
+    async () => {
+      signIn(LEE);
+      let current = makeCase({ owner: ANA });
+      serveCase(() => current);
+      vi.spyOn(api, "reassignCase").mockImplementation(async () => {
+        current = makeCase({ owner: ANA, status: "Closed", closingReason: "duplicate" });
+        vi.mocked(api.getAudit).mockResolvedValue([
+          {
+            id: "a1",
+            at: "2026-01-01T00:01:00.000Z",
+            actor: ANA,
+            action: "status_changed",
+            detail: "Investigating -> Closed (duplicate)",
+          },
+        ]);
+        throw new ApiError(409, "case_closed", "Closed cases cannot be reassigned.");
+      });
+      await openCasePage();
+      await choose(BEN);
+
+      fireEvent.click(reassignButton());
+
+      const alert = await screen.findByRole("alert", undefined, WAIT);
+      expect(alert).toHaveTextContent(
+        "Server refused the action: Closed cases cannot be reassigned.",
+      );
+      expect(
+        await screen.findByText("This case is closed and read-only.", undefined, WAIT),
+      ).toBeInTheDocument();
+      expect(
+        await screen.findByText("Investigating -> Closed (duplicate)", undefined, WAIT),
+      ).toBeInTheDocument();
+    },
+    TEST_TIMEOUT,
+  );
+
+  it(
+    "shows the server's message when the list of users cannot be loaded, and cannot be sent",
+    async () => {
+      signIn(LEE);
+      serveCase(() => makeCase({ owner: ANA }));
+      vi.mocked(api.listUsers).mockRejectedValue(
+        new ApiError(500, "internal_error", "Something went wrong."),
+      );
+
+      await openCasePage();
+
+      expect(await screen.findByRole("alert", undefined, WAIT)).toHaveTextContent(
+        /^Something went wrong\.$/,
+      );
+      expect(reassignSelect()).toBeInTheDocument();
+      expect(reassignButton()).toBeDisabled();
     },
     TEST_TIMEOUT,
   );
@@ -267,16 +435,12 @@ describe("VITE_FEATURE_REASSIGN: the Reassign control for a Lead on a claimed op
 
   it.each<[string, Vars, boolean]>([
     ["true with the mock on shows it", { flag: "true", mock: undefined }, true],
-    [
-      "true with the mock off hides it: no backend route (#131)",
-      { flag: "true", mock: "false" },
-      false,
-    ],
+    ["true with the mock off shows it (#394)", { flag: "true", mock: "false" }, true],
     ["false hides it", { flag: "false", mock: undefined }, false],
     ["false with the mock off hides it", { flag: "false", mock: "false" }, false],
-    ["unset follows the mock: on in mock mode", { flag: undefined, mock: undefined }, true],
-    ["unset follows the mock: off when the mock is off", { flag: undefined, mock: "false" }, false],
-    ["a value that is not true or false follows the mock", { flag: "yes", mock: "false" }, false],
+    ["unset shows it in mock mode", { flag: undefined, mock: undefined }, true],
+    ["unset shows it with the mock off", { flag: undefined, mock: "false" }, true],
+    ["a value that is not true or false shows it", { flag: "yes", mock: "false" }, true],
   ])(
     "%s",
     async (_label, vars, visible) => {

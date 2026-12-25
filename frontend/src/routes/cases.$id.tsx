@@ -150,6 +150,13 @@ function CasePage() {
   const canClaim = !c.owner && !closed;
   const canChangeStatus = (isOwner || isLead) && !closed;
   const canReassign = config.featureReassign && isLead && !!c.owner && !closed;
+  // Only an Analyst who does not own the case: the server refuses anyone else as the new owner.
+  const targets = usersQ.isError
+    ? []
+    : (usersQ.data ?? []).filter((u) => u.role === "analyst" && u.id !== c.owner?.id);
+  const targetChosen = targets.some((u) => u.id === reassignTo);
+  // Forgotten, not only hidden, so the choice does not come back if the case moves on again.
+  if (reassignTo && reassignTo === c.owner?.id) setReassignTo("");
   const busy = run.isPending;
   // Every action is shown; one the case or the role does not allow is disabled, with the reason.
   // What is allowed is the same as before (canClaim, canChangeStatus, the status); the server still
@@ -381,23 +388,21 @@ function CasePage() {
                 <div className="space-y-1 border-t pt-3">
                   <Label htmlFor="reassign-to">Reassign to</Label>
                   <div className="flex gap-2">
-                    <Select value={reassignTo} onValueChange={setReassignTo}>
+                    <Select value={targetChosen ? reassignTo : ""} onValueChange={setReassignTo}>
                       <SelectTrigger id="reassign-to" className="min-w-0">
                         <SelectValue placeholder="Choose user" />
                       </SelectTrigger>
                       <SelectContent>
-                        {(usersQ.data ?? [])
-                          .filter((u) => u.id !== c.owner?.id)
-                          .map((u) => (
-                            <SelectItem key={u.id} value={u.id}>
-                              {u.displayName} ({u.role})
-                            </SelectItem>
-                          ))}
+                        {targets.map((u) => (
+                          <SelectItem key={u.id} value={u.id}>
+                            {u.displayName} ({u.role})
+                          </SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
                     <Button
                       variant="outline"
-                      disabled={busy || !reassignTo}
+                      disabled={busy || !targetChosen}
                       onClick={() =>
                         run.mutate(() =>
                           api.reassignCase(c.id, reassignTo).then(() => setReassignTo("")),
@@ -407,6 +412,14 @@ function CasePage() {
                       Reassign
                     </Button>
                   </div>
+                  {usersQ.isError && (
+                    <p
+                      role="alert"
+                      className="rounded-sm border border-destructive/30 bg-destructive-bg px-3 py-2 text-sm text-destructive-text"
+                    >
+                      {(usersQ.error as Error).message}
+                    </p>
+                  )}
                 </div>
               )}
             </div>

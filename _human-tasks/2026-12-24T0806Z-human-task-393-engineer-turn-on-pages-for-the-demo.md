@@ -74,13 +74,13 @@ Write pass or fail for each step. Commit this file with the result so a later ru
 
 | Step | Pass or fail | Output or note |
 |---|---|---|
-| 1 | | |
-| 2 (`VERIFY:` was the Environment already there, with the rule?) | | |
-| 3 | | |
-| 4 | | |
-| 5 | | |
-| 6 | | |
-| 7 | | |
+| 1 | pass | 2026-12-24: the settings page shows the GitHub Actions view and no custom domain. Done after the merge, before the first demo run started |
+| 2 (`VERIFY:` was the Environment already there, with the rule?) | pass | 2026-12-24: one rule, `main`; no secret and no variable. Not recorded: whether GitHub had created it |
+| 3 | pass | Merged as 1ab7c49 (pull request 398) |
+| 4 | pass | Run 51611544591: `build` and `deploy` succeeded; the deployment is recorded under `github-pages` |
+| 5 | not done yet | Put off by the human on 2026-12-24 |
+| 6 | not done yet | Put off by the human on 2026-12-24 |
+| 7 | not done yet | Checked on the pull request for #394 |
 
 ## Risk
 

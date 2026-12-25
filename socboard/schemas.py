@@ -168,6 +168,12 @@ class TransitionRequest(BaseModel):
     closingReason: ClosingReason = None  # type: ignore[assignment]
 
 
+class ReassignRequest(BaseModel):
+    """Empty is a schema 422; any other string that is not a user's id is a 404 in the handler."""
+
+    userId: Annotated[str, StringConstraints(min_length=1)]
+
+
 class IngestRequest(BaseModel):
     """The ingest body (`openapi.yaml` `IngestRequest`, limits from #86). Unknown keys, such as a
     `severity` or `status` from the caller, are ignored."""

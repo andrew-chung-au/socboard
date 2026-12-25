@@ -473,9 +473,12 @@ export const mockService: SocService = {
     if (!target) throw new ApiError(404, "user_not_found", "User not found.");
     if (target.id === c.ownerId)
       throw new ApiError(409, "same_owner", "Case is already owned by that user.");
+    if (target.role === "lead")
+      throw new ApiError(422, "invalid_target", "A case can be reassigned to an analyst only.");
     const prev = userById(c.ownerId);
     c.ownerId = target.id;
-    addAudit(id, u.id, "reassigned", `${prev.displayName} → ${target.displayName}`);
+    const named = (x: User) => `${x.displayName} (${x.username})`;
+    addAudit(id, u.id, "reassigned", `${named(prev)} -> ${named(target)}`); // as the backend writes it
     return delay(clone(detail(c)));
   },
   async addNote(id, text) {

@@ -1,0 +1,54 @@
+{
+  "issue": 394,
+  "findings": [
+    {
+      "id": "F-394-1",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/394#issuecomment-8060840581",
+      "commit": "33f801e",
+      "category": "process",
+      "summary": "The socboard observability run failed at its first attempt and passed on a re-run of the same commit; the cause is unknown, and the same step failed in three scheduled runs on main before this issue."
+    },
+    {
+      "id": "F-394-2",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/394#issuecomment-8062885456",
+      "commit": "33f801e",
+      "category": "wording",
+      "summary": "A request with no token and a body that is not JSON is answered with 422 instead of the 401 in the issue's table; the contract already says so for every route."
+    },
+    {
+      "id": "F-394-3",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/394#issuecomment-8062885456",
+      "commit": "33f801e",
+      "category": "docs",
+      "summary": "The reassignCase operation in openapi.yaml has no validation_error example, while transitionCase has one."
+    },
+    {
+      "id": "F-394-4",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/394#issuecomment-8062885456",
+      "commit": "33f801e",
+      "category": "docs",
+      "summary": "The groomed text for #112 in _human-tasks/groom-handover-2026-11-13 says that the reassign route is not built, so #112 should now cover this route too."
+    },
+    {
+      "id": "F-394-5",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/394#issuecomment-8064530863",
+      "commit": "33f801e",
+      "category": "docs",
+      "summary": "The header of tests/test_journeys.py lists the journeys in the file but not the new reassignment journey."
+    },
+    {
+      "id": "F-394-6",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/394#issuecomment-8064530863",
+      "commit": "33f801e",
+      "category": "wording",
+      "summary": "The comment on the separate ensure_lead import in socboard/cases.py says the import above, but the line the drill's patch edits is the socboard.auth import further up."
+    },
+    {
+      "id": "F-394-7",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/394#issuecomment-8049338931",
+      "commit": "33f801e",
+      "category": "test-gap",
+      "summary": "The TypeScript compiler reports type errors in three frontend test files and no gate runs it; the new code adds none."
+    }
+  ]
+}

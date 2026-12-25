@@ -195,7 +195,7 @@ frontend-build: ## Build the frontend to static files in frontend/dist (mock off
 DEMO_BASE := /socboard/
 
 demo-build: ## Build the hosted demo (mock on, path /socboard/) to dist/demo and check it; never touches frontend/dist
-	cd frontend && VITE_USE_MOCK=true VITE_FEATURE_REASSIGN=false VITE_API_BASE_URL= VITE_POLL_INTERVAL_MS= bun run build --base=$(DEMO_BASE) --outDir=../dist/demo
+	cd frontend && VITE_USE_MOCK=true VITE_FEATURE_REASSIGN= VITE_API_BASE_URL= VITE_POLL_INTERVAL_MS= bun run build --base=$(DEMO_BASE) --outDir=../dist/demo
 	python3 scripts/demo_site.py dist/demo $(DEMO_BASE)
 
 frontend-test: ## Run the frontend tests (Vitest); run make frontend-install first

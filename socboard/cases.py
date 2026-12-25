@@ -20,6 +20,9 @@ Transitions (#17): `POST /api/cases/{id}/transition` is, like the claim, one con
 that checks the current status (and the owner, for an Analyst); only a refused move reads the case,
 to choose the refusal in the contract's order.
 
+Reassignment (#394): `POST /api/cases/{id}/reassign` must know the previous owner, so it locks the case
+row with a no-op UPDATE, as a note does, then reads the owner, checks and writes.
+
 Closed cases (#20): `GET /api/cases?status=Closed` is Lead-only (`require_lead`) and writes nothing.
 Most recently closed first, then case id descending; the close time is read from the closing
 (latest) `status_changed` audit entry in the same statement (no column). A Closed case with no such
@@ -43,12 +46,17 @@ from socboard.errors import (
     ALREADY_CLAIMED,
     CASE_CLOSED,
     EMPTY_NOTE,
+    INVALID_TARGET,
     INVALID_TRANSITION,
+    NOT_CLAIMED,
     NOT_FOUND,
     REASON_REQUIRED,
+    SAME_OWNER,
+    USER_NOT_FOUND,
     ApiError,
     ApiHTTPException,
 )
+from socboard.auth import ensure_lead  # on its own: observability/drill/defect.patch edits the import above
 from socboard.ids import from_public_id, to_public_id
 from socboard.models import Alert, AuditEntry, Case, Note
 from socboard.models import User as UserRow
@@ -57,6 +65,7 @@ from socboard.schemas import (
     CaseSummary,
     NoteRequest,
     QueueResponse,
+    ReassignRequest,
     TransitionRequest,
 )
 from socboard.schemas import AuditEntry as AuditEntryOut
@@ -79,6 +88,13 @@ EMPTY_NOTE_MESSAGE = "Note text cannot be empty."
 MOVES = {"Investigating": "New", STATUS_CLOSED: "Investigating"}
 INVALID_TRANSITION_MESSAGE = "That move is not allowed for this case."
 REASON_REQUIRED_MESSAGE = "A closing reason is required."
+
+# Reassignment (#394)
+NOT_CLAIMED_MESSAGE = "Only claimed cases can be reassigned."
+REASSIGN_CASE_CLOSED_MESSAGE = "Closed cases cannot be reassigned."
+USER_NOT_FOUND_MESSAGE = "User not found."
+SAME_OWNER_MESSAGE = "Case is already owned by that user."
+INVALID_TARGET_MESSAGE = "A case can be reassigned to an analyst only."
 
 
 def _summary_fields(case: Case, alert: Alert, owner: UserRow | None) -> dict:
@@ -294,6 +310,61 @@ def create_cases_router(prefix: str) -> APIRouter:
         session.commit()
         return detail
 
+    # Reassignment (#394)
+    @router.post(
+        "/cases/{id}/reassign",
+        response_model=CaseDetail,
+        responses={
+            403: {"model": ApiError},
+            404: {"model": ApiError},
+            409: {"model": ApiError},
+            422: {"model": ApiError},
+        },
+        operation_id="reassignCase",
+    )
+    def reassign_case(
+        id: str,
+        body: ReassignRequest,
+        user: Annotated[CurrentUser, Depends(current_user)],
+        session: Annotated[Session, Depends(get_session)],
+    ) -> CaseDetail:
+        # Order (contract): 401 (dependency), schema 422 (body), 404, 403, then `_reassign_refusal`.
+        case_id = from_public_id(id)
+        if case_id is None or session.scalar(select(Case.id).where(Case.id == case_id)) is None:
+            raise _not_found()
+        ensure_lead(user)
+        # A no-op UPDATE takes the case row's write lock (as the note), so the owner read next is
+        # still the owner when the new one and the audit entry that names both are written.
+        session.execute(update(Case).where(Case.id == case_id).values(status=Case.status))
+        owner_id, status = session.execute(
+            select(Case.owner_id, Case.status).where(Case.id == case_id)
+        ).one()
+        target_id = from_public_id(body.userId)
+        target = None if target_id is None else session.get(UserRow, target_id)
+        refusal = _reassign_refusal(owner_id, status, target)
+        if refusal is not None:
+            session.rollback()
+            raise refusal
+        moved = session.execute(
+            update(Case)
+            .where(Case.id == case_id, Case.owner_id == owner_id, Case.status != STATUS_CLOSED)
+            .values(owner_id=target.id)
+        ).rowcount
+        if moved != 1:  # the lock rules this out; a 500 with nothing saved, never a false entry
+            raise RuntimeError("The case changed while it was locked.")
+        previous = session.get_one(UserRow, owner_id)
+        append_audit(
+            session,
+            case_id=case_id,
+            actor_id=user.id,
+            action="reassigned",
+            detail=f"{_named(previous)} -> {_named(target)}",
+        )
+        # Read before commit, so a saved reassignment never answers 500 because of the read.
+        detail = _case_detail(session, case_id)
+        session.commit()
+        return detail
+
     # Closed cases (#20)
     @router.get(
         "/cases",
@@ -376,6 +447,28 @@ def _transition_refusal(
     if status == source and to == STATUS_CLOSED and reason is None:
         return ApiHTTPException(422, REASON_REQUIRED, REASON_REQUIRED_MESSAGE)
     return ApiHTTPException(409, INVALID_TRANSITION, INVALID_TRANSITION_MESSAGE)
+
+
+def _reassign_refusal(
+    owner_id: int | None, status: str, target: UserRow | None
+) -> ApiHTTPException | None:
+    """Why a locked case cannot go to `target`, in the contract's order, or None."""
+    if owner_id is None:
+        return ApiHTTPException(409, NOT_CLAIMED, NOT_CLAIMED_MESSAGE)
+    if status == STATUS_CLOSED:
+        return ApiHTTPException(409, CASE_CLOSED, REASSIGN_CASE_CLOSED_MESSAGE)
+    if target is None:
+        return ApiHTTPException(404, USER_NOT_FOUND, USER_NOT_FOUND_MESSAGE)
+    if target.id == owner_id:
+        return ApiHTTPException(409, SAME_OWNER, SAME_OWNER_MESSAGE)
+    if target.role == ROLE_LEAD:
+        return ApiHTTPException(422, INVALID_TARGET, INVALID_TARGET_MESSAGE)
+    return None
+
+
+def _named(user: UserRow) -> str:
+    """Display names are not unique, so the audit entry gives the username too."""
+    return f"{user.display_name} ({user.username})"
 
 
 def _not_found() -> ApiHTTPException:

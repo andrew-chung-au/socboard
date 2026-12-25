@@ -27,7 +27,7 @@ info:
     | `getCase` | `getCase` | `GET /cases/{id}` |
     | `claimCase` | `claimCase` | `POST /cases/{id}/claim` |
     | `transitionCase` | `transitionCase` | `POST /cases/{id}/transition` |
-    | `reassignCase` | `reassignCase` | `POST /cases/{id}/reassign` (planned) |
+    | `reassignCase` | `reassignCase` | `POST /cases/{id}/reassign` |
     | `addNote` | `addNote` | `POST /cases/{id}/notes` |
     | `getAudit` | `getAudit` | `GET /cases/{id}/audit` |
     | `listUsers` | `listUsers` | `GET /users` |
@@ -60,7 +60,7 @@ info:
     | Reassign to the current owner | 409 | `same_owner` |
     | Close without a reason | 422 | `reason_required` |
     | Note empty after trimming | 422 | `empty_note` |
-    | Reassign target is a Lead | 422 | `invalid_target` (new) |
+    | Reassign target is a Lead | 422 | `invalid_target` |
     | Request fails schema validation (missing `to`, a wrong type, an unknown enum value, a missing ingest field, a note over 5,000 characters, a `status` on the closed list other than `Closed` or absent, a body that is not JSON) | 422 | `validation_error` (new) |
 
     Three refusals happen outside any operation (FastAPI and #10 produce them for every route).
@@ -81,9 +81,9 @@ info:
 
     - claim: 401, 404, 409 `case_closed`, 409 `already_claimed` (no 403).
     - transition: 401, 404, 403, 409 `invalid_transition`, 422 `reason_required` (only when closing).
-    - reassign: 401, 404, 403 (non-Lead), 409 `not_claimed`, 409 `case_closed`, 404 `user_not_found`,
-      409 `same_owner`, then 422 `invalid_target` last (after `same_owner`). The Lead check runs
-      after the case lookup, not as a route dependency.
+    - reassign: 401, (schema 422), 404, 403 (non-Lead), 409 `not_claimed`, 409 `case_closed`, 404
+      `user_not_found`, 409 `same_owner`, then 422 `invalid_target` last (after `same_owner`). The
+      Lead check runs after the case lookup, not as a route dependency.
     - note: 401, 404, 409 `case_closed`, 422 `empty_note`.
 
     Refused cases that show the order: a close request without a reason on a New case returns 409
@@ -134,12 +134,9 @@ info:
 
     ## Differences from the mock
 
-    The mock is `frontend/src/services/mockService.ts`. The frontend reassign picker
-    (`routes/cases.$id.tsx`) and the mock are changed later (#21), not in #9.
+    The mock is `frontend/src/services/mockService.ts`.
 
-    1. Reassign target: the contract allows another analyst only and the backend enforces it (422
-       `invalid_target`, checked last), while the mock accepts any user other than the current
-       owner, including a Lead.
+    1. None since #394: the mock refuses a Lead as target too, and the page offers Analysts only.
     2. Closed-cases list: Lead-only (403 for an Analyst) and `status=Closed` required (422
        otherwise) in the contract, open to any valid token in the mock.
     3. The role check on that list runs before schema validation (an Analyst without `status` gets
@@ -186,7 +183,7 @@ info:
        the spec gives one.
     14. Audit read: the mock lets any authenticated user read a case's audit trail, while the contract is Lead-only (403 `forbidden` for an Analyst, checked before the 404).
 
-    Codes the mock lacks are new: `invalid_target`, the generic 422 `validation_error`, the 405
+    Codes the mock lacks are new: the generic 422 `validation_error`, the 405
     `method_not_allowed`, the 500 `internal_error`, and the ingest codes `invalid_api_key` (401)
     and `validation_error` (422), because the mock has no ingest, and the login code `rate_limited`
     (429, #178), because the mock has no attempt limit. `not_found` is not new, but it
@@ -455,19 +452,18 @@ paths:
       - $ref: "#/components/parameters/CaseId"
     post:
       operationId: reassignCase
-      x-status: planned
       tags: [cases]
-      summary: Reassign a claimed case to another analyst (planned)
+      summary: Reassign a claimed case to another analyst
       description: |
-        PLANNED. A Should-have, not implemented in Core (`x-status: planned`). Lead only. The
-        target is another analyst only (spec wording). Order: 401, (schema 422), 404, 403
-        (non-Lead), 409 `not_claimed`, 409 `case_closed`, 404 `user_not_found` (the user is in the
-        request body, not the path), 409 `same_owner`, then 422 `invalid_target` for a target who
-        is a Lead, checked last. The Lead check runs after the case lookup, not as a route
-        dependency. Refused case: reassigning a claimed case to a Lead who is not the current
-        owner returns 422 `invalid_target`; reassigning to the current owner who is a Lead
-        returns 409 `same_owner`. The mock accepts a Lead as target (see "Differences from the
-        mock").
+        Lead only. The target is another analyst only (spec wording). Order: 401, (schema 422),
+        404, 403 (non-Lead), 409 `not_claimed`, 409 `case_closed`, 404 `user_not_found` (the user
+        is in the request body, not the path), 409 `same_owner`, then 422 `invalid_target` for a
+        target who is a Lead, checked last. The Lead check runs after the case lookup, not as a
+        route dependency. Any `userId` that is not an existing user is 404 `user_not_found`.
+        Refused case: reassigning a claimed case to a Lead who is not the current owner returns
+        422 `invalid_target`; reassigning to the current owner who is a Lead returns 409
+        `same_owner`. When several reassignments of one case arrive together, each is checked
+        against the owner the one before it left.
       requestBody:
         required: true
         content:
