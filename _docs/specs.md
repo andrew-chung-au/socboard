@@ -105,7 +105,7 @@ This release is the whole project: a full-stack application taken from specifica
 **Hosted demo** — the frontend in mock mode, published to GitHub Pages from `main`. It has no backend, holds synthetic data only and keeps nothing. It is not the deployment of Phase 2, and Terraform does not create it.
 
 **Target Enhancements (Could)** — follow-on work after the three phases, never ahead of them (see roadmap for ordering):
-- Synthetic alert generator and Lead reassignment (the Should-haves), if not already pulled into Core.
+- Synthetic alert generator (a Should-have). Lead reassignment, the other Should-have, is built (#394).
 - A LangGraph triage step that *suggests* a severity and a summary for an analyst to confirm — advisory only, never in the critical scoring path.
 - n8n for intake and escalation workflows.
 - An MCP server for querying cases and checking a vulnerability tracker for known exposures.
