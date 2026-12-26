@@ -69,6 +69,8 @@ class User(Base):
     __table_args__ = (
         UniqueConstraint("username"),
         CheckConstraint(in_check("role", ROLES), name="role"),
+        # An id is never reused: a token names its user by id alone (#103).
+        {"sqlite_autoincrement": True},
     )
 
     id: Mapped[int] = mapped_column(ID_TYPE, primary_key=True)
