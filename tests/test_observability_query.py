@@ -374,6 +374,46 @@ def test_grafana_that_is_not_there_is_reported_not_crashed():
     assert code == 1 and lines == ["grafana: datasources: cannot list them (no answer)"]
 
 
+# --- --failed-to: the names check.sh makes its reasons from (#401) ---------------------------------------
+
+
+def failed_names(tmp_path, arguments, get):
+    file, clock = tmp_path / "failed", Clock()
+    options = {"wall": lambda: 1700000000.0} if arguments[0] in ("find", "absent") else {}
+    code = query.main([*arguments, "--failed-to", str(file)], urls={**URLS}, get=get, sleep=clock.sleep, clock=clock.monotonic, **options)
+    return code, file.read_text(encoding="utf-8").splitlines() if file.exists() else None
+
+
+def test_the_names_of_what_failed_are_written_and_nothing_when_all_passed(tmp_path):
+    assert failed_names(tmp_path, ["ready"], Stores()) == (0, None)
+    assert failed_names(tmp_path, ["absent", TRACE_ID, CANARY], LeakStores()) == (0, None)
+    late = Stores()
+    get = lambda url, headers: (503, b"") if url.startswith(("http://loki", "http://coll")) else late(url, headers)  # noqa: E731
+    assert failed_names(tmp_path, ["ready"], get) == (1, ["loki", "collector"])
+
+
+@pytest.mark.parametrize(
+    ("stores", "expected"),
+    [(LeakStores(tempo=(404, b"")), ["tempo"]), (LeakStores(leak="loki"), ["loki"]), (LeakStores(tempo=(404, b""), loki=loki_result(lines=0)), ["tempo", "loki"])],
+)
+def test_the_lookup_names_the_store_that_lacks_the_trace_or_holds_the_canary(tmp_path, stores, expected):
+    assert failed_names(tmp_path, ["absent", TRACE_ID, CANARY], stores) == (1, expected)
+
+
+@pytest.mark.parametrize(
+    ("stores", "expected"),
+    [
+        (GrafanaStores(health={"loki": (200, b'{"status": "ERROR", "message": "an answer of the store"}')}), ["datasource loki"]),
+        (GrafanaStores(dashboard=(404, b""), anonymous=200), ["dashboard", "anonymous access"]),
+        (lambda url, headers: (0, b""), ["datasource prometheus", "datasource tempo", "datasource loki"]),
+    ],
+)
+def test_grafanas_failed_checks_are_named_without_its_answer(tmp_path, stores, expected):
+    secrets_file = tmp_path / "observability.secrets"
+    secrets_file.write_text("STACK_GRAFANA_ADMIN_PASSWORD=synthetic-password\n", encoding="utf-8")
+    assert failed_names(tmp_path, ["grafana", "--secrets", str(secrets_file)], stores) == (1, expected)
+
+
 def test_the_token_is_read_from_the_secrets_file_and_never_printed(tmp_path, capsys):
     secrets_file = tmp_path / "observability.secrets"
     secrets_file.write_text("OTHER=x\nSTACK_GRAFANA_ADMIN_PASSWORD=synthetic-password\n", encoding="utf-8")
