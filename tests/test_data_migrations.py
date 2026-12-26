@@ -516,7 +516,7 @@ def test_new_creates_one_migration_file_after_the_latest(tmp_path, monkeypatch, 
     (name,) = created
     assert "check_the_command" in name
     source = (folder / "versions" / name).read_text(encoding="utf-8")
-    assert "0002" in source  # it follows the latest migration (0002 since #193)
+    assert "0003" in source  # it follows the latest migration (0003 since #103)
     assert "socboard" not in source
     heads = ScriptDirectory.from_config(migrate.make_config(folder)).get_heads()
     assert len(heads) == 1

@@ -1,0 +1,47 @@
+{
+  "issue": 103,
+  "findings": [
+    {
+      "id": "F-103-1",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/103#issuecomment-8089692101",
+      "commit": "8aea4e1",
+      "category": "wording",
+      "summary": "socboard/auth.py lines 10-11 and the auth-tokens decision record say that a removed user takes effect at once; that holds only until a new user has the same id."
+    },
+    {
+      "id": "F-103-2",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/103#issuecomment-8089692101",
+      "commit": "8aea4e1",
+      "category": "wording",
+      "summary": "Two sentences of the user-ids decision record are not exact: the tests do not read the rows of assets, and a per-user token value would not cover the limit about code without migration 0003."
+    },
+    {
+      "id": "F-103-3",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/103#issuecomment-8089563862",
+      "commit": "11bc97a",
+      "category": "wording",
+      "summary": "configuration.md does not mention an id raised by hand: on SQLite, a user whose id was changed to a higher number and who was then deleted had that id handed out again."
+    },
+    {
+      "id": "F-103-4",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/103#issuecomment-8080630205",
+      "commit": "a29e948",
+      "category": "process",
+      "summary": "On a new branch with no upstream, make verify compares HEAD with itself, so its whitespace and weakened-test checks cover none of the branch's commits unless BASE is given."
+    },
+    {
+      "id": "F-103-5",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/103#issuecomment-8084600799",
+      "commit": "a990df0",
+      "category": "process",
+      "summary": "The API does not show which tests the Postgres job ran or skipped, so QA had to infer it from a local collection and the step's result."
+    },
+    {
+      "id": "F-103-6",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/103#issuecomment-8089564759",
+      "commit": "11bc97a",
+      "category": "process",
+      "summary": "The same overstatement about ids failed the code review twice, because the first correction named the documents and the comment in socboard/models.py was reported but left as it was."
+    }
+  ]
+}
