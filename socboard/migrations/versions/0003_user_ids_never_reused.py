@@ -1,4 +1,4 @@
-"""User ids are never handed out twice: `AUTOINCREMENT` on `users` (#103).
+"""`AUTOINCREMENT` on `users`, so SQLite does not hand a user's id out again (#103).
 
 Revision ID: 0003
 Revises: 0002
@@ -7,6 +7,9 @@ Create Date: 2026-12-26
 SQLite only. Without `AUTOINCREMENT` SQLite gives a new row the id of a deleted highest-id user, and
 a token names its user by id alone. On Postgres the ids come from a sequence, so this revision emits
 nothing there.
+
+Limit: the count starts from the highest id that still exists, so a higher id that was deleted before
+this revision was applied (or applied again after a downgrade) can still go to a new user after it.
 
 SQLite cannot add the keyword to an existing table, so the table is rebuilt: new table, copy with
 the ids, drop, rename. `socboard/migrate.py` switches foreign keys off for the run and checks them

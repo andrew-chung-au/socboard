@@ -1,4 +1,6 @@
-"""A user's id is never handed to a second user, so a deleted user's token stays refused (#103).
+"""An ordinary insert does not reuse a deleted user's id, so the old token stays refused (#103).
+
+The tests named `test_limit_...` record the cases where that does not hold.
 
 Every test runs on both databases unless it carries `SQLITE_INTERNALS`. On SQLite the rule is
 `AUTOINCREMENT` on `users` (migration 0003); on Postgres the ids come from a sequence and 0003 does
@@ -366,6 +368,30 @@ def test_limit_an_id_reused_before_the_migration_is_not_repaired(db_url):  # noq
     assert add_user(db_url, role="lead") == old_id
     migrate.upgrade(db_url)
     assert get_users(client_for(db_url), old_token).status_code == 200
+
+
+@SQLITE_INTERNALS
+@pytest.mark.parametrize("applied", ["for the first time", "again after a downgrade"])
+def test_limit_an_id_deleted_before_0003_is_applied_can_go_to_a_new_user_after_it(db_url, applied):  # noqa: F811
+    # Not wanted behaviour: 0003 starts from the highest id that still exists (the decision record, Limits).
+    migrate.upgrade(db_url, "0002" if applied == "for the first time" else "0003")
+    client = client_for(db_url)
+    add_user(db_url)
+    old_id = add_user(db_url)
+    old_token = bearer(old_id)
+    delete_user(db_url, old_id)
+    if applied == "again after a downgrade":
+        migrate.downgrade(db_url, "0002")
+    migrate.upgrade(db_url)
+    assert get_closed_cases(client, old_token).status_code == 401
+
+    assert add_user(db_url, role="lead") == old_id
+    assert get_closed_cases(client, old_token).status_code == 200
+
+    # The id was given out once more; from here on it is not reused.
+    delete_user(db_url, old_id)
+    assert add_user(db_url, role="lead") > old_id
+    assert get_closed_cases(client, old_token).status_code == 401
 
 
 # --- the audit trail ------------------------------------------------------------------------------
