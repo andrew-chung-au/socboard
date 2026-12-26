@@ -235,7 +235,7 @@ def test_a_part_that_never_ends_is_stopped_at_the_limit_and_the_stack_is_removed
     script.replace("LIMIT=1500 ", "LIMIT=1 ")
     script.replace("{1..50}", "{1..5}")  # the wait before a part that ignores the first signal is killed
     # The first part, so that the limit cannot fall into another one on a slow machine.
-    script.on("sync", "trap '' TERM\necho $$ > \"$STAND_IN/pid\"\nwhile :; do sleep 60; done").run()
+    script.on("sync", "trap '' TERM\necho $$ > \"$STAND_IN/pid\"\nsleep 300").run()
     assert script.code == 124
     assert script.annotations() == ["set-up: stopped at the 25 minute limit"]
     assert script.table() == {**dict.fromkeys(PARTS, "not run"), "set-up": "failed: stopped at the 25 minute limit"}
