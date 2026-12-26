@@ -1,7 +1,7 @@
 """CI proof that one trace id is in the trace, the logs and the exemplars, and that no canary is stored (#295).
 
-    python scripts/observability_check.py run [--url http://127.0.0.1:8000] [--secrets-file compose.secrets]
-                                              [--report PATH] [--deadline 60]
+    python scripts/observability_check.py run --listed-id ID [--url http://127.0.0.1:8000]
+                                              [--secrets-file compose.secrets] [--report PATH] [--deadline 60]
     python scripts/observability_check.py collector-log FILE [--report PATH]
 
 `run` (against the layered Compose stack, from observability/ci/check.sh):
@@ -16,7 +16,9 @@
 3. polls each store for up to `--deadline` seconds (60): Tempo by trace id (`/api/traces/<id>`, not a
    search) for the server span `POST /api/alerts` and `ingest.alert`; the `queue.first_seen` span starts
    its own trace (CONTRACT section 3), so it is found with one TraceQL search by span name and then read
-   by id, and must link to this trace's `ingest.alert`; Loki for `{service_name="socboard"} |
+   by id, and must link to this trace's `ingest.alert`; one more search must list `--listed-id`, the
+   emitter's trace id, which check.sh starts with `0` because the search leaves out leading zeros (its
+   window reaches back 15 minutes, to before the emitter ran); Loki for `{service_name="socboard"} |
    trace_id="<id>"` with `alert.ingested` and `alert.first_in_queue`, `trace_id` as structured metadata
    and not a label; Prometheus for an exemplar with the id on `socboard_alert_time_to_queue_seconds_bucket`
    and on `socboard_probe_time_to_queue_seconds_bucket`;
@@ -31,7 +33,7 @@ collector) for the canaries and adds the answer to the report. The log must hold
 evidence without an artifact) and, when `GITHUB_STEP_SUMMARY` is set, appends a table of the result lines.
 
 A canary scan fails closed: an empty or cut answer (Loki at its line limit, a Tempo search at its limit,
-a trace the search listed that cannot be read, no `socboard_*` series, no log line of either run trace id)
+an id or a trace the search listed that cannot be read, no `socboard_*` series, no log line of either run trace id)
 is "cannot tell", not "none found". Exemplars of every series are searched.
 
 It prints the trace id, one line per signal, and for a canary only its kind, never its value. The report
@@ -132,6 +134,17 @@ def normal_id(value, size: int) -> str:
     return raw.hex() if len(raw) == size else ""
 
 
+def search_id(value) -> str:
+    """A trace id of a Tempo search answer as 32 hex characters, or "" when it cannot be read.
+
+    The search leaves out the leading zeros (TraceIDToHexString in Tempo 3.1.1); ids inside a trace keep them.
+    """
+    if isinstance(value, str) and re.fullmatch(r"[0-9a-fA-F]{1,31}", value):
+        value = value.zfill(32)
+    found = normal_id(value, 16)
+    return found if found.strip("0") else ""
+
+
 def digits(value) -> str:
     """`value` when it is a number or a string of ASCII digits, else "": nothing else of a store's answer goes in the report."""
     if isinstance(value, bool):
@@ -183,7 +196,16 @@ def tempo_search(get: Fetch, base: str, traql: str, start: float, end: float, li
     traces = document.get("traces") if isinstance(document, dict) else None
     if not isinstance(traces, list):
         return None, "the search answer has no trace list"
-    return [normal_id(t.get("traceID"), 16) for t in traces if isinstance(t, dict) and normal_id(t.get("traceID"), 16)], None
+    ids = [search_id(t.get("traceID")) if isinstance(t, dict) else "" for t in traces]
+    return (ids, None) if all(ids) else (None, "the search listed an id that cannot be read")
+
+
+def check_listed(get: Fetch, base: str, trace_id: str, started: float, wall: float) -> str | None:
+    """None when a search lists the emitter's trace, which was sent before this proof started."""
+    ids, why = tempo_search(get, base, f'{{ name = "{INGEST_SPAN}" }}', started - query.WINDOW, wall + 60)
+    if ids is None:
+        return why
+    return None if trace_id in ids else "the search does not list it"
 
 
 def check_tempo(get: Fetch, base: str, trace_id: str, started: float, wall: float, seen: dict) -> str | None:
@@ -461,6 +483,8 @@ def check(
     sleep: Callable[[float], None] = time.sleep,
     clock: Callable[[], float] = time.monotonic,
     wall: Callable[[], float] = time.time,
+    *,
+    listed_id: str,
 ) -> tuple[int, dict]:
     """(exit code, redacted report). The report holds ids, names and times only."""
     report: dict = {"traceId": trace_id, "canaryTraceId": canary_trace_id, "startedAt": 0.0}
@@ -476,16 +500,17 @@ def check(
         say(f"FAIL canary traffic: {problem}")
         failed.append("canary traffic")
 
-    def poll(signal: str, attempt: Callable[[], str | None], ok: str) -> None:
+    def poll(signal: str, attempt: Callable[[], str | None], ok: str, wanted: str = trace_id) -> None:
         reason = query.poll(attempt, deadline, sleep, clock)
         if reason is None:
             say(f"{signal}: found {ok}")
         else:
-            say(f"FAIL {signal}: the trace id {trace_id} is missing: {reason}")
+            say(f"FAIL {signal}: the trace id {wanted} is missing: {reason}")
             failed.append(signal)
 
     tempo, loki, alerts, probes = {}, {}, {}, {}
     poll("tempo", lambda: check_tempo(get, urls["tempo"], trace_id, started, wall(), tempo), f"{SERVER_SPAN}, {INGEST_SPAN} and a linked {QUEUE_SPAN}")
+    poll("tempo search", lambda: check_listed(get, urls["tempo"], listed_id, started, wall()), f"the emitter's trace id {listed_id} in the list", listed_id)
     poll("loki", lambda: check_loki(get, urls["loki"], trace_id, started, wall(), loki), " and ".join(EVENTS) + " with trace_id as structured metadata")
     poll("prometheus " + ALERT_HISTOGRAM, lambda: check_exemplar(get, urls["prometheus"], ALERT_HISTOGRAM, trace_id, started, wall(), alerts), "an exemplar")
     poll("prometheus " + PROBE_HISTOGRAM, lambda: check_exemplar(get, urls["prometheus"], PROBE_HISTOGRAM, trace_id, started, wall(), probes), "an exemplar")
@@ -617,6 +642,7 @@ def main(argv: Sequence[str] | None = None, environ: Mapping[str, str] | None = 
     run.add_argument("--secrets-file", default="compose.secrets", help="NAME=value lines holding the ingest key and the Lead's password (the environment wins)")
     run.add_argument("--deadline", type=positive, default=60.0, help="seconds to wait for each signal (default 60)")
     run.add_argument("--report", default=DEFAULT_REPORT)
+    run.add_argument("--listed-id", required=True, help="the trace id the emitter sent, which a Tempo search must list (32 lower-case hex characters)")
     log = commands.add_parser("collector-log", help="search the collector's log file for the canaries")
     log.add_argument("file")
     log.add_argument("--report", default=DEFAULT_REPORT)
@@ -645,6 +671,8 @@ def main(argv: Sequence[str] | None = None, environ: Mapping[str, str] | None = 
             report.setdefault("results", []).extend(results)
             write_report(report_path, report)
         return 0 if kinds == [] else 1
+    if not query.TRACE_ID.fullmatch(args.listed_id) or not args.listed_id.strip("0"):
+        return refuse("--listed-id must be 32 lower-case hex characters and not all zeros")
     try:
         checked_base_url(args.url)
         values = read_secrets(Path(args.secrets_file), source)
@@ -660,7 +688,7 @@ def main(argv: Sequence[str] | None = None, environ: Mapping[str, str] | None = 
         results.append(line)
         say(line)
 
-    code, report = check(secrets.token_hex(16), secrets.token_hex(16), urls, canaries, args.deadline, say_and_keep, drive_probe, drive_canaries, **options)
+    code, report = check(secrets.token_hex(16), secrets.token_hex(16), urls, canaries, args.deadline, say_and_keep, drive_probe, drive_canaries, listed_id=args.listed_id, **options)
     report["results"] = list(results)
     if code != 2:
         write_report(Path(args.report), report)

@@ -27,6 +27,8 @@ spec.loader.exec_module(check)
 
 CANARIES = contract_canaries()
 QUEUE_TRACE = "f" * 32
+EMITTER_TRACE = "0" + "d" * 31  # as check.sh chooses it
+EMITTER_AT = 1_000_000 - 14 * 60  # 14 minutes before the proof starts on the fake clock
 SERVER_ID, INGEST_ID, QUEUE_ID = "11" * 8, "22" * 8, "33" * 8
 URLS = {"tempo": "http://t", "loki": "http://l", "prometheus": "http://p", "otlp": "http://o"}
 COLLECTOR_PREFIX = "socboard-otel-collector-1  | "  # what `docker compose logs` puts before each line
@@ -44,6 +46,7 @@ class Stores:
     def __init__(self, **flags):
         self.flags = flags
         self.trace_id = self.canary_trace_id = None
+        self.queue_trace = flags.get("queue_trace", QUEUE_TRACE)
         self.requests = []
 
     def span(self, name, span_id, parent="", links=()):
@@ -62,10 +65,12 @@ class Stores:
                 spans[1]["attributes"] = [{"key": "note", "value": {"stringValue": CANARIES[self.flags["canary_in_span_attribute"]]}}]
             if self.flags.get("canary_in_span_name"):
                 spans.append(self.span(CANARIES[self.flags["canary_in_span_name"]], "66" * 8, SERVER_ID))
-        elif trace_id == QUEUE_TRACE and not self.flags.get("no_queue_span"):
+        elif trace_id == self.queue_trace and not self.flags.get("no_queue_span"):
             link_trace = "9" * 32 if self.flags.get("link_to_another_trace") else self.trace_id  # the span id is the ingest span's in both
             link = (link_trace, INGEST_ID if not self.flags.get("wrong_link") else "44" * 8)
             spans = [self.span("queue.first_seen", QUEUE_ID, links=[] if self.flags.get("no_link") else [link])]
+            if self.flags.get("canary_in_queue_trace"):  # a trace that only the search names
+                spans[0]["attributes"] = [{"key": "note", "value": {"stringValue": CANARIES[self.flags["canary_in_queue_trace"]]}}]
         elif self.flags.get("tempo_truncated") and trace_id.startswith("0" * 24):
             spans = [self.span("POST /api/alerts", SERVER_ID)]  # a readable, clean trace: only the cut is wrong
         else:
@@ -127,13 +132,17 @@ class Stores:
             document = self.trace(path.rsplit("/", 1)[1])
             return (200, json.dumps(document).encode()) if document else (404, b"not found")
         if path == "/api/search":
-            ids = [QUEUE_TRACE] if "queue.first_seen" in params["q"][0] else [self.trace_id, self.canary_trace_id, QUEUE_TRACE]
-            if "queue.first_seen" not in params["q"][0]:
+            ids = [self.queue_trace] if "queue.first_seen" in params["q"][0] else [self.trace_id, self.canary_trace_id, self.queue_trace]
+            if not self.flags.get("emitter_not_listed") and "queue.first_seen" not in params["q"][0] and int(params["start"][0]) <= EMITTER_AT:
+                ids.append(EMITTER_TRACE)
+            if "socboard" in params["q"][0]:  # the canary search's query, by service name
                 if self.flags.get("unreadable_hit"):
                     ids.append("e" * 32)  # listed by the search, 404 when read
                 if self.flags.get("tempo_truncated"):
                     ids += [f"{i:032x}" for i in range(1, int(params["limit"][0]) + 1)]
-            return 200, json.dumps({"traces": [{"traceID": each} for each in ids]}).encode()
+            # Tempo's search answer leaves out the leading zeros of an id (TraceIDToHexString, Tempo 3.1.1).
+            listed = [{"traceID": b64(each) if self.flags.get("base64_ids") else each.lstrip("0")} for each in ids]
+            return 200, json.dumps({"traces": listed + self.flags.get("search_extra", [])}).encode()
         if path == "/loki/api/v1/query_range":
             selector = params["query"][0]
             if "trace_id=" in selector:
@@ -192,7 +201,7 @@ def run_check(stores, deadline=60.0, traffic_problems=()):
 
     code, report = check.check(
         "a" * 32, "b" * 32, URLS, CANARIES, deadline, lines.append, drive_probe, drive_canaries,
-        stores.get, clock.sleep, clock.monotonic, clock.wall,
+        stores.get, clock.sleep, clock.monotonic, clock.wall, listed_id=EMITTER_TRACE,
     )
     return code, report, "\n".join(lines), clock
 
@@ -210,6 +219,57 @@ def test_the_full_pass():
 def test_tempo_ids_in_base64_are_read():
     code, _, output, _ = run_check(Stores(base64_ids=True))
     assert code == 0, output
+
+
+@pytest.mark.parametrize("queue_trace", ["0" + "f" * 31, "00" + "f" * 30, "0" * 31 + "f"])
+def test_a_queue_trace_whose_id_the_search_shortens_is_found_without_polling(queue_trace):
+    code, report, output, clock = run_check(Stores(queue_trace=queue_trace))
+    assert code == 0, output
+    assert clock.sleeps == []
+    assert report["tempo"]["queue_first_seen"]["traceId"] == queue_trace
+
+
+def test_a_canary_in_a_trace_that_the_search_lists_with_a_shortened_id_is_found():
+    # The queue trace links to another trace, so only the search leads the canary scan to it.
+    code, _, output, _ = run_check(Stores(queue_trace="0" + "f" * 31, link_to_another_trace=True, canary_in_queue_trace="case-note"))
+    assert code == 1
+    assert "FAIL canary tempo: found canary kinds: case-note" in output
+    assert CANARIES["case-note"] not in output
+
+
+@pytest.mark.parametrize(
+    "entry",
+    [{}, {"traceID": None}, {"traceID": ""}, {"traceID": "0"}, {"traceID": "0" * 32}, {"traceID": b64("0" * 32)}, {"traceID": "a" * 33}, {"traceID": "not-hex-7f3a"}, "not a mapping"],
+    ids=["missing", "null", "empty", "one zero", "all zeros", "all zeros in base64", "too long", "not hex", "not a mapping"],
+)
+def test_a_search_entry_whose_id_cannot_be_read_fails_the_proof_and_is_not_repeated(entry):
+    code, report, output, _ = run_check(Stores(search_extra=[entry]))
+    assert code == 1
+    reason = "the search listed an id that cannot be read"
+    assert f"queue.first_seen found ({reason})" in output  # the proof's own search
+    assert f"FAIL canary tempo: cannot search ({reason})" in output  # the canary search
+    for shown in ("a" * 33, "not-hex-7f3a", "not a mapping", "0" * 32):
+        assert shown not in output + json.dumps(report)
+
+
+def test_the_emitters_id_is_listed_by_a_search_that_reaches_back_15_minutes():
+    code, _, output, clock = run_check(Stores())
+    assert code == 0 and clock.sleeps == []
+    assert f"tempo search: found the emitter's trace id {EMITTER_TRACE} in the list" in output
+
+
+def test_an_emitters_id_that_no_search_lists_fails_after_the_deadline():
+    code, _, output, clock = run_check(Stores(emitter_not_listed=True))
+    assert code == 1
+    assert f"FAIL tempo search: the trace id {EMITTER_TRACE} is missing: the search does not list it" in output
+    assert output.count("FAIL ") == 1 and 60 <= clock.now < 63
+
+
+@pytest.mark.parametrize("listed", ["", "abc", "0" * 32, "A" * 32, "a" * 33])
+def test_a_bad_listed_id_is_refused_before_any_request(listed, capsys):
+    stores = Stores()
+    assert check.main(["run", "--listed-id", listed], SECRETS, drive_probe=stores.get, drive_canaries=stores.get, get=stores.get) == 2
+    assert stores.requests == [] and "refused" in capsys.readouterr().err
 
 
 def test_the_trace_without_a_log_line_fails_naming_loki():
@@ -331,10 +391,10 @@ def test_the_report_keeps_only_known_span_names_digit_times_and_no_store_string(
 def test_a_store_that_never_answers_hits_each_deadline_without_sleeping_for_real():
     code, _, output, clock = run_check(Stores(silent=True), deadline=60.0)
     assert code == 1
-    for signal in ("tempo", "loki", "prometheus " + check.ALERT_HISTOGRAM, "prometheus " + check.PROBE_HISTOGRAM):
-        assert f"FAIL {signal}" in output
+    for signal in ("tempo", "tempo search", "loki", "prometheus " + check.ALERT_HISTOGRAM, "prometheus " + check.PROBE_HISTOGRAM):
+        assert f"FAIL {signal}:" in output
     assert "FAIL canary search" in output  # the canary run's own signals never arrived, so the search proves nothing
-    assert 6 * 60 <= clock.now < 6 * 60 + 6 * 3  # six polled lookups, each up to its deadline
+    assert 7 * 60 <= clock.now < 7 * 60 + 7 * 3  # seven polled lookups, each up to its deadline
     assert max(clock.sleeps) <= 2.0
 
 
@@ -348,7 +408,7 @@ def test_a_failed_canary_request_is_reported_and_fails():
 @pytest.mark.parametrize("url", ["http://example.com:8000", "https://127.0.0.1:8000", "http://app:8000", "http://127.0.0.1:8000/api", "http://u:p@127.0.0.1:8000", "http://127.0.0.1:8000?x=1"])
 def test_a_base_url_that_is_not_loopback_http_is_refused_before_any_request(url, capsys):
     stores, calls = Stores(), []
-    code = check.main(["run", "--url", url, "--secrets-file", "none"], SECRETS, drive_probe=lambda i: calls.append(i), drive_canaries=lambda i: calls.append(i), get=stores.get)
+    code = check.main(["run", "--listed-id", EMITTER_TRACE, "--url", url, "--secrets-file", "none"], SECRETS, drive_probe=lambda i: calls.append(i), drive_canaries=lambda i: calls.append(i), get=stores.get)
     assert code == 2
     assert calls == [] and stores.requests == []
     assert "refused" in capsys.readouterr().err
@@ -368,7 +428,7 @@ def test_main_runs_the_check_and_writes_a_redacted_report(tmp_path):
     clock = Clock()
     report = tmp_path / "out" / "check.json"
     code = check.main(
-        ["run", "--report", str(report), "--secrets-file", str(tmp_path / "none")], SECRETS,
+        ["run", "--listed-id", EMITTER_TRACE, "--report", str(report), "--secrets-file", str(tmp_path / "none")], SECRETS,
         say=lines.append, drive_probe=probe_with_id, drive_canaries=canaries_with_id,
         get=stores.get, sleep=clock.sleep, clock=clock.monotonic, wall=clock.wall,
     )
@@ -386,7 +446,7 @@ def test_credentials_are_read_from_the_secrets_file(tmp_path):
 
 
 def test_a_missing_credential_is_refused_naming_the_variable(tmp_path, capsys):
-    assert check.main(["run", "--secrets-file", str(tmp_path / "none")], {}) == 2
+    assert check.main(["run", "--listed-id", EMITTER_TRACE, "--secrets-file", str(tmp_path / "none")], {}) == 2
     assert smoke.KEY_VARIABLE in capsys.readouterr().err
 
 
@@ -566,7 +626,7 @@ def run_main(tmp_path, stores, environ=None):
 
     report = tmp_path / "out" / "check.json"
     code = check.main(
-        ["run", "--report", str(report), "--secrets-file", str(tmp_path / "none")], {**SECRETS, **(environ or {})},
+        ["run", "--listed-id", EMITTER_TRACE, "--report", str(report), "--secrets-file", str(tmp_path / "none")], {**SECRETS, **(environ or {})},
         say=lines.append, drive_probe=probe_with_id, drive_canaries=canaries_with_id,
         get=stores.get, sleep=clock.sleep, clock=clock.monotonic, wall=clock.wall,
     )
