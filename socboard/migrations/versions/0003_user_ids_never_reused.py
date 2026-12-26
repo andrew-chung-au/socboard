@@ -1,4 +1,4 @@
-"""`AUTOINCREMENT` on `users`, so SQLite does not hand a user's id out again (#103).
+"""`AUTOINCREMENT` on `users`: while 0003 stays applied, SQLite does not reuse an id deleted since (#103).
 
 Revision ID: 0003
 Revises: 0002

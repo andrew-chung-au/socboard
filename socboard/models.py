@@ -69,7 +69,8 @@ class User(Base):
     __table_args__ = (
         UniqueConstraint("username"),
         CheckConstraint(in_check("role", ROLES), name="role"),
-        # An id is never reused: a token names its user by id alone (#103).
+        # A token names its user by id alone. While 0003 stays applied, SQLite does not hand out again
+        # an id deleted since (#103). Limits: `_docs/decisions/2026-12-26T0023Z-user-ids-never-reused.md`.
         {"sqlite_autoincrement": True},
     )
 

@@ -1,12 +1,14 @@
-"""An ordinary insert does not reuse a deleted user's id, so the old token stays refused (#103).
+"""While 0003 stays applied, an ordinary insert does not reuse the id of a user deleted since (#103).
 
-The tests named `test_limit_...` record the cases where that does not hold.
+So that user's old token stays refused. The tests named `test_limit_...` record the limits: the
+cases where an id does come back, and that code without 0003 cannot migrate a database that has it.
 
-Every test runs on both databases unless it carries `SQLITE_INTERNALS`. On SQLite the rule is
-`AUTOINCREMENT` on `users` (migration 0003); on Postgres the ids come from a sequence and 0003 does
-nothing. An "old token" is a real token, inside its 8 hours, of a user who was then deleted.
+A test that uses a database runs on both kinds unless it carries `SQLITE_INTERNALS`. On SQLite the
+rule is `AUTOINCREMENT` on `users` (migration 0003); on Postgres the ids come from a sequence and
+0003 does nothing. An "old token" is a real token, inside its 8 hours, of a user who was then deleted.
 
-Users are inserted without an id: on Postgres an insert that names an id does not move the sequence.
+Users are inserted without an id, except in the test of an insert that names one: on Postgres such
+an insert does not move the sequence.
 """
 
 import importlib.util
@@ -158,7 +160,7 @@ def test_three_rounds_of_delete_and_insert_never_repeat_an_id(db_url):  # noqa: 
 
 
 def test_limit_an_insert_that_names_a_deleted_users_id_is_not_refused(db_url):  # noqa: F811
-    # Not wanted behaviour: a recorded limit (the decision record, Trade-offs). Nothing refuses this.
+    # Not wanted behaviour: a recorded limit (the decision record, Limits). Nothing refuses this.
     migrate.upgrade(db_url)
     client = client_for(db_url)
     old_id = add_user(db_url)
@@ -191,7 +193,7 @@ def test_the_model_would_create_users_with_autoincrement():
     assert "AUTOINCREMENT" in str(CreateTable(User.__table__).compile(dialect=sqlite.dialect()))
 
 
-# --- migration 0003 on a database that holds data -----------------------------------------------
+# --- migration 0003: the data it keeps, interrupted runs, the downgrade, Postgres, older code -----
 
 
 def test_the_migration_keeps_every_row_and_every_other_table(populated_0002):
@@ -388,7 +390,7 @@ def test_limit_an_id_deleted_before_0003_is_applied_can_go_to_a_new_user_after_i
     assert add_user(db_url, role="lead") == old_id
     assert get_closed_cases(client, old_token).status_code == 200
 
-    # The id was given out once more; from here on it is not reused.
+    # The id was given out once more. This delete happens while 0003 is applied, so it is not reused.
     delete_user(db_url, old_id)
     assert add_user(db_url, role="lead") > old_id
     assert get_closed_cases(client, old_token).status_code == 401
