@@ -26,6 +26,11 @@ depends_on = None
 def _rebuild_users(*, autoincrement: bool) -> None:
     if op.get_context().dialect.name != "sqlite":
         return
+    # An interrupted run can leave `users_new` behind: the driver commits its CREATE on its own. The
+    # copy, drop and rename below are one transaction, so `users` still holds every row then. The
+    # SELECT fails when `users` is missing, so the leftover is never dropped as the only copy.
+    op.execute("SELECT id FROM users WHERE 0")
+    op.drop_table("users_new", if_exists=True)
     op.create_table(
         "users_new",
         sa.Column("id", sa.Integer(), nullable=False),

@@ -30,7 +30,7 @@ from db_target import SQLITE_INTERNALS, copy_of, empty_database_url, is_postgres
 from fastapi.testclient import TestClient
 from sqlalchemy import inspect, select, text
 from sqlalchemy.dialects import sqlite
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.schema import CreateTable
 from test_data_migrations import table_rows, version_rows
 
@@ -265,6 +265,40 @@ def test_a_downgrade_and_an_upgrade_keep_every_row(populated_0002):
 
     migrate.upgrade(url)
     assert (data_rows(url), table_rows(url)) == (rows, schema)
+
+
+@SQLITE_INTERNALS
+@pytest.mark.parametrize("step", ["upgrade", "downgrade"])
+def test_a_table_left_by_an_interrupted_run_does_not_stop_the_next_one(populated_0002, tmp_path, step):
+    clean, interrupted = populated_0002, copy_of(populated_0002, tmp_path, "interrupted.db")
+    rows = data_rows(clean)
+    for url in (clean, interrupted):
+        if step == "downgrade":
+            migrate.upgrade(url)
+        if url == interrupted:
+            run(url, lambda conn: conn.execute(text("CREATE TABLE users_new (id INTEGER NOT NULL)")))
+        getattr(migrate, step)(url, "0003" if step == "upgrade" else "0002")
+    assert data_rows(interrupted) == rows
+    assert table_rows(interrupted) == table_rows(clean)  # the same `users` text, and no `users_new`
+    assert version_rows(interrupted) == version_rows(clean)
+
+
+@SQLITE_INTERNALS
+def test_a_leftover_table_is_kept_when_users_is_missing(populated_0002):
+    # No interrupted run gives this state (its drop and rename are one transaction); a manual edit can.
+    url = populated_0002
+    run(url, lambda conn: conn.execute(text("CREATE TABLE users_new AS SELECT * FROM users")))
+    engine = database.create_db_engine(url)
+    try:
+        with engine.connect() as conn:
+            conn.exec_driver_sql("PRAGMA foreign_keys=OFF")
+            conn.exec_driver_sql("DROP TABLE users")
+            conn.commit()
+    finally:
+        engine.dispose()
+    with pytest.raises(OperationalError):
+        migrate.upgrade(url)
+    assert run(url, lambda conn: conn.exec_driver_sql("SELECT count(*) FROM users_new").scalar_one()) == 3
 
 
 @SQLITE_INTERNALS
