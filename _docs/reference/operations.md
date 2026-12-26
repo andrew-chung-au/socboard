@@ -74,7 +74,14 @@ make observability-down
 
 Expected: the containers and the network are removed. The stores keep nothing: their volumes are in-memory file systems, so a restart starts empty (24 hours of data at most while running).
 
-In CI, the `socboard observability` workflow starts this same stack, finds one trace id in Tempo, Loki and Prometheus, and checks that a canary attribute the collector must drop is in none of them. It then runs the probe for about 40 seconds and photographs Grafana.
+In CI, the `socboard observability` workflow starts this same stack, finds one trace id in Tempo, Loki and Prometheus, and checks that a canary attribute the collector must drop is in none of them. It then runs the probe for about 40 seconds, photographs Grafana, and checks that the on-call drill's defect still applies and the Python suite still passes with it.
+
+When that workflow fails, the run's summary page shows which part failed and why, without the job log:
+
+- Under **Annotations**, one error per failed part, titled `Observability check`: `<part>: <reason>`. The check-run annotations API returns the same text.
+- In the table **Observability check**, every part as `passed`, `failed` with its reason, or `not run`. The table "Observability proof (#295)" above it has one line per signal of the proof, when the proof left a report.
+
+A failed proof, collector log or proof report does not stop the parts after it, so one run can name several. Any other failed part ends the run. The script stops itself 25 minutes after it starts and names the part that was running (`stopped at the 25 minute limit`). A reason holds only fixed text, names, numbers and trace ids; `reason withheld` means that the last check refused it, and `exit <n>` that nothing more is known: the job log has the part's output under the heading `--- <part>`. A run that is cancelled may show no reason. The parts and the limit are described in the header of `observability/ci/check.sh`.
 
 Evidence, taken from [that run](https://github.com/andrew-chung-au/socboard/actions/runs/44027949931) and committed once (CI never commits), in [`_docs/evidence/observability/2026-11-17/`](../../_docs/evidence/observability/2026-11-17/) with a `manifest.json`:
 
