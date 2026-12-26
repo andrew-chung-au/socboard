@@ -6,7 +6,7 @@
     python observability/ci/query.py grafana [--secrets observability.secrets] [--deadline 60]
 
 Each command takes `--failed-to FILE`: it adds the name of each service, store or check that failed to the
-file, one per line, as fixed text and never an answer. check.sh's reasons are made from these names.
+file, one per line, as fixed text and never an answer. reason.py reads it to say why a part of check.sh failed.
 
 `ready` polls the readiness endpoint of each store, of Alertmanager, of Grafana and of the collector from
 the runner (the collector image has no shell for a container health check) and exits 1 naming each one

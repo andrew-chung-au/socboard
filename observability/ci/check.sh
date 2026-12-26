@@ -13,7 +13,8 @@
 # check. A failed proof, collector log or proof report does not stop the parts after it; any other failed
 # part ends the run. Each failed part gives one line `<part>: <reason>`: in GitHub Actions an error
 # annotation, elsewhere plain text. The result of every part is printed and, in GitHub Actions, added as a
-# table to the run's summary page, before the stack is stopped. The reasons come from observability/ci/reason.py.
+# table to the run's summary page, before the stack is stopped. observability/ci/reason.py makes the reasons,
+# except the one of the limit below.
 #
 # Limit: 25 minutes after its start the script stops the running part, reports it, and stops the stack. The
 # job's own limit is 30 minutes, after which GitHub stops the script and a reason may not be shown.
@@ -254,7 +255,7 @@ finish() {
   local status=$?
   set +e
   trap - EXIT
-  trap : INT TERM HUP # a second signal does not end the removal
+  trap : INT TERM HUP # a second signal does not end this script before the removal
   stop_timer
   if [ -n "$running" ]; then # a signal ended the script while this part ran
     if [ -n "$part_pid" ]; then stop_group "$part_pid"; fi
