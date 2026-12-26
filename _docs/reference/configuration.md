@@ -39,6 +39,8 @@ How it works: `POST /api/alerts` accepts `SOCBOARD_INGEST_MAX_REQUESTS` requests
 
 How it works: `make seed` never changes an existing user, so a new password for one is set with `make set-password ACCOUNT=<username>`. The new password is read from `SOCBOARD_NEW_PASSWORD`, which you set in your own shell or secret store, never on the command line; it is hashed the way login checks it and written to that one user's row, and nothing else changes. The rules are the seed's (at least 12 characters, no NUL character). The username must match a stored one exactly (login trims and then matches exactly, so no case folding or trimming here); a missing user, a blank or padded name, or a bad password exits 2 with fixed text and changes nothing, and the command never creates a user. It never prints the password, its hash or the name. It writes no audit entry, because the audit trail belongs to cases. Limits: a token issued before the change stays valid until it expires (8 hours); restarting the backend with a new `SOCBOARD_TOKEN_SECRET` signs everyone out; the failed-login counters of "Login attempt limits" are not cleared.
 
+Limits for a deleted user's token: a new user never gets a deleted user's id, so the old token is refused, except in two cases. A token for a user who was deleted and replaced before migration `0003`, on an SQLite database, stays accepted until it expires (8 hours); a new `SOCBOARD_TOKEN_SECRET` signs everyone out. An insert that names the old id, or a restored older database, brings the id back. Code without migration `0003` cannot migrate a database that has it. Reasons: `_docs/decisions/2026-12-26T0023Z-user-ids-never-reused.md`.
+
 
 ## Build arguments
 
