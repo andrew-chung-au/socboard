@@ -1,0 +1,40 @@
+{
+  "issue": 401,
+  "findings": [
+    {
+      "id": "F-401-1",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/401#issuecomment-8111654019",
+      "commit": "415bdd1",
+      "category": "hardening",
+      "summary": "When the 25 minute limit stops the drift check, drift.sh leaves its copy of the checkout in the temporary folder, because a second signal interrupts its cleanup; this matters only on a developer's machine."
+    },
+    {
+      "id": "F-401-2",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/401#issuecomment-8111654019",
+      "commit": "415bdd1",
+      "category": "hardening",
+      "summary": "Outside GitHub Actions, check.sh prints the reason of a failed part on the same line as output that has no line end; the list of results at the end shows it correctly."
+    },
+    {
+      "id": "F-401-3",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/401#issuecomment-8111654019",
+      "commit": "415bdd1",
+      "category": "test-gap",
+      "summary": "No test of check.sh fails when the last exit code is used instead of the largest, a second signal ends the removal, a timer is not stopped, or the proof's lines appear in the collector log's reason; QA checked that the code is right in all four."
+    },
+    {
+      "id": "F-401-4",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/401#issuecomment-8111654019",
+      "commit": "415bdd1",
+      "category": "wording",
+      "summary": "The header of check.sh does not list the exit codes 129, 130 and 143 that it gives after a signal."
+    },
+    {
+      "id": "F-401-5",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/401#issuecomment-8111654019",
+      "commit": "415bdd1",
+      "category": "hardening",
+      "summary": "The proof's own summary table, which this issue did not change, can show the short code of the app's answer in a FAIL canary traffic line."
+    }
+  ]
+}

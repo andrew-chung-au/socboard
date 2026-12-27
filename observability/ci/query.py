@@ -5,6 +5,9 @@
     python observability/ci/query.py absent <trace id> <canary>
     python observability/ci/query.py grafana [--secrets observability.secrets] [--deadline 60]
 
+Each command takes `--failed-to FILE`: it adds the name of each service, store or check that failed to the
+file, one per line, as fixed text and never an answer. reason.py reads it to say why a part of check.sh failed.
+
 `ready` polls the readiness endpoint of each store, of Alertmanager, of Grafana and of the collector from
 the runner (the collector image has no shell for a container health check) and exits 1 naming each one
 that was not ready in time.
@@ -261,6 +264,10 @@ def poll(attempt: Callable[[], str | None], deadline: float, sleep: Callable[[fl
         sleep(POLL_EVERY)
 
 
+def no_note(name: str) -> None:
+    """The default `note`: without --failed-to, the name of a failed service, store or check goes nowhere else."""
+
+
 def find(
     trace_id: str,
     urls: Mapping[str, str],
@@ -270,6 +277,7 @@ def find(
     sleep: Callable[[float], None] = time.sleep,
     clock: Callable[[], float] = time.monotonic,
     wall: Callable[[], float] = time.time,
+    note: Callable[[str], None] = no_note,
 ) -> int:
     missing = []
     for store, check in CHECKS.items():
@@ -279,6 +287,7 @@ def find(
         else:
             say(f"{store}: not found ({reason})")
             missing.append(store)
+            note(store)
     if missing:
         say("missing the trace id: " + ", ".join(missing))
         return 1
@@ -295,9 +304,10 @@ def absent(
     sleep: Callable[[float], None] = time.sleep,
     clock: Callable[[], float] = time.monotonic,
     wall: Callable[[], float] = time.time,
+    note: Callable[[str], None] = no_note,
 ) -> int:
     """The trace is in all three stores, and the canary is in none of them (the collector's allow-list)."""
-    if find(trace_id, urls, deadline, say, get, sleep, clock, wall) != 0:
+    if find(trace_id, urls, deadline, say, get, sleep, clock, wall, note) != 0:
         say("the canary check needs the trace in every store first")
         return 1
     leaking = []
@@ -308,6 +318,7 @@ def absent(
         else:
             say(f"{store}: canary found ({reason})")
             leaking.append(store)
+            note(store)
     if leaking:
         say("the canary reached: " + ", ".join(leaking))
         return 1
@@ -355,6 +366,7 @@ def grafana(
     get: Fetch = fetch,
     sleep: Callable[[float], None] = time.sleep,
     clock: Callable[[], float] = time.monotonic,
+    note: Callable[[str], None] = no_note,
 ) -> int:
     end = clock() + deadline
     while True:
@@ -364,6 +376,9 @@ def grafana(
         sleep(POLL_EVERY)
     for line in found:
         say(f"grafana: {line}")
+        what = line.split(":", 1)[0]  # fixed text: "datasource <uid>", "datasources", "dashboard <uid>" or "anonymous access"
+        for name in [f"datasource {uid}" for uid in GRAFANA_DATASOURCES] if what == "datasources" else [what.removesuffix(f" {GRAFANA_DASHBOARD}")]:
+            note(name)
     if not found:
         say("grafana: the three datasources answer, the dashboard is provisioned with its five panels, and anonymous access is refused")
     return 1 if found else 0
@@ -387,6 +402,7 @@ def ready(
     get: Fetch = fetch,
     sleep: Callable[[float], None] = time.sleep,
     clock: Callable[[], float] = time.monotonic,
+    note: Callable[[str], None] = no_note,
 ) -> int:
     late = []
     for name, path in READY_PATHS.items():
@@ -398,6 +414,7 @@ def ready(
         say(f"{name}: ready" if reason is None else f"{name}: not ready ({reason})")
         if reason is not None:
             late.append(name)
+            note(name)
     if late:
         say("not ready in time: " + ", ".join(late))
         return 1
@@ -426,8 +443,17 @@ def main(argv: Sequence[str] | None = None, **options) -> int:
     none.add_argument("trace_id", help="32 lower-case hex characters")
     none.add_argument("canary", help="the value the emitter was given (CANARY- and letters, digits or hyphens)")
     none.add_argument("--deadline", type=positive, default=60.0, help="seconds to wait for each store (default 60)")
+    for each in (wait, look, graf, none):
+        each.add_argument("--failed-to", help="a file to add the name of each failed service, store or check to, one per line")
     args = parser.parse_args(argv)  # a bad argument exits 2
     say = lambda line: print(line, flush=True)  # noqa: E731
+    if args.failed_to:
+
+        def note(name: str) -> None:
+            with open(args.failed_to, "a", encoding="utf-8") as handle:
+                handle.write(name + "\n")
+
+        options["note"] = note
     urls = options.pop("urls", DEFAULTS)
     if args.command == "ready":
         return ready(urls, args.deadline, say, **options)
