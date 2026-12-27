@@ -68,7 +68,7 @@ def init_repo(path):
 
 @pytest.fixture
 def repo(tmp_path):
-    """A clone on `main`, level with `origin/main`, with `origin` a local bare repository."""
+    """A repository on `main`, level with `origin/main`, with `origin` a local bare repository."""
     origin = tmp_path / "origin.git"
     origin.mkdir()
     git(origin, "init", "-q", "--bare", "-b", "main")
