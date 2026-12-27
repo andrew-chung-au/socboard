@@ -165,7 +165,7 @@ stop_group() {
 
 stop_timer() {
   if [ -n "$timer_pid" ]; then
-    kill -TERM -- "-$timer_pid" 2>/dev/null || true
+    kill -KILL -- "-$timer_pid" 2>/dev/null || true # just after the fork a TERM can be lost
     wait "$timer_pid" 2>/dev/null || true
     timer_pid=""
   fi
@@ -200,6 +200,8 @@ part() {
     sleep "$(( SECONDS < LIMIT ? LIMIT - SECONDS : 0 ))"
     touch "$WORK/limit"
     kill -TERM -- "-$part_pid"
+    sleep 5
+    kill -KILL -- "-$part_pid" # for a part that the first signal did not end
   ) < /dev/null > /dev/null 2>&1 &
   timer_pid=$!
   set +m
@@ -253,6 +255,8 @@ report_results() {
 # On every exit: end what still runs, report, and only then print the last log lines and remove the stack.
 finish() {
   local status=$?
+  # A job that is stopped just after its fork can still hold this trap; only the script itself may end the run.
+  if [ "$BASHPID" != "$$" ]; then exit "$status"; fi
   set +e
   trap - EXIT
   trap : INT TERM HUP # a second signal does not end this script before the removal

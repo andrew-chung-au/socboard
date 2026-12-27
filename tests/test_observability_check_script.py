@@ -121,12 +121,13 @@ class Script:
         return self
 
     def start(self):
+        (self.stand_in / "calls").unlink(missing_ok=True)  # an earlier run's
         return subprocess.Popen(["bash", "observability/ci/check.sh"], cwd=self.repo, env=self.env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
 
     def finish(self, process):
         self.output = process.communicate(timeout=120)[0]
         self.code = process.returncode
-        assert "down" in self.calls(), self.output  # the stack is removed on every path
+        assert self.calls().count("down") == 1, self.output  # the stack is removed on every path, and only once
         assert list(self.temp.iterdir()) == []  # and nothing is left behind
         return self
 
@@ -231,27 +232,39 @@ def test_a_report_of_an_earlier_run_does_not_stand_for_this_one(script):
     assert script.annotations() == ["proof: exit 1, no report"]
 
 
-def test_a_part_that_never_ends_is_stopped_at_the_limit_and_the_stack_is_removed(script):
-    script.replace("LIMIT=1500 ", "LIMIT=1 ")
+@pytest.mark.parametrize("limit", ["3", "0"])  # 0: the part is stopped while it starts
+def test_a_part_that_never_ends_is_stopped_at_the_limit_and_the_stack_is_removed(script, limit):
+    script.replace("LIMIT=1500 ", f"LIMIT={limit} ")
     script.replace("{1..50}", "{1..5}")  # the wait before a part that ignores the first signal is killed
     # The first part, so that the limit cannot fall into another one on a slow machine.
-    script.on("sync", "trap '' TERM\necho $$ > \"$STAND_IN/pid\"\nsleep 300").run()
+    script.on("sync", f"trap '' TERM\n{WRITE_PID}sleep 300").run()
     assert script.code == 124
     assert script.annotations() == ["set-up: stopped at the 25 minute limit"]
     assert script.table() == {**dict.fromkeys(PARTS, "not run"), "set-up": "failed: stopped at the 25 minute limit"}
-    assert not alive(int((script.stand_in / "pid").read_text()))
+    assert stopped(script)
 
 
-def alive(pid):
-    """Whether the process still runs (one that ended and waits to be collected does not)."""
-    try:
-        return Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[0] != "Z"
-    except OSError:
-        return False
+WRITE_PID = 'echo $$ > "$STAND_IN/pid.new"\nmv "$STAND_IN/pid.new" "$STAND_IN/pid"\n'
+
+
+def stopped(script):
+    """Whether the stand-in that wrote its process id ends within 10 seconds, or was stopped before it wrote it."""
+    if not (script.stand_in / "pid").exists():
+        return True
+    stat = Path("/proc") / (script.stand_in / "pid").read_text().strip() / "stat"
+    end = time.monotonic() + 10
+    while time.monotonic() < end:
+        try:
+            if stat.read_text().rsplit(")", 1)[1].split()[0] == "Z":  # it ended and waits to be collected
+                return True
+        except OSError:
+            return True
+        time.sleep(0.02)
+    return False
 
 
 def test_a_signal_names_the_part_that_ran_and_removes_the_stack(script):
-    script.on("up", 'echo $$ > "$STAND_IN/pid.new"\nmv "$STAND_IN/pid.new" "$STAND_IN/pid"\nexec sleep 300')
+    script.on("up", f"{WRITE_PID}exec sleep 300")
     process = script.start()
     end = time.monotonic() + 60
     while not (script.stand_in / "pid").exists() and time.monotonic() < end:
@@ -259,7 +272,7 @@ def test_a_signal_names_the_part_that_ran_and_removes_the_stack(script):
     process.send_signal(signal.SIGTERM)
     script.finish(process)
     assert script.code == 143 and script.annotations() == ["stack start: exit 143"]
-    assert not alive(int((script.stand_in / "pid").read_text()))
+    assert (script.stand_in / "pid").exists() and stopped(script)
 
 
 def test_the_annotation_and_the_table_come_before_the_last_logs_and_the_removal(script):
