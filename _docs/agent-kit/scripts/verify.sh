@@ -3,8 +3,9 @@
 # Run from the project folder, normally as `make verify [BASE=<commit>]`.
 # BASE defaults to the merge base of HEAD and origin/main (every commit of the branch that is not
 # in origin/main). The first line printed is `BASE=<sha> (merge base with origin/main)`, or
-# `BASE=<value> (given by BASE)` when BASE is passed. Without origin/main or a merge base the
-# script prints how to fix it and exits 1; it never falls back to the upstream or to HEAD.
+# `BASE=<value> (given by BASE)` when a BASE other than empty or all zeros is passed. Without
+# origin/main or a merge base the script prints how to fix it and exits 1; it never falls back
+# to the upstream or to HEAD.
 # local deviation: _docs/decisions/2026-12-27T1213Z-verify-base-merge-base.md
 # Exit 0 = PASS (warnings need a stated reason), 1 = FAIL.
 set -uo pipefail
