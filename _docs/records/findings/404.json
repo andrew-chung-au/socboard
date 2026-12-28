@@ -1,0 +1,26 @@
+{
+  "issue": 404,
+  "findings": [
+    {
+      "id": "F-404-1",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/404#issuecomment-8156592096",
+      "commit": "21b8113",
+      "category": "test-gap",
+      "summary": "No test of `check-tier.sh` uses a stale `origin/main`, and only `test_this_repository_clone` runs on a detached HEAD; QA ran both by hand in throwaway repositories and the script behaved correctly."
+    },
+    {
+      "id": "F-404-2",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/404#issuecomment-8156285370",
+      "commit": "bf86a3a",
+      "category": "wording",
+      "summary": "The message of commit bf86a3a says the clone's `origin/main` is built from the checkout's HEAD; it is a new commit on top of HEAD. The message of 21b8113 states the correction."
+    },
+    {
+      "id": "F-404-3",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/404#issuecomment-8156592096",
+      "commit": "21b8113",
+      "category": "docs",
+      "summary": "A BASE of 64 zeros (the length of a SHA-256 object name) exits 2 as not a commit, while 40 zeros count as not given; `verify.sh` has the same rule."
+    }
+  ]
+}
