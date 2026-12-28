@@ -5,8 +5,9 @@ and `lib.sh` into it, writes an `agent-kit.conf` whose `LIGHT_ALLOWED` is `docs/
 `check-tier.sh` there. Most tests use the `repo` fixture, which has a local bare repository as
 `origin`; `test_no_remote` and `test_standard_and_heavy_are_unchanged` have no remote at all.
 Nothing here needs the network or Docker. Only `test_this_repository_clone` clones this
-checkout (into the temporary folder); it builds that clone's `origin/main` from the checkout's
-HEAD and does not change this working tree. It fails when the clone fails.
+checkout (into the temporary folder); it adds one commit on top of the checkout's HEAD that holds
+the current `check-tier.sh`, `lib.sh` and the test's `agent-kit.conf`, sets that clone's
+`origin/main` to that commit, and does not change this working tree. It fails when the clone fails.
 """
 
 import os
@@ -446,7 +447,11 @@ def test_bad_tier_is_a_usage_error(repo):
 
 
 def test_this_repository_clone(tmp_path):
-    """A clone of this checkout, with `origin/main` built from the checkout's HEAD, compares."""
+    """A clone of this checkout compares, with `origin/main` set to a new commit on top of HEAD.
+
+    That commit holds the current `check-tier.sh` and `lib.sh` and this test's `agent-kit.conf`
+    (`LIGHT_ALLOWED` is `docs/*`), so the result does not depend on the real `agent-kit.conf`.
+    """
     clone = tmp_path / "clone"
     git(tmp_path, "clone", "-q", "--no-hardlinks", str(ROOT), str(clone))
     git(clone, "config", "user.email", "test@example.invalid")
@@ -457,6 +462,7 @@ def test_this_repository_clone(tmp_path):
     scripts = clone / "_docs" / "agent-kit" / "scripts"
     for name in ("check-tier.sh", "lib.sh"):
         (scripts / name).write_bytes((KIT_SCRIPTS / name).read_bytes())
+    (clone / "agent-kit.conf").write_text(CONF)
     git(clone, "add", "-A")
     git(clone, "commit", "-q", "--allow-empty", "-m", "scripts under test")
     tip = sha(clone)
@@ -465,8 +471,9 @@ def test_this_repository_clone(tmp_path):
     assert git(clone, "status", "--porcelain").stdout == ""
     for untracked in (False, True):
         if untracked:
-            (clone / "docs").mkdir(exist_ok=True)
-            (clone / "docs" / "untracked-test-file.md").write_text("one\n")
+            # Outside the `docs/*` of CONF, so Light refuses it.
+            (clone / "other").mkdir(exist_ok=True)
+            (clone / "other" / "untracked-test-file.md").write_text("one\n")
         default = run_check(clone)
         given = run_check(clone, "origin/main")
         assert default.out.splitlines()[0] == base_line(tip)
@@ -477,7 +484,7 @@ def test_this_repository_clone(tmp_path):
         )
         if untracked:
             assert default.code == 1
-            assert "docs/untracked-test-file.md" in default.out
+            assert "other/untracked-test-file.md" in default.out
         else:
             assert default.code == 0
             assert pass_line(0, tip) in default.out.splitlines()
