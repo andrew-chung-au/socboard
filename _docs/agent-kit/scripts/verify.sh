@@ -1,15 +1,31 @@
 #!/usr/bin/env bash
 # Verification gate: tests, optional lint and type checks, whitespace, and weakened-test detection.
 # Run from the project folder, normally as `make verify [BASE=<commit>]`.
-# BASE defaults to the branch's upstream (all unpushed work), falling back to HEAD.
+# BASE defaults to the merge base of HEAD and origin/main (every commit of the branch that is not
+# in origin/main). The first line printed is `BASE=<sha> (merge base with origin/main)`, or
+# `BASE=<value> (given by BASE)` when a BASE other than empty or all zeros is passed. Without
+# origin/main or a merge base the script prints how to fix it and exits 1; it never falls back
+# to the upstream or to HEAD.
+# local deviation: _docs/decisions/2026-12-27T1213Z-verify-base-merge-base.md
 # Exit 0 = PASS (warnings need a stated reason), 1 = FAIL.
 set -uo pipefail
 . "$(dirname "$0")/lib.sh"
 load_conf
 
+# local deviation: _docs/decisions/2026-12-27T1213Z-verify-base-merge-base.md
 BASE="${1:-}"
 if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
-  BASE="$(git rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || echo HEAD)"
+  if ! git rev-parse -q --verify 'origin/main^{commit}' >/dev/null; then
+    echo "FAIL: origin/main not found, so there is nothing to compare with. Run 'git fetch origin main' or pass BASE=<commit>." >&2
+    exit 1
+  fi
+  if ! BASE="$(git merge-base HEAD origin/main)" || [ -z "$BASE" ]; then
+    echo "FAIL: no merge base between HEAD and origin/main (no shared history, or the clone is too shallow). Run 'git fetch origin main' (deepen the clone) or pass BASE=<commit>." >&2
+    exit 1
+  fi
+  echo "BASE=$BASE (merge base with origin/main)"
+else
+  echo "BASE=$BASE (given by BASE)"
 fi
 fail=0
 warn=0

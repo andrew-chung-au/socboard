@@ -1,0 +1,40 @@
+{
+  "issue": 402,
+  "findings": [
+    {
+      "id": "F-402-1",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/402#issuecomment-8129964308",
+      "commit": "c01669b",
+      "category": "hardening",
+      "summary": "The stop hook `_docs/agent-kit/claude-code/hooks/verify_on_stop.py` runs `make verify` without BASE and its docstring and `base()` still describe the upstream default; in a checkout with no `origin/main` it now gets exit 1 and blocks the stop up to 3 times."
+    },
+    {
+      "id": "F-402-2",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/402#issuecomment-8129964308",
+      "commit": "c01669b",
+      "category": "wording",
+      "summary": "The decision record gives `base()` in `verify_on_stop.py` as lines 37 to 40; it is lines 37 to 39."
+    },
+    {
+      "id": "F-402-3",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/402#issuecomment-8129964308",
+      "commit": "c01669b",
+      "category": "wording",
+      "summary": "The module docstring of `tests/test_verify_base.py` says each test has a local bare `origin`; `test_no_remote` has none."
+    },
+    {
+      "id": "F-402-4",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/402#issuecomment-8129964308",
+      "commit": "c01669b",
+      "category": "wording",
+      "summary": "The decision record says #65 plans the same rule as `verify.sh`; for a push to `main`, #65 uses `github.event.before` and `verify.sh` does not."
+    },
+    {
+      "id": "F-402-5",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/402#issuecomment-8129964308",
+      "commit": "c01669b",
+      "category": "test-gap",
+      "summary": "No test of `verify.sh` covers a detached `HEAD` or a stale `origin/main`; both worked in QA's throwaway repositories."
+    }
+  ]
+}
