@@ -7,6 +7,12 @@
 # Standard and heavy have no path limit. Exit 0 = allowed, 1 = needs a higher tier,
 # 2 = bad usage. Nothing here sets a tier: it comes from the human's label or an approved
 # Standard or Heavy proposal (process.md, Tiers).
+# For TIER=light, BASE defaults to the merge base of HEAD and origin/main (every commit of the
+# branch that is not in origin/main, plus uncommitted and untracked changes). The first line
+# printed is `BASE=<sha> (merge base with origin/main)`, or `BASE=<value> (given by BASE)` when a
+# BASE other than empty or all zeros is passed. Without origin/main or a merge base the script
+# prints how to fix it and exits 1; it never falls back to the upstream or to HEAD.
+# local deviation: _docs/decisions/2026-12-28T0740Z-tier-check-base-merge-base.md
 set -uo pipefail
 
 usage() {
@@ -38,8 +44,18 @@ case "$LIGHT_MAX_LINES" in
 esac
 
 BASE="${2-}"
+# local deviation: _docs/decisions/2026-12-28T0740Z-tier-check-base-merge-base.md
+BASE_GIVEN=1
 if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
-  BASE="$(git rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || echo HEAD)"
+  BASE_GIVEN=0
+  if ! git rev-parse -q --verify 'origin/main^{commit}' >/dev/null; then
+    echo "tier-check: FAIL. origin/main not found, so there is nothing to compare with. Run 'git fetch origin main' or pass BASE=<commit>." >&2
+    exit 1
+  fi
+  if ! BASE="$(git merge-base HEAD origin/main)" || [ -z "$BASE" ]; then
+    echo "tier-check: FAIL. no merge base between HEAD and origin/main (no shared history, or the clone is too shallow). Run 'git fetch origin main' (deepen the clone) or pass BASE=<commit>." >&2
+    exit 1
+  fi
 fi
 # Fail closed on a bad BASE: no leading "-" (git would read it as an option), and it must
 # resolve to a commit. From here on git gets the resolved hash, never the caller's text.
@@ -52,6 +68,12 @@ esac
 if ! BASE_SHA="$(git rev-parse --verify --quiet --end-of-options "$BASE^{commit}")" || [ -z "$BASE_SHA" ]; then
   echo "tier-check: BASE is not a commit in this repository: $BASE" >&2
   exit 2
+fi
+# local deviation: _docs/decisions/2026-12-28T0740Z-tier-check-base-merge-base.md
+if [ "$BASE_GIVEN" -eq 1 ]; then
+  echo "BASE=$BASE (given by BASE)"
+else
+  echo "BASE=$BASE (merge base with origin/main)"
 fi
 
 # Always at least Standard, even when LIGHT_ALLOWED matches.
