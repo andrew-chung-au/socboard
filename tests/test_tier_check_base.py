@@ -5,7 +5,8 @@ and `lib.sh` into it, writes an `agent-kit.conf` whose `LIGHT_ALLOWED` is `docs/
 `check-tier.sh` there. Most tests use the `repo` fixture, which has a local bare repository as
 `origin`; `test_no_remote` and `test_standard_and_heavy_are_unchanged` have no remote at all.
 Nothing here needs the network or Docker. Only `test_this_repository_clone` clones this
-repository (into the temporary folder), and it does not change this working tree.
+checkout (into the temporary folder); it builds that clone's `origin/main` from the checkout's
+HEAD and does not change this working tree. It fails when the clone fails.
 """
 
 import os
@@ -335,7 +336,47 @@ def test_no_shared_history(repo):
     assert_refused(run_check(repo), "no merge base")
     # The hint also works: BASE=<commit> compares with the given commit.
     res = run_check(repo, sha(repo, "origin/main"))
-    assert res.out.splitlines()[0].endswith("(given by BASE)")
+    assert res.code == 0
+    assert res.out.splitlines()[0] == f"BASE={sha(repo, 'origin/main')} (given by BASE)"
+
+
+def test_no_shared_history_prints_nothing_on_stdout(repo):
+    git(repo, "checkout", "-q", "--orphan", "unrelated")
+    commit_all(repo, "unrelated root")
+    res = run_check(repo)
+    assert res.code == 1
+    assert "BASE=" not in res.out
+    assert "tier-check: PASS" not in res.out
+
+
+def test_shallow_clone_without_merge_base(repo, tmp_path):
+    commit_docs(repo, "b.md", 3)
+    git(repo, "push", "-q", "origin", "main")
+    feature_branch(repo)
+    commit_docs(repo, "c.md", 3)
+    git(repo, "push", "-q", "-u", "origin", "feature")
+    shallow = tmp_path / "shallow"
+    git(tmp_path, "clone", "-q", "--depth", "1", "--no-single-branch",
+        (tmp_path / "origin.git").as_uri(), str(shallow))
+    git(shallow, "checkout", "-q", "-b", "work", "origin/feature")
+    assert git(shallow, "merge-base", "HEAD", "origin/main", check=False).returncode != 0
+    assert_refused(run_check(shallow), "no merge base")
+
+
+def test_make_target_with_empty_base(repo):
+    (repo / "Makefile").write_bytes((ROOT / "Makefile").read_bytes())
+    commit_all(repo, "real Makefile")
+    git(repo, "push", "-q", "origin", "main")
+    head = sha(repo)
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "MAKE"))}
+    env["HOME"] = str(repo)
+    p = subprocess.run(
+        ["make", "tier-check", "TIER=light", "BASE="],
+        cwd=repo, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True,
+    )
+    assert p.returncode == 0, p.stdout + p.stderr
+    assert p.stdout.splitlines()[0] == base_line(head)
+    assert pass_line(0, head) in p.stdout.splitlines()
 
 
 def test_given_base_is_used_as_given(repo):
@@ -405,30 +446,38 @@ def test_bad_tier_is_a_usage_error(repo):
 
 
 def test_this_repository_clone(tmp_path):
-    """On a clone of this repository at its `main`, the default and BASE=origin/main agree."""
+    """A clone of this checkout, with `origin/main` built from the checkout's HEAD, compares."""
     clone = tmp_path / "clone"
-    p = subprocess.run(
-        ["git", "clone", "-q", "--no-hardlinks", str(ROOT), str(clone)],
-        capture_output=True,
-        text=True,
-    )
-    # The comparison runs only when this repository has a `main` branch to clone.
-    if p.returncode != 0:
-        return
-    if git(clone, "rev-parse", "-q", "--verify", "origin/main", check=False).returncode != 0:
-        return
-    git(clone, "checkout", "-q", "--detach", "origin/main")
+    git(tmp_path, "clone", "-q", "--no-hardlinks", str(ROOT), str(clone))
+    git(clone, "config", "user.email", "test@example.invalid")
+    git(clone, "config", "user.name", "Test")
+    git(clone, "config", "commit.gpgsign", "false")
+    head = sha(ROOT)
+    git(clone, "checkout", "-q", "--detach", head)
+    scripts = clone / "_docs" / "agent-kit" / "scripts"
     for name in ("check-tier.sh", "lib.sh"):
-        (clone / "_docs" / "agent-kit" / "scripts" / name).write_bytes(
-            (KIT_SCRIPTS / name).read_bytes()
-        )
+        (scripts / name).write_bytes((KIT_SCRIPTS / name).read_bytes())
+    git(clone, "add", "-A")
+    git(clone, "commit", "-q", "--allow-empty", "-m", "scripts under test")
+    tip = sha(clone)
+    git(clone, "update-ref", "refs/remotes/origin/main", tip)
+    assert sha(clone, "origin/main") == tip
+    assert git(clone, "status", "--porcelain").stdout == ""
     for untracked in (False, True):
         if untracked:
             (clone / "docs").mkdir(exist_ok=True)
             (clone / "docs" / "untracked-test-file.md").write_text("one\n")
         default = run_check(clone)
         given = run_check(clone, "origin/main")
+        assert default.out.splitlines()[0] == base_line(tip)
+        assert given.out.splitlines()[0] == "BASE=origin/main (given by BASE)"
         assert default.code == given.code
         assert default.out.split("\n", 1)[1] == given.out.split("\n", 1)[1].replace(
-            "since origin/main", f"since {sha(clone, 'origin/main')}"
+            "since origin/main", f"since {tip}"
         )
+        if untracked:
+            assert default.code == 1
+            assert "docs/untracked-test-file.md" in default.out
+        else:
+            assert default.code == 0
+            assert pass_line(0, tip) in default.out.splitlines()
