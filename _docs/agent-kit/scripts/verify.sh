@@ -7,8 +7,9 @@
 # origin/main or a merge base the script prints how to fix it and exits 1; it never falls back
 # to the upstream or to HEAD.
 # local deviation: _docs/decisions/2026-12-27T1213Z-verify-base-merge-base.md
-# Weakened tests: Vitest skip and focus markers fail; the Vitest config, the setup file and the
-# "test" script of frontend/package.json warn (local deviation:
+# Weakened tests: Vitest skip and focus markers fail; added lines naming passWithNoTests,
+# exclude, include, retry or bail in the Vitest config, any change to the setup file and the
+# "test" line of frontend/package.json warn (local deviation:
 # _docs/decisions/2026-12-29T1500Z-weakened-test-gaps.md).
 # Exit 0 = PASS (warnings need a stated reason), 1 = FAIL.
 set -uo pipefail
