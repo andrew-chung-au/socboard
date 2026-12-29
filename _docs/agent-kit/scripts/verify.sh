@@ -7,6 +7,9 @@
 # origin/main or a merge base the script prints how to fix it and exits 1; it never falls back
 # to the upstream or to HEAD.
 # local deviation: _docs/decisions/2026-12-27T1213Z-verify-base-merge-base.md
+# Weakened tests: Vitest skip and focus markers fail; the Vitest config, the setup file and the
+# "test" script of frontend/package.json warn (local deviation:
+# _docs/decisions/2026-12-29T1500Z-weakened-test-gaps.md).
 # Exit 0 = PASS (warnings need a stated reason), 1 = FAIL.
 set -uo pipefail
 . "$(dirname "$0")/lib.sh"
@@ -89,7 +92,7 @@ if [ "${#changed_tests[@]}" -gt 0 ]; then
   removed="$(printf '%s\n' "$test_diff" | grep -E '^-[^-]' || true)"
 
   skips="$(printf '%s\n' "$added" | grep -E \
-    'pytest\.mark\.(skip|xfail)|pytest\.skip\(|unittest\.skip|\.skip\(|\.only\(|\.todo\(|\bxit\(|\bxdescribe\(|t\.Skip\(|#\[ignore\]' || true)"
+    'pytest\.mark\.(skip|xfail)|pytest\.skip\(|unittest\.skip|\.skip\(|\.only\(|\.todo\(|\bxit\(|\bxdescribe\(|t\.Skip\(|#\[ignore\]|\.(skipIf|runIf)\(|\.(skip|only)\.each\(|\b(it|test)\.fails\(|\b(xtest|fdescribe)\(|(^|[^.[:alnum:]_])fit\(' || true)"
   if [ -n "$skips" ]; then
     echo "FAIL: skip, xfail or focus markers added:"
     printf '%s\n' "$skips"
@@ -113,6 +116,32 @@ if [ "${#changed_tests[@]}" -gt 0 ]; then
   fi
 else
   echo "No test files changed."
+fi
+
+# local deviation: _docs/decisions/2026-12-29T1500Z-weakened-test-gaps.md
+# Test configuration. These paths are read here whatever TEST_FILES holds.
+config_warn() { # config_warn MESSAGE : the section header is printed with the first warning only
+  if [ "$config_warned" -eq 0 ]; then section "Test configuration"; config_warned=1; fi
+  echo "$1"
+  warn=1
+}
+config_warned=0
+vitest_added="$(git diff -U0 "$BASE" -- 'frontend/vitest.config.*' | grep -E '^\+[^+]' || true)"
+for word in passWithNoTests exclude include retry bail; do
+  hits="$(printf '%s\n' "$vitest_added" | grep -E "\b$word\b" || true)"
+  if [ -n "$hits" ]; then
+    config_warn "WARN: frontend/vitest.config.* has an added line naming '$word'; read it and give a reason:"
+    printf '%s\n' "$hits"
+    [ "$word" = "include" ] && echo "  (the check does not expand globs: confirm the new include still matches the test files)"
+  fi
+done
+if [ -n "$(git diff --name-only "$BASE" -- frontend/src/test/setup.ts)" ]; then
+  config_warn "WARN: frontend/src/test/setup.ts changed; read the diff, because it runs before every frontend test."
+fi
+test_script="$(git diff -U0 "$BASE" -- frontend/package.json | grep -E '^[+-][[:space:]]*"test"[[:space:]]*:' || true)"
+if [ -n "$test_script" ]; then
+  config_warn "WARN: the \"test\" line of frontend/package.json was added or removed; read it and give a reason:"
+  printf '%s\n' "$test_script"
 fi
 
 section "Result"
