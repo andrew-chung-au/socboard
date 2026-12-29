@@ -4,7 +4,11 @@ Setting, read when the app is built:
 - `SOCBOARD_STATIC_DIR`: the folder `make frontend-build` writes. Default: `frontend/dist` in the
   repository root, found from this file, so the working directory does not matter. A relative
   value is relative to the working directory. A folder without `index.html` (or no folder) turns
-  the feature off: no route is added and `GET /` is the existing 404.
+  the feature off: no route is added and `GET /` is the existing 404. When the value is set and
+  not blank, one WARNING on the logger `socboard.spa` says so, without the path.
+
+Every file the fallback route returns carries `X-Content-Type-Options: nosniff` and
+`Content-Security-Policy: frame-ancestors 'none'`; no other response does.
 
 One fallback route is added last, after every API router (`add_spa_route`). It never matches a
 path under `/api`, so the existing JSON 404 and 405 answers do not change. A request for a file
@@ -12,6 +16,7 @@ inside the folder returns it; an extension-less path returns `index.html`; any o
 extension is a 404. Only GET and HEAD are allowed, so another method gets the JSON 405.
 """
 
+import logging
 import os
 from collections.abc import Mapping
 from pathlib import Path, PurePosixPath
@@ -31,12 +36,25 @@ DEFAULT_STATIC_DIR = Path(__file__).resolve().parents[1] / "frontend" / "dist"
 NO_CACHE = "no-cache"
 IMMUTABLE = "public, max-age=31536000, immutable"
 
+# Sent by the app on every file it serves; the proxies set neither.
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "Content-Security-Policy": "frame-ancestors 'none'",
+}
+
+log = logging.getLogger(__name__)
+
 
 def resolve_static_dir(source: Mapping[str, str]) -> str | None:
     """The real path of the built site, or None when there is no `index.html` to serve."""
     value = source.get(STATIC_DIR_VAR, "").strip()
     root = os.path.realpath(value if value else DEFAULT_STATIC_DIR)
-    return root if os.path.isfile(os.path.join(root, "index.html")) else None
+    if os.path.isfile(os.path.join(root, "index.html")):
+        return root
+    if value:
+        # Fixed text: the value is a path from the environment.
+        log.warning("%s has no index.html; the frontend is not served", STATIC_DIR_VAR)
+    return None
 
 
 class _FallbackRoute(Route):
@@ -63,11 +81,12 @@ def add_spa_route(app: FastAPI, root: str, api_prefix: str) -> None:
         if target.startswith(root + os.sep) and os.path.isfile(target):
             name = target[len(root) + 1 :].replace(os.sep, "/")
             cache = IMMUTABLE if name.startswith("assets/") else NO_CACHE
-            return FileResponse(target, headers={"Cache-Control": cache})
+            return FileResponse(target, headers={"Cache-Control": cache, **SECURITY_HEADERS})
         if PurePosixPath(relative).suffix:
             raise HTTPException(404)  # a missing file is not a screen route
         return FileResponse(
-            os.path.join(root, "index.html"), headers={"Cache-Control": NO_CACHE}
+            os.path.join(root, "index.html"),
+            headers={"Cache-Control": NO_CACHE, **SECURITY_HEADERS},
         )
 
     route = _FallbackRoute("/{path:path}", serve, methods=["GET"], include_in_schema=False)

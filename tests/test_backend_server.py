@@ -1,3 +1,7 @@
+import subprocess
+import sys
+from pathlib import Path
+
 import pytest
 from db_target import SQLITE_MEMORY_URL
 
@@ -151,3 +155,36 @@ def test_unknown_argument_or_a_value_for_the_flag_exits_2_and_starts_nothing(arg
     assert err.startswith(USAGE)
     assert "0.0.0.0" not in err
     assert runs == []
+
+
+# --- a lone `--` and the __main__ wiring (#160) -----------------------------------------------
+
+REFUSAL = f"{USAGE}\nsocboard.server: unrecognized or invalid argument\n"
+
+
+@pytest.mark.parametrize(
+    "argv", [["--"], ["--", "x"], [FLAG, "--"], ["--", FLAG]], ids=lambda argv: " ".join(argv)
+)
+def test_a_lone_double_dash_exits_2_and_starts_nothing(argv, capsys, runs):
+    assert main({**GOOD_ENV, "SOCBOARD_HOST": "0.0.0.0"}, argv) == 2
+    captured = capsys.readouterr()
+    assert captured.err == REFUSAL
+    assert captured.out == ""
+    assert runs == []
+
+
+def test_running_the_module_passes_the_command_line_to_main():
+    # A main() called without sys.argv[1:] would reach the token-secret check and print that instead.
+    root = Path(__file__).resolve().parents[1]
+    result = subprocess.run(
+        [sys.executable, "-m", "socboard.server", "--bogus"],
+        cwd=root,
+        env={},
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
+    assert result.returncode == 2
+    assert result.stderr == REFUSAL
+    assert "--bogus" not in result.stderr
+    assert result.stdout == ""
