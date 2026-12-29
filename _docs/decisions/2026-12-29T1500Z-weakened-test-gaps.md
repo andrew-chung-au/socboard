@@ -1,4 +1,4 @@
-# Decision: `verify.sh` fails on more Vitest skip and focus markers and warns on changes to the Vitest configuration, the setup file and the `"test"` script
+# Decision: `verify.sh` fails on more Vitest skip and focus markers and warns on added lines naming five words in the Vitest configuration, on any change to the setup file and on the `"test"` line of `package.json`
 
 One file per choice that may be revisited. **Status: approved** (the maintainer approved the text of issue #49, which holds this record, body hash `dbca54afa314e3010d1955b0dcd860cc5891a5353dbafaca54d19682979435ac`). The maintainer approves the exact diff of the protected files `_docs/agent-kit/scripts/verify.sh` and `_docs/agent-kit/procedures/verify.md` before they are committed. Heavy tier: it changes the gate every later issue runs through.
 
@@ -9,7 +9,7 @@ One file per choice that may be revisited. **Status: approved** (the maintainer 
   - **Warn:** an added or removed line of `frontend/package.json` that is the `"test"` entry (`"test":`). `"test:watch"` and other entries do not warn.
   - The configuration, setup and `package.json` checks read their own paths with `git diff` whatever `TEST_FILES` holds. Their output is a `== Test configuration ==` section that is printed only when one of them warns, so the output of a run with none of these changes is the same as before. `agent-kit.conf` and `KIT_VERSION` are not changed: `TEST_FILES` already holds `frontend/src/test/*` and `*vitest.config.*`.
   - The forms no pattern catches reliably (`it["skip"](`, aliasing such as `const s = it.skip;`, an early `return;`) are named in the procedure as something the reviewer must read in the test diff.
-- **Reason:** The gate stayed silent for the Vitest forms above and for a configuration that stops tests from running (QA on #46). A pattern list plus four warnings is the smallest change that covers them. The forms no pattern catches reliably are handed to the reviewer by name instead of matched.
+- **Reason:** The gate stayed silent for the Vitest forms above and for a configuration that stops tests from running (QA on #46). A pattern list plus three warnings is the smallest change that covers them. The forms no pattern catches reliably are handed to the reviewer by name instead of matched.
 - **Alternatives:**
   1. Upstream first, then import: the fix is shared, but it waits and the gap stays open here.
   2. Match the unreliable forms (`it["skip"](`, aliasing, early `return;`) too: more coverage on paper, but false positives and misses make the check untrustworthy.

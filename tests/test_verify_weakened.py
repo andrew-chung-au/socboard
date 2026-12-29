@@ -44,7 +44,6 @@ BASE_FILES = {
     SUPPORT_FILE: "export const q = 1;\n",
 }
 
-WARN_CONFIG = "WARN: frontend/vitest.config.* has an added line naming '{}'"
 WARN_SETUP = "WARN: frontend/src/test/setup.ts changed"
 WARN_SCRIPT = 'WARN: the "test" line of frontend/package.json was added or removed'
 WARNINGS = "VERIFY: PASS WITH WARNINGS"
