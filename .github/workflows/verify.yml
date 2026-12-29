@@ -35,4 +35,7 @@ jobs:
         run: uv run --locked python scripts/check_python_version.py
 
       - name: Verify
-        run: make verify BASE="${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}"
+        # BASE is set only for a pull request (origin/<base_ref>) and a push to main (the previous
+        # commit). Any other event passes an empty BASE, and verify.sh uses the merge base with
+        # origin/main. Decision: _docs/decisions/2026-12-29T0000Z-ci-verify-base.md
+        run: make verify BASE="${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.ref == 'refs/heads/main' && github.event.before || '' }}"
