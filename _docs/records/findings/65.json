@@ -1,0 +1,47 @@
+{
+  "issue": 65,
+  "findings": [
+    {
+      "id": "F-65-1",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/65#issuecomment-8181796274",
+      "commit": "6dbc6af",
+      "category": "hardening",
+      "summary": "`github.base_ref` is expanded inside the shell string of the Verify step in `.github/workflows/verify.yml`, as before this change; a ref name can hold shell characters, exploiting it needs write access and the job has `contents: read`; passing it through `env:` removes the risk."
+    },
+    {
+      "id": "F-65-2",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/65#issuecomment-8181796274",
+      "commit": "6dbc6af",
+      "category": "wording",
+      "summary": "`_docs/planning/roadmap-1-core.md` line 30 says the #49 row is \"Epoch batch, together with #65\", while line 71 says the epoch batch is shelved; the diff does not touch that line."
+    },
+    {
+      "id": "F-65-3",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/65#issuecomment-8181796274",
+      "commit": "6dbc6af",
+      "category": "test-gap",
+      "summary": "No test reads the `permissions` of `.github/workflows/verify.yml`; a copy with `contents: write` passes."
+    },
+    {
+      "id": "F-65-4",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/65#issuecomment-8181796274",
+      "commit": "6dbc6af",
+      "category": "test-gap",
+      "summary": "The pull request case with a base other than `main` (`origin/release`) is evaluated but never run through `verify.sh`, and the \"No test files changed\" case runs only for a first push and a pull request."
+    },
+    {
+      "id": "F-65-5",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/65#issuecomment-8181796274",
+      "commit": "6dbc6af",
+      "category": "wording",
+      "summary": "The runbook bullet in `_docs/runbooks/kiro-web-to-dev-container-handover.md` says the check is fixed while the decision record's real-GitHub table still reads TO BE FILLED, until the human's three-push run."
+    },
+    {
+      "id": "F-65-6",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/65#issuecomment-8181696125",
+      "commit": "6dbc6af",
+      "category": "hardening",
+      "summary": "The evaluator in `tests/test_verify_workflow_base.py` compares the two sides of `==` as lowercased text, while GitHub converts operands of different types to numbers; the committed expression compares only strings, so nothing differs today."
+    }
+  ]
+}
