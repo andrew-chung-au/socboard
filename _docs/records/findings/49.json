@@ -1,0 +1,54 @@
+{
+  "issue": 49,
+  "findings": [
+    {
+      "id": "F-49-1",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/49#issuecomment-8185117668",
+      "commit": "6b2a662",
+      "category": "hardening",
+      "summary": "The `fit(` pattern of `verify.sh` is applied to every changed test file, Python included, so an added line such as `def fit(self):`, `x = fit(data)`, `b-fit(` or a comment `call fit(x)` fails the gate; the human accepted this and the decision record lists it; restricting `fit(` to the frontend test files is a possible follow-up."
+    },
+    {
+      "id": "F-49-2",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/49#issuecomment-8185117668",
+      "commit": "6b2a662",
+      "category": "hardening",
+      "summary": "`it.only.fails(`, `it.concurrent.fails(` and `it.skip.each` followed by a template literal are not matched, and neither are `xtest.each(`, `xit.each(`, `xdescribe.each(`, `it.fails.each(`, `test.fails.each(` or a space before the parenthesis as in `fit (`."
+    },
+    {
+      "id": "F-49-3",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/49#issuecomment-8185117668",
+      "commit": "6b2a662",
+      "category": "hardening",
+      "summary": "Removed lines in `frontend/vitest.config.*` are never read and `setupFiles` is not in the word list, so removing or emptying `setupFiles` gives no warning."
+    },
+    {
+      "id": "F-49-4",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/49#issuecomment-8185117668",
+      "commit": "6b2a662",
+      "category": "hardening",
+      "summary": "A raw terminal escape sequence in a diff line is printed unchanged in the marker output and in the new warnings."
+    },
+    {
+      "id": "F-49-5",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/49#issuecomment-8184700068",
+      "commit": "9e656bf",
+      "category": "test-gap",
+      "summary": "Three mutants of `verify.sh` pass all tests: the `_` in the prefix class of `fit(`, the `\\b` before `xtest|fdescribe`, and the leading `\\b` on the config words; there is also no test for `_fit(` or `1fit(`, a `setup.ts` deletion, a `vitest.config.mts` or `.js` file, a quoted key, or a marker already on `main` not being reported."
+    },
+    {
+      "id": "F-49-6",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/49#issuecomment-8184700068",
+      "commit": "9e656bf",
+      "category": "docs",
+      "summary": "The \"What no pattern catches\" bullet of `_docs/agent-kit/procedures/verify.md` does not list the unmatched forms of F-49-2."
+    },
+    {
+      "id": "F-49-7",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/49#issuecomment-8185117668",
+      "commit": "6b2a662",
+      "category": "wording",
+      "summary": "\"Skip and focus markers\" in the `verify.sh` header, the roadmap row and `verify.md` also covers `.runIf(` and `.fails(`, which neither skip nor focus a test."
+    }
+  ]
+}
