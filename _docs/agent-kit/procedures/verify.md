@@ -22,6 +22,8 @@ What the gate checks, so you know what a failure means:
 
 - **Tests, lint and type check:** the commands set in `agent-kit.conf`.
 - **Whitespace:** `git diff --check` on this folder.
-- **Weakened tests:** deleted test files and newly added skip, xfail or focus markers fail the gate. Removed or rewritten assertions and changed fixtures are warnings.
+- **Weakened tests:** deleted test files and newly added skip, xfail or focus markers fail the gate, including the Vitest forms `.skipIf(`, `.runIf(`, `it.fails(`, `test.fails(`, `xtest(`, `fit(`, `fdescribe(`, `.skip.each(` and `.only.each(`. Removed or rewritten assertions and changed fixtures are warnings. <!-- local deviation: _docs/decisions/2026-12-29T1500Z-weakened-test-gaps.md -->
+- **Test configuration:** these are warnings, each needing a reason: an added line in `frontend/vitest.config.*` with `passWithNoTests`, `exclude`, `include`, `retry` or `bail` (the gate does not expand globs, so check that a new `include` still matches the test files); any change to `frontend/src/test/setup.ts`; an added or removed `"test"` line in `frontend/package.json`. They print under `== Test configuration ==`. <!-- local deviation: _docs/decisions/2026-12-29T1500Z-weakened-test-gaps.md -->
+- **What no pattern catches:** the gate does not match `it["skip"](`, an alias such as `const s = it.skip;`, or an early `return;` in a test body. Read the test diff (step 2) for them. <!-- local deviation: _docs/decisions/2026-12-29T1500Z-weakened-test-gaps.md -->
 
 Never edit a test just to make the gate pass, unless the issue's acceptance criteria change that behaviour; if you do, say so in the report. Never skip the gate or the hooks (`--no-verify`).
