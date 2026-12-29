@@ -1,0 +1,23 @@
+# Decision: CI's Verify step passes BASE only for a pull request and a push to `main`
+
+One file per choice that may be revisited. **Status: approved** (the maintainer approved the groomed text of issue #65, which holds this record, body hash `84dcfa2122ebd6ff55021dd5e2d944f7f2b93232b04ca966c2f749e546521e8b`). The maintainer approves the exact diff of the protected file `.github/workflows/verify.yml` before it is committed. Heavy tier: it changes the gate every later issue runs through.
+
+- **Decision:** The Verify step of `.github/workflows/verify.yml` passes BASE only for a pull request (`origin/<base_ref>`) and for a push to `refs/heads/main` (`github.event.before`). For every other event (a first push, a later push or a force-push of any other branch, a tag push) it passes an empty BASE, and `verify.sh` uses the merge base of `HEAD` and `origin/main` and prints it as `BASE=<sha> (merge base with origin/main)`. The expression is `github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.ref == 'refs/heads/main' && github.event.before || ''`. Landed as a project change to `.github/workflows/verify.yml`, with a comment in the step naming this record. Note for upstream: `_docs/agent-kit/templates/ci-verify.yml.template` has the earlier expression (`github.event.before` for every push), which checks a later push of a branch only against the branch's previous tip; the template is not changed here.
+- **Reason:** One rule for a local `make verify` and CI (`_docs/decisions/2026-12-27T1213Z-verify-base-merge-base.md`, `_docs/decisions/2026-12-28T0740Z-tier-check-base-merge-base.md`). Every push to a branch is checked against everything the branch changes relative to `main`, so a marker added in an earlier push stays visible, and a force-push does not depend on a commit the clone no longer holds. It is the smallest change: the first push (`github.event.before` is 40 zeros, which `verify.sh` treats as no BASE) already works through `verify.sh`.
+- **Alternatives:**
+  1. Compute the merge base in the workflow (a `git merge-base` step) and pass it: a second copy of the rule that can drift from `verify.sh`.
+  2. Pass `origin/main` for every push and pull request: a branch started before `main` moved reports `main`'s new commits as its own changes (the stale-base failure of #402, alternative 2), and a push to `main` compares with itself.
+  3. Keep `github.event.before` for later pushes and rely on the zero-value path for first pushes (the state since #402): later pushes check only their own commits, and a force-push gives `verify.sh` a BASE the clone does not hold.
+  4. Defer, with the human running `make verify BASE=origin/main` by hand: no change, and CI keeps passing a branch whose earlier push had a skip marker.
+- **Trade-offs:** Each push to a branch re-checks the whole branch diff, so a finding stays red until it is fixed (as it does locally). If `origin/main` or the merge base is missing in the CI checkout, the step exits 1 (the same rule as locally) instead of passing; the checkout keeps `fetch-depth: 0`. `tests/test_verify_workflow_base.py` evaluates the expression with its own small evaluator, so a later change to the expression's syntax must extend the evaluator; the test fails naming the syntax and does not skip. A force-push to `main` is a known case: the step still passes `github.event.before`, which the clone does not hold, and `verify.sh` is given a BASE it cannot resolve (no follow-up issue exists). The sentence in the #402 record that `verify.yml` passes `github.event.before` for later pushes describes the state before this change. The only part of CI behaviour that needs a real push is the human's three-push check (`_human-tasks/2026-12-29T0010Z-human-task-065-engineer-ci-verify-base-three-push-check.md`).
+- **Evidence:** #51, CI runs 42986999808 (first push, before #402), 51927837866 (a later push, BASE the previous tip) and 52339387518 (first push after #402, BASE the merge base), #402, #404, #49, `tests/test_verify_workflow_base.py`.
+
+## Real-GitHub check (to be filled in by the human)
+
+Not yet run. The Engineer cannot push; the human runs the three pushes of the task file above and replaces each `TO BE FILLED` below with the run id and the printed BASE line.
+
+| Push | CI run id | BASE line | Result |
+|---|---|---|---|
+| 1: adds a skip marker to a test file | TO BE FILLED | TO BE FILLED | TO BE FILLED |
+| 2: adds a commit that changes no test file | TO BE FILLED | TO BE FILLED | TO BE FILLED |
+| 3: force-push that rewrites the branch tip | TO BE FILLED | TO BE FILLED | TO BE FILLED |
