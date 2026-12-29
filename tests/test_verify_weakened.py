@@ -130,8 +130,8 @@ def test_marker_added_to_a_test_file_fails(wrepo, name):
 
 # name -> an added line that is not a marker
 NOT_MARKERS = {
-    "chart_fit": ("chart.", "fit(container);"),
-    "benefit": ("const b = bene", "fit(3);"),
+    "chart_fit": ("chart.f", "it(container);"),
+    "benefit": ("const b = bene", "f", "it(3);"),
     "prefit": ("const prefit", "(1);"),
 }
 
