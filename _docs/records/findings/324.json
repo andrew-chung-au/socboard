@@ -1,0 +1,40 @@
+{
+  "issue": 324,
+  "findings": [
+    {
+      "id": "F-324-1",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/324#issuecomment-8196104186",
+      "commit": "52bfeb6",
+      "category": "test-gap",
+      "summary": "No test of `terraform/server/socboard-deploy.sh` puts a secret canary or a substring value into the `db` step's output; a probe on the real script shows the `db` step redacts correctly."
+    },
+    {
+      "id": "F-324-2",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/324#issuecomment-8196104186",
+      "commit": "52bfeb6",
+      "category": "test-gap",
+      "summary": "No test sends stderr output from the `db-init`, `migrate` or `seed` step, so dropping `2>&1` on those steps would let Compose's stderr reach Systems Manager unredacted with every test still passing."
+    },
+    {
+      "id": "F-324-3",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/324#issuecomment-8196104186",
+      "commit": "52bfeb6",
+      "category": "hardening",
+      "summary": "When the db container's log is empty, the capture gains a blank line that takes one of the 20 slots, so a failure with 30 Compose lines prints 19."
+    },
+    {
+      "id": "F-324-4",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/324#issuecomment-8196104186",
+      "commit": "52bfeb6",
+      "category": "wording",
+      "summary": "The fixed exit-5 line reads `db-init, migrate or seed failed`, though the `db` step also exits 5; fixing it touches `scripts/ci_deploy.py`, which the issue excludes."
+    },
+    {
+      "id": "F-324-5",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/324#issuecomment-8196104186",
+      "commit": "52bfeb6",
+      "category": "docs",
+      "summary": "The body of #324 writes `step: <name>` where the script prints `socboard-deploy: failed step: <name>`; the runbook already has the full line."
+    }
+  ]
+}
