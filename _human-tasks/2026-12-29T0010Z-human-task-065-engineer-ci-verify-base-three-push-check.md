@@ -149,10 +149,10 @@ If different: a `BASE=` line naming the push 1 commit with `(given by BASE)`, an
 Rewrite the tip commit.
 
 ```
-git commit --amend -m "Throwaway: a rewritten commit (65 check)"
+git commit --amend --allow-empty -m "Throwaway: a rewritten commit (65 check)"
 ```
 
-Expected: the tip has a new commit id.
+Expected: the tip has a new commit id (`--allow-empty` is needed because the tip commit of step 5 has no file change).
 
 Force-push only this branch.
 

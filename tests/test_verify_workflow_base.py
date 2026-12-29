@@ -18,6 +18,8 @@ whitespace check and the weakened-test check are exercised.
 import os
 import re
 import subprocess
+import sys
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -73,9 +75,27 @@ def tokenize(expr):
     return tokens
 
 
+def truthy(value):
+    """GitHub's falsy values are false, null, 0, -0, NaN and the empty string."""
+    return not (value is None or value is False or value == "" or value == 0 or value != value)
+
+
+def stringify(value):
+    """How `${{ }}` prints a value: false and true as text, null as an empty string."""
+    if value is None:
+        return ""
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    return str(value)
+
+
 class Evaluator:
     """Grammar: or := and ('||' and)*; and := eq ('&&' eq)*; eq := atom ('==' atom)*;
-    atom := string | github-name | 'format' '(' or (',' or)* ')'. Values are strings."""
+    atom := string | github-name | 'format' '(' or (',' or)* ')'.
+
+    Values follow GitHub's expression language: strings, booleans and null (None). `&&` gives
+    the first falsy operand or the last one, `||` the first truthy operand or the last one, `==`
+    gives a boolean. `run()` returns the final value as text, as `${{ }}` prints it."""
 
     def __init__(self, expr, context):
         self.expr, self.context = expr, context
@@ -95,30 +115,35 @@ class Evaluator:
         value = self.or_()
         if self.i != len(self.tokens):
             unsupported(repr(self.peek()[1]), self.expr)
-        return value
+        return stringify(value)
 
     def or_(self):
         value = self.and_()
         while self.peek()[1] == "||":
             self.take()
-            rhs = self.and_()
-            value = value if value != "" else rhs
+            if truthy(value):
+                self.and_()  # parsed, not used
+            else:
+                value = self.and_()
         return value
 
     def and_(self):
         value = self.eq()
         while self.peek()[1] == "&&":
             self.take()
-            rhs = self.eq()
-            value = value if value == "" else rhs
+            if truthy(value):
+                value = self.eq()
+            else:
+                self.eq()  # parsed, not used
         return value
 
     def eq(self):
         value = self.atom()
         while self.peek()[1] == "==":
             self.take()
-            # GitHub compares strings without regard to case.
-            value = "true" if value.lower() == self.atom().lower() else ""
+            # GitHub compares strings without regard to case; null equals the empty string.
+            left, right = stringify(value).lower(), stringify(self.atom()).lower()
+            value = left == right
         return value
 
     def atom(self):
@@ -140,13 +165,13 @@ class Evaluator:
         unsupported(f"{text!r}", self.expr)
 
     def format(self, args):
-        template, values = args[0], args[1:]
+        template, values = stringify(args[0]), args[1:]
         if re.search(r"\{\{|\}\}", template):
             unsupported(f"format template {template!r}", self.expr)
         for number in re.findall(r"\{(\d+)\}", template):
             if int(number) >= len(values):
                 unsupported(f"format placeholder {{{number}}} without an argument", self.expr)
-        return re.sub(r"\{(\d+)\}", lambda m: values[int(m.group(1))], template)
+        return re.sub(r"\{(\d+)\}", lambda m: stringify(values[int(m.group(1))]), template)
 
 
 def verify_step_lines():
@@ -183,6 +208,7 @@ def context(event_name, ref, before, base_ref=""):
 
 def evaluate(ctx):
     base = Evaluator(base_expression(), ctx).run()
+    assert base not in ("false", "true"), f"BASE would be the text {base!r}"
     assert re.fullmatch(r"[A-Za-z0-9/._-]*", base), f"BASE value is not a plain word: {base!r}"
     return base
 
@@ -319,6 +345,58 @@ EVENTS = {
 def test_expression_value(name):
     ctx, expected = EVENTS[name]
     assert evaluate(ctx) == expected
+
+
+@pytest.mark.parametrize(
+    "expr, ctx, expected",
+    [
+        ("github.ref == 'x' && 'a'", context("push", "X", ZERO), "a"),
+        ("github.ref == 'x' && 'a'", context("push", "y", ZERO), "false"),
+        ("github.ref == 'x'", context("push", "x", ZERO), "true"),
+        ("github.base_ref && 'a'", context("push", "x", ZERO, None), ""),
+        ("github.base_ref && 'a' || 'b'", context("push", "x", ZERO, ""), "b"),
+        ("'' || github.ref == 'y'", context("push", "x", ZERO), "false"),
+        ("'a' || 'b'", context("push", "x", ZERO), "a"),
+        ("github.ref == 'y' || github.ref == 'z' || ''", context("push", "x", ZERO), ""),
+    ],
+)
+def test_evaluator_follows_github_values(expr, ctx, expected):
+    assert Evaluator(expr, ctx).run() == expected
+
+
+def test_expression_without_the_empty_fallback_prints_false():
+    """Without `|| ''`, every event that is not a pull request or a push to main gets the text
+    `false` as BASE; the committed expression never prints `false` or `true`."""
+    suffix = " || ''"
+    committed = base_expression()
+    assert committed.endswith(suffix), f"the expression does not end with {suffix!r}: {committed}"
+    mutant = committed.removesuffix(suffix)
+    for name in ("first push of a branch", "later push of a branch", "force-push of a branch", "tag push"):
+        ctx, _ = EVENTS[name]
+        assert Evaluator(mutant, ctx).run() == "false", name
+        assert Evaluator(committed, ctx).run() not in ("false", "true"), name
+
+
+def test_a_workflow_without_the_empty_fallback_fails_this_file():
+    """A copy of the workflow with `|| ''` removed fails this file (run in `.scratch/`)."""
+    text = WORKFLOW.read_text()
+    assert text.count(" || '' }}") == 1, "expected one ` || ''` at the end of the BASE expression"
+    scratch = ROOT / ".scratch"
+    scratch.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=scratch) as folder:
+        copy = Path(folder) / "verify-without-fallback.yml"
+        copy.write_text(text.replace(" || '' }}", " }}"))
+        env = {**os.environ, "VERIFY_WORKFLOW_FILE": str(copy)}
+        p = subprocess.run(
+            [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", str(Path(__file__))],
+            cwd=ROOT,
+            env=env,
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+        )
+    assert p.returncode == 1, p.stdout + p.stderr
+    assert "test_expression_value" in p.stdout and "BASE would be the text 'false'" in p.stdout, p.stdout
 
 
 @pytest.mark.parametrize(
