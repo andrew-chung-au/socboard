@@ -1,0 +1,26 @@
+{
+  "issue": 160,
+  "findings": [
+    {
+      "id": "F-160-1",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/160#issuecomment-8198109982",
+      "commit": "3a6bc1a",
+      "category": "test-gap",
+      "summary": "No test covers a `Range` request or `HEAD /cases/123`; a 206 carries both security headers, and a 416 (`Range: bytes=9999-`) carries neither, which the criteria do not cover because they count only 200 answers."
+    },
+    {
+      "id": "F-160-2",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/160#issuecomment-8198109982",
+      "commit": "3a6bc1a",
+      "category": "wording",
+      "summary": "The Trade-offs of `_docs/decisions/2026-11-13T2156Z-serve-built-frontend.md` said the headers were left out on purpose and a follow-up issue was proposed, while the sentence added for #160 said two were now sent; the Engineer corrected it in a2808a8."
+    },
+    {
+      "id": "F-160-3",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/160#issuecomment-8198109982",
+      "commit": "3a6bc1a",
+      "category": "process",
+      "summary": "The Engineer ran one empty heredoc and one heredoc append, which the command-shape rule of AGENTS.md forbids; nothing in the diff is affected, and a make target for running a scratch script would keep QA inside the rule."
+    }
+  ]
+}
