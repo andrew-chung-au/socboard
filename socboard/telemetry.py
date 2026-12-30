@@ -81,13 +81,13 @@ SPANS = {
 SEVERITY_ATTRIBUTE = "socboard.alert.severity"
 CASE_ID_ATTRIBUTE = "socboard.case.id"
 SEVERITIES = ("Low", "Medium", "High", "Critical")
-# "alert.refused" is not in the contract's event table yet (#290 spec note): it is the one fixed event of a refused ingest.
+# The log events of the contract's event table (CONTRACT.md section 4); "alert.refused" is the one fixed event of a refused ingest.
 EVENTS = ("alert.ingested", "alert.first_in_queue", "alert.refused")
 EVENT_LOGGER = "socboard.events"
 INGEST_PATH = "/api/alerts"
 SERVER_SPAN = "POST /api/alerts"
 REFUSED_STATUSES = (401, 422, 429)  # wrong key, invalid body, rate limit
-_TRACE_HEADERS = (b"traceparent", b"tracestate")  # the only request headers telemetry ever reads
+_TRACE_HEADERS = (b"traceparent",)  # the only request header telemetry reads; `tracestate` is left out, its text would reach the span's trace state
 
 class CaseLike(Protocol):
     id: str
@@ -402,8 +402,8 @@ class IngestSpanMiddleware:
     """Pure ASGI middleware: the server span of `POST /api/alerts`, and the count of refused ingests (#290).
 
     Any other request, and every `lifespan` and `websocket` scope, goes straight to the app, as does
-    every request while telemetry is off. For the one route it reads `traceparent` with the SDK's
-    propagator (and no other header), names the span from the route template Starlette leaves in
+    every request while telemetry is off. For the one route it reads the `traceparent` header
+    with the SDK's propagator (no other header: `tracestate` is not read), names the span from the route template Starlette leaves in
     `scope["route"]` once routing has run, reads the status by wrapping `send`, and records an
     exception's type only before it re-raises. A 401, 422 or 429 counts as `refused` and logs one
     fixed event; the accepted count and the `ingest.alert` span are in the route.

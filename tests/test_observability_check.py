@@ -561,7 +561,8 @@ def test_the_names_are_the_contracts():
     assert {check.ALERT_HISTOGRAM, check.PROBE_HISTOGRAM} <= prometheus
     spans = {span["name"] for span in contract["spans"]}
     assert {check.SERVER_SPAN, check.INGEST_SPAN, check.QUEUE_SPAN} <= spans
-    assert set(check.EVENTS) == {event["name"] for event in contract["log_events"]}
+    assert check.EVENTS == ("alert.ingested", "alert.first_in_queue")  # the events an accepted trace holds
+    assert {*check.EVENTS, check.REFUSED_EVENT} == {event["name"] for event in contract["log_events"]}
 
 
 def test_the_canaries_are_the_contracts_seven():

@@ -76,6 +76,7 @@ One JSON object per line, on standard output.
 |---|---|---|---|
 | `alert.ingested` | the ingest accepted an alert | none | #290 |
 | `alert.first_in_queue` | the first queue read returned the case | none | #291 |
+| `alert.refused` | the ingest refused a request with 401, 422 or 429 | none | #290 |
 
 - `event` is a fixed word from this table, never built from alert text.
 - A log line has at most these seven fields. `trace_id` and `span_id` are absent, not zero or empty, when no span is active. The case id and severity are found through the trace id.
