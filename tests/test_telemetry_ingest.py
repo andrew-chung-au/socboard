@@ -164,6 +164,62 @@ def test_no_or_a_malformed_traceparent_gives_a_new_trace_id(traced, header):
     assert hex_trace(server) not in (CALLER_TRACE, "0" * 32)
 
 
+@pytest.mark.parametrize("flags", ["01", "00"])
+@pytest.mark.parametrize("key", [WRONG_KEY, KEY], ids=["refused-401", "accepted-201"])
+def test_a_tracestate_does_not_change_the_callers_trace_id(traced, key, flags):
+    headers = {"X-API-Key": key, "traceparent": f"00-{CALLER_TRACE}-{CALLER_SPAN}-{flags}", "tracestate": "vendor=abc"}
+    response = post(traced.client, headers=headers)
+    assert response.status_code == (201 if key == KEY else 401)
+    server = finished(traced)[SERVER_SPAN]
+    assert hex_trace(server) == CALLER_TRACE
+    assert trace.format_span_id(server.parent.span_id) == CALLER_SPAN
+    (line,) = events(traced, "alert.ingested" if key == KEY else "alert.refused")
+    assert line["trace_id"] == CALLER_TRACE
+
+
+@pytest.mark.parametrize("key", [WRONG_KEY, KEY], ids=["refused-401", "accepted-201"])
+def test_a_tracestate_without_a_traceparent_gives_a_new_trace_id_and_no_trace_state(traced, key):
+    post(traced.client, headers={"X-API-Key": key, "tracestate": "vendor=CANARY-TOKEN-5e1a8f74"})
+    server = finished(traced)[SERVER_SPAN]
+    assert server.parent is None
+    assert TRACE_ID.match(hex_trace(server)) and hex_trace(server) != CALLER_TRACE
+    assert len(server.context.trace_state) == 0
+    assert "CANARY-TOKEN-5e1a8f74" not in held(traced)
+
+
+# --- the caller's tracestate -------------------------------------------------------------------
+
+
+def test_the_canaries_are_the_seven_of_the_contract():
+    assert sorted(CANARY) == ["account-number", "alert-description", "alert-title", "case-note", "ingest-key", "password", "token"]
+
+
+@pytest.mark.parametrize("key", [WRONG_KEY, KEY], ids=["refused-401", "accepted-201"])
+@pytest.mark.parametrize("kind", sorted(CANARY))
+def test_no_canary_in_a_tracestate_reaches_a_span_a_log_or_a_metric(traced, kind, key):
+    canary = CANARY[kind]
+    headers = {"X-API-Key": key, "traceparent": f"00-{CALLER_TRACE}-{CALLER_SPAN}-01", "tracestate": f"vendor={canary}"}
+    assert post(traced.client, headers=headers).status_code == (201 if key == KEY else 401)
+    traced.stop()
+    finished_spans = traced.spans.get_finished_spans()
+    assert finished_spans
+    assert all(len(span.context.trace_state) == 0 for span in finished_spans)
+    assert all(canary not in span.to_json() for span in finished_spans)
+    assert canary not in held(traced)
+
+
+def test_only_a_header_named_traceparent_is_read(rig):
+    good = f"00-{CALLER_TRACE}-{CALLER_SPAN}-01".encode()
+    for name in (b"x-traceparent", b"traceparent ", b"tracestate"):
+        call(responds(201), http_scope(headers=[(name, good)]))
+    call(responds(201), http_scope(headers=[(b"traceparent", good)]))
+    rig.stop()
+    *others, read = rig.spans.get_finished_spans()
+    assert [span.parent for span in others] == [None, None, None]
+    assert trace.format_trace_id(read.context.trace_id) == CALLER_TRACE
+    assert all(trace.format_trace_id(span.context.trace_id) != CALLER_TRACE for span in others)
+
+
 # --- other requests ----------------------------------------------------------------------------
 
 
