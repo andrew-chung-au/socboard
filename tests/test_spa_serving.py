@@ -1,4 +1,5 @@
 """Serving the built frontend from the app (#140), one test per acceptance criterion case.
+The last section (#411) holds one table of paths with their whole answers, run for GET and HEAD.
 
 Each test builds a small `dist` in a temporary folder (no bun) and points `SOCBOARD_STATIC_DIR`
 at it. Files holding SECRET sit outside `dist`, where a traversal would reach them.
@@ -17,6 +18,27 @@ ROOT = Path(__file__).resolve().parents[1]
 SECRET = "zz-secret-outside-dist-5c1e"
 INDEX = "<!doctype html><title>SOCBoard test page</title><div id=root></div>"
 ASSET = "console.log('asset');"
+HASHED = "public, max-age=31536000, immutable"
+
+# Files the #411 answer table needs, besides index.html, favicon.ico and assets/app-abc12345.js.
+# `assets/login-jXGsir_-.js` and `assets/cases._id-CvxbaaBb.js` are hashed names (the shapes of
+# names the frontend build writes: `_` and `-` in the hash, a dot in the stem). Of the other
+# `assets/` names, none is hashed: wrong length, no hash, a nested folder or a compound extension.
+FILE_BODIES = {
+    name: f"body of {name}"
+    for name in (
+        ".hidden-exists",
+        ".well-known/x.txt",
+        "assets/login-jXGsir_-.js",
+        "assets/cases._id-CvxbaaBb.js",
+        "assets/logo.svg",
+        "assets/my-javascript.js",
+        "assets/app-abc123.js",
+        "assets/app-abc123456.js",
+        "assets/sub/x-abc12345.js",
+        "assets/x-abc12345.js.map",
+    )
+}
 
 
 @pytest.fixture
@@ -26,8 +48,13 @@ def site(tmp_path):
     dist = outer / "site" / "dist"
     (dist / "assets").mkdir(parents=True)
     (dist / "index.html").write_text(INDEX, encoding="utf-8")
-    (dist / "assets" / "app-abc123.js").write_text(ASSET, encoding="utf-8")
+    (dist / "assets" / "app-abc12345.js").write_text(ASSET, encoding="utf-8")
     (dist / "favicon.ico").write_bytes(b"icon")
+    # #411: files the answer table below asks for (names and bytes are in FILE_BODIES).
+    (dist / "assets" / "sub").mkdir()
+    (dist / ".well-known").mkdir()
+    for name, text in FILE_BODIES.items():
+        (dist / name).write_text(text, encoding="utf-8")
     for secret in (
         outer / "socboard.db",
         outer / "site" / "socboard.db",
@@ -77,7 +104,7 @@ def test_screen_route_returns_the_entry_page_with_200(client):
 
 
 def test_asset_returns_the_file_with_its_content_type(client):
-    response = client.get("/assets/app-abc123.js")
+    response = client.get("/assets/app-abc12345.js")
     assert response.status_code == 200
     assert response.text == ASSET
     assert "javascript" in response.headers["content-type"]
@@ -212,7 +239,7 @@ def test_a_folder_without_index_html_turns_the_feature_off(tmp_path, monkeypatch
 
 def test_entry_page_and_assets_set_no_cookie_and_the_chosen_cache_headers(client):
     page = client.get("/cases/1")
-    asset = client.get("/assets/app-abc123.js")
+    asset = client.get("/assets/app-abc12345.js")
     other = client.get("/favicon.ico")
     assert page.headers["cache-control"] == "no-cache"
     assert asset.headers["cache-control"] == "public, max-age=31536000, immutable"
@@ -235,8 +262,8 @@ HEADER_NAMES = ("x-content-type-options", "content-security-policy")
         ("get", "/", "no-cache"),
         ("head", "/", "no-cache"),
         ("get", "/cases/123", "no-cache"),
-        ("get", "/assets/app-abc123.js", "public, max-age=31536000, immutable"),
-        ("head", "/assets/app-abc123.js", "public, max-age=31536000, immutable"),
+        ("get", "/assets/app-abc12345.js", "public, max-age=31536000, immutable"),
+        ("head", "/assets/app-abc12345.js", "public, max-age=31536000, immutable"),
         ("get", "/favicon.ico", "no-cache"),
     ],
 )
@@ -323,3 +350,158 @@ def test_a_valid_static_folder_logs_nothing(client, caplog):
     caplog.set_level(logging.DEBUG)
     assert_entry_page(TestClient(create_app()).get("/"))
     assert spa_records(caplog) == []
+
+
+# --- #411: dotted paths, /api with extra slashes, assets/, a missing index.html -----------------
+
+JSON_404_BODY = '{"code":"not_found","message":"Not found."}'
+NOT_FOUND = "the JSON 404"
+# A served file: (body, Cache-Control, Content-Type or None when it is not compared).
+ENTRY = (INDEX, "no-cache", "text/html; charset=utf-8")
+
+
+def file_body(name):
+    return (FILE_BODIES[name], "no-cache", None)
+
+
+def hashed_body(name):
+    return (FILE_BODIES[name], HASHED, None)
+
+
+ANSWERS = [
+    # The entry page, as before.
+    *[
+        (path, ENTRY)
+        for path in (
+            "/",
+            "/login",
+            "/closed",
+            "/cases/1",
+            "/v1.2/cases",
+            "/apix",
+            "/assetsx",
+            "//",
+            "//apix",
+            "/.well-known/nothing",
+            "/queue/anything",
+        )
+    ],
+    # A missing path whose last segment has a dot.
+    *[
+        (path, NOT_FOUND)
+        for path in ("/.hidden", "/foo.", "/cases/1.", "/x.js", "/foo.bar/", "/cases/1.5")
+    ],
+    # /api with extra slashes is /api.
+    *[
+        (path, NOT_FOUND)
+        for path in (
+            "/api/x",
+            "/api//x",
+            "/api%2Fx",
+            "//api/x",
+            "///api/x",
+            "//api",
+            "//api/",
+            "/%2Fapi/x",
+            "//api/health",
+        )
+    ],
+    # A path under assets/ that is not a file.
+    *[
+        (path, NOT_FOUND)
+        for path in ("/assets", "/assets/", "//assets", "/assets/sub", "/assets/sub/", "/assets/nothing")
+    ],
+    # An existing file is served whatever its name.
+    ("/.hidden-exists", file_body(".hidden-exists")),
+    ("/.well-known/x.txt", file_body(".well-known/x.txt")),
+    ("/favicon.ico", ("icon", "no-cache", None)),
+    ("/index.html", ENTRY),
+    # Only a hashed name directly in assets/ has the one-year lifetime.
+    ("/assets/app-abc12345.js", (ASSET, HASHED, None)),
+    ("/assets/login-jXGsir_-.js", hashed_body("assets/login-jXGsir_-.js")),
+    ("/assets/cases._id-CvxbaaBb.js", hashed_body("assets/cases._id-CvxbaaBb.js")),
+    *[
+        (f"/{name}", file_body(name))
+        for name in (
+            "assets/logo.svg",
+            "assets/my-javascript.js",
+            "assets/app-abc123.js",
+            "assets/app-abc123456.js",
+            "assets/sub/x-abc12345.js",
+            "assets/x-abc12345.js.map",
+        )
+    ],
+]
+
+
+def request(client, method, path):
+    # A full URL keeps a leading double slash in the path instead of reading it as a host.
+    return client.request(method.upper(), "http://testserver" + path)
+
+
+def assert_answer(response, method, expected):
+    """The whole answer: status, content type, body, Cache-Control and the two headers."""
+    if expected == NOT_FOUND:
+        assert response.status_code == 404
+        assert response.headers["content-type"] == "application/json"
+        assert "cache-control" not in response.headers
+        for name in HEADER_NAMES:
+            assert name not in response.headers
+        assert response.text == (JSON_404_BODY if method == "get" else "")
+        return
+    body, cache, content_type = expected
+    assert response.status_code == 200
+    assert response.text == (body if method == "get" else "")
+    if content_type is not None:
+        assert response.headers["content-type"] == content_type
+    assert response.headers.get_list("cache-control") == [cache]
+    assert response.headers.get_list("x-content-type-options") == [NOSNIFF]
+    assert response.headers.get_list("content-security-policy") == [FRAME_GUARD]
+    assert "set-cookie" not in response.headers
+
+
+@pytest.mark.parametrize("method", ["get", "head"])
+@pytest.mark.parametrize(("path", "expected"), ANSWERS, ids=[path for path, _ in ANSWERS])
+def test_every_path_gets_its_answer_for_get_and_head(client, method, path, expected):
+    assert_answer(request(client, method, path), method, expected)
+
+
+@pytest.mark.parametrize("method", ["post", "put", "delete"])
+@pytest.mark.parametrize("path", ["/.hidden", "/assets", "/cases/1"])
+def test_other_methods_on_these_paths_get_the_json_405(client, method, path):
+    response = request(client, method, path)
+    assert_json_error(response, 405, "method_not_allowed")
+    for name in HEADER_NAMES:
+        assert name not in response.headers
+
+
+def test_post_to_api_with_extra_slashes_is_the_json_404_like_post_to_api(client):
+    for path in ("/api/x", "//api/x"):
+        response = request(client, "post", path)
+        assert response.status_code == 404
+        assert response.text == JSON_404_BODY
+
+
+def test_api_health_still_answers_and_has_neither_header(client):
+    response = client.get("/api/health")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
+    for name in HEADER_NAMES:
+        assert name not in response.headers
+
+
+@pytest.mark.parametrize("method", ["get", "head"])
+def test_a_missing_index_html_is_the_json_404_on_each_request(client, site, method):
+    assert_answer(request(client, method, "/"), method, ENTRY)  # the page is there at first
+    (site / "index.html").unlink()
+    for path in ("/", "/cases/1", "/apix"):
+        response = request(client, method, path)
+        assert_answer(response, method, NOT_FOUND)
+        assert str(site) not in response.text
+        assert "index.html" not in response.text
+    # Files that exist and the API are still served.
+    assert_answer(request(client, method, "/assets/app-abc12345.js"), method, (ASSET, HASHED, None))
+    assert_answer(request(client, method, "/favicon.ico"), method, ("icon", "no-cache", None))
+    assert client.get("/api/health").json() == {"status": "ok"}
+    (site / "index.html").write_text(INDEX, encoding="utf-8")
+    assert_answer(request(client, method, "/"), method, ENTRY)
