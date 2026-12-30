@@ -46,6 +46,9 @@ ponytail-metrics: ## Print the ponytail trial's per-issue figures from git and G
 	$(if $(call issue-number-ok,$(value N)),,$(error Usage: make ponytail-metrics N=<issue number>))
 	@python3 -B scripts/ponytail_metrics.py "$$N"
 
+observability-links-check: ## Check the links in README.md and _docs/reference/operations.md and their artifact retention statements (read-only, no network): make observability-links-check
+	@python3 -B scripts/check_observability_links.py
+
 sweep-due: ## Say whether a sweep is due (read-only; the sweep interval is set in the script)
 	@python3 -B _docs/agent-kit/scripts/sweep-due.py
 
