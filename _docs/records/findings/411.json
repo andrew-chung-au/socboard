@@ -1,0 +1,40 @@
+{
+  "issue": 411,
+  "findings": [
+    {
+      "id": "F-411-1",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/411#issuecomment-8211702571",
+      "commit": "268efd7",
+      "category": "hardening",
+      "summary": "`/assets/<hashed name>/` and `/assets//<hashed name>` serve the file with the one-year value, because the hashed pattern is matched against the resolved real path."
+    },
+    {
+      "id": "F-411-2",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/411#issuecomment-8212081856",
+      "commit": "e16a794",
+      "category": "test-gap",
+      "summary": "OPTIONS and PATCH on the `//api` variants change from 405 to 404 like POST, PUT and DELETE, but the body lists only those three methods and no test asserts OPTIONS or PATCH."
+    },
+    {
+      "id": "F-411-3",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/411#issuecomment-8212081856",
+      "commit": "e16a794",
+      "category": "test-gap",
+      "summary": "The expected content types of most served files in `tests/test_spa_serving.py` come from `mimetypes.guess_type`, the call Starlette makes, so they follow the host's type database; the existing asset test asserts the JavaScript type directly."
+    },
+    {
+      "id": "F-411-4",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/411#issuecomment-8211702571",
+      "commit": "268efd7",
+      "category": "process",
+      "summary": "The approved body of #411 listed `/.git/config` as a JSON 404 although its own rule gives the entry page for it, and it did not name four behaviours the build showed; the body was rewritten and re-confirmed after the build, and the first QA launch failed for tests that followed the earlier body."
+    },
+    {
+      "id": "F-411-5",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/411#issuecomment-8201469972",
+      "commit": "e16a794",
+      "category": "wording",
+      "summary": "The body of #411 keeps two phrases that describe how it was written (\"the installed documentation I read\", \"The earlier draft's claim\") instead of what is wrong and what should be true."
+    }
+  ]
+}

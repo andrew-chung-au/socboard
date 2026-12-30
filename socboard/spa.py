@@ -11,15 +11,18 @@ Every file the fallback route returns carries `X-Content-Type-Options: nosniff` 
 `Content-Security-Policy: frame-ancestors 'none'`; no other response does.
 
 One fallback route is added last, after every API router (`add_spa_route`). It never matches a
-path under `/api`, so the existing JSON 404 and 405 answers do not change. A request for a file
-inside the folder returns it; an extension-less path returns `index.html`; any other path with an
-extension is a 404. Only GET and HEAD are allowed, so another method gets the JSON 405.
+path under `/api`, with or without extra leading slashes, so the existing JSON 404 and 405
+answers do not change. A request for a file inside the folder returns it. Any other request is
+the JSON 404 when its last non-empty segment contains a `.`, or when it is `assets` or a path
+under `assets/`, or when `index.html` is missing (checked on each request); otherwise it returns
+`index.html`. Only GET and HEAD are allowed, so another method gets the JSON 405.
 """
 
 import logging
 import os
+import re
 from collections.abc import Mapping
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 
 from fastapi import FastAPI
 from starlette.exceptions import HTTPException
@@ -31,10 +34,14 @@ from starlette.types import Scope
 STATIC_DIR_VAR = "SOCBOARD_STATIC_DIR"
 DEFAULT_STATIC_DIR = Path(__file__).resolve().parents[1] / "frontend" / "dist"
 
-# The entry page names the hashed bundle, so it must be re-checked on every load; Vite puts a
-# content hash in the names under `assets/`, so those never change. Everything else has no hash.
+# The entry page names the hashed bundle, so it must be re-checked on every load. A file directly
+# in `assets/` whose name is a stem, `-`, 8 characters of A-Z a-z 0-9 _ -, `.` and an extension
+# of letters and digits is taken to have a content hash in its name (the shape of the Vite
+# build's names; a hand-made name of that shape gets the long lifetime too). Every other file
+# is re-checked on every load.
 NO_CACHE = "no-cache"
 IMMUTABLE = "public, max-age=31536000, immutable"
+HASHED_NAME = re.compile(r"assets/[^/]+-[A-Za-z0-9_-]{8}\.[A-Za-z0-9]+")
 
 # Sent by the app on every file it serves; the proxies set neither.
 SECURITY_HEADERS = {
@@ -62,7 +69,8 @@ class _FallbackRoute(Route):
 
     def matches(self, scope: Scope) -> tuple[Match, Scope]:
         # Never match the API prefix, so an unknown /api path stays the existing JSON 404.
-        path = scope["path"]
+        # Leading slashes are dropped first, as in the file lookup, so `//api/x` is `/api/x`.
+        path = "/" + scope["path"].lstrip("/")
         if path == self.api_prefix or path.startswith(self.api_prefix + "/"):
             return Match.NONE, {}
         return super().matches(scope)
@@ -80,14 +88,16 @@ def add_spa_route(app: FastAPI, root: str, api_prefix: str) -> None:
         target = os.path.realpath(os.path.join(root, relative.lstrip("/")))
         if target.startswith(root + os.sep) and os.path.isfile(target):
             name = target[len(root) + 1 :].replace(os.sep, "/")
-            cache = IMMUTABLE if name.startswith("assets/") else NO_CACHE
+            cache = IMMUTABLE if HASHED_NAME.fullmatch(name) else NO_CACHE
             return FileResponse(target, headers={"Cache-Control": cache, **SECURITY_HEADERS})
-        if PurePosixPath(relative).suffix:
-            raise HTTPException(404)  # a missing file is not a screen route
-        return FileResponse(
-            os.path.join(root, "index.html"),
-            headers={"Cache-Control": NO_CACHE, **SECURITY_HEADERS},
-        )
+        segments = [part for part in relative.split("/") if part]
+        # A dot in the last segment names a file; `assets/` holds only files. Neither is a screen.
+        if segments and ("." in segments[-1] or segments[0] == "assets"):
+            raise HTTPException(404)
+        index = os.path.join(root, "index.html")
+        if not os.path.isfile(index):  # removed after the app was built
+            raise HTTPException(404)
+        return FileResponse(index, headers={"Cache-Control": NO_CACHE, **SECURITY_HEADERS})
 
     route = _FallbackRoute("/{path:path}", serve, methods=["GET"], include_in_schema=False)
     route.api_prefix = api_prefix
