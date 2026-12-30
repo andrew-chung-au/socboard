@@ -1,0 +1,26 @@
+{
+  "issue": 369,
+  "findings": [
+    {
+      "id": "F-369-1",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/369#issuecomment-8216566731",
+      "commit": "4e616d7",
+      "category": "test-gap",
+      "summary": "No test tells the carrier filter `b\"traceparent\" in name` from the allow-list `(b\"traceparent\",)` in `socboard/telemetry.py`, and `test_only_a_header_named_traceparent_is_read` also passes on `main`; only the canary test guards the allow-list."
+    },
+    {
+      "id": "F-369-2",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/369#issuecomment-8216566731",
+      "commit": "4e616d7",
+      "category": "wording",
+      "summary": "`socboard/telemetry.py` lines 405 to 406 hold a docstring line of over 130 characters; no gate reports it."
+    },
+    {
+      "id": "F-369-3",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/369#issuecomment-8216566731",
+      "commit": "4e616d7",
+      "category": "hardening",
+      "summary": "A raw upper-case `Traceparent` header name in an ASGI scope is not read, so a new trace id is used and nothing leaks; ASGI servers lower-case header names, so no request does this today."
+    }
+  ]
+}
