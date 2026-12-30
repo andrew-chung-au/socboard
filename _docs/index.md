@@ -62,6 +62,7 @@ By file. Add project manifests here.
 | `_docs/records/2026-11-10T1506Z-measure-ponytail-epoch-1-start.md` | Start of ponytail epoch 1: the commit, kit version, role-file versions, skill pin and excluded issues (trial shelved on 2026-11-12, can be resumed: `_docs/planning/roadmap-2-ponytail-trial.md`) | Shelved |
 | `_docs/records/2026-11-10T1518Z-measure-pm-sweep.md` | First PM sweep: figures at f41d503, seven proposals and the human's ruling | Current |
 | `_docs/records/2026-11-13T0424Z-measure-pm-sweep.md` | Fifth PM sweep: figures at 3dc8b90, fourteen proposals and the human's ruling | Current |
+| `_docs/records/2026-12-30T0825Z-backlog-review-330-batch.md` | Review of #330, #307, #239, #254, #363 and #301 against the code: all obsolete after the teardown, closed as not planned with the human's approval | Current |
 | `_docs/records/2026-12-29T1845Z-backlog-review-218-324.md` | Review of #218, #324 and #160 against the code: #218 closed as not planned with the human's approval, #324 built and checked, #160 rewritten | Current |
 | `_docs/records/2026-12-29T0059Z-backlog-review-old-issues.md` | Review of #207, #237 and #240 against the code: obsolete, closed as not planned with the human's approval | Current |
 | `_docs/records/2026-11-13T1008Z-measure-pm-sweep.md` | Sixth PM sweep: figures at a63ef30, thirteen proposals (the local ones applied as steering or roadmap edits; the kit edits wait for the human's exact-diff approval), the answers to the human's questions and the human's rulings | Current |

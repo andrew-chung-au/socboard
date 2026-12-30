@@ -1,0 +1,26 @@
+{
+  "issue": 321,
+  "findings": [
+    {
+      "id": "F-321-1",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/321#issuecomment-8216013924",
+      "commit": "3f6b8f7",
+      "category": "test-gap",
+      "summary": "No test of `terraform/server/socboard-deploy.sh` asserts the modes the issue says stay unchanged for `deploy.override.yaml`, the release folder and `/run/socboard-deploy`; widening any of them leaves all 289 tests passing."
+    },
+    {
+      "id": "F-321-2",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/321#issuecomment-8216013924",
+      "commit": "3f6b8f7",
+      "category": "docs",
+      "summary": "A failed chmod of the compose files exits 4, whose fixed text and runbook row (`_docs/runbooks/deploy-and-teardown.md` line 384) say the Compose files could not be fetched; a failed mode change is not listed as a cause."
+    },
+    {
+      "id": "F-321-3",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/321#issuecomment-8216013924",
+      "commit": "3f6b8f7",
+      "category": "wording",
+      "summary": "The body of #321 puts `umask 077` at line 54 of `socboard-deploy.sh`; on `main` it is at line 61."
+    }
+  ]
+}
