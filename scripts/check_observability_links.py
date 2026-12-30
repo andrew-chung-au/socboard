@@ -8,15 +8,17 @@ Reads `README.md`, `_docs/reference/operations.md` and `.github/workflows/*.yml`
 Refused, one line each, `<file>:<line>: <reason>: <link or statement>`, then exit 1:
 - a relative link to a path that is not listed by `git ls-files` (and is not a folder with a listed file
   under it), that starts with `/`, or whose `..` leaves the root;
-- a link on github.com to a CI run whose text lacks the word `run`;
-- a link on github.com to an artifact download (`/actions/` then `/artifacts/`);
+- a link to a CI run on `https://github.com/` whose text lacks the word `run`;
+- a link to an artifact download on github.com (`/actions/` then `/artifacts/`);
 - a `](` outside a code span that does not start `[text](target)` with a one-word target;
 - a retention statement (a line with the word `artifact`, a backticked name after it and `<n> days`) naming
-  an artifact no workflow uploads, or giving more days than the workflow's `retention-days`.
+  an artifact no workflow uploads, naming one whose upload step has no `retention-days` or one that is not a
+  plain number, or giving more days than the workflow's `retention-days`.
 
 With no refusal it prints `checked: <r> relative links, <f> fragment-only links skipped, <c> CI run links,
-<s> retention statements` and exits 0. It exits 2, naming the path, when a doc file or the workflows folder
-is missing or `git ls-files` fails. Other external links are not fetched or judged.
+<s> retention statements` and exits 0. It exits 2 with one line, naming the path, when a doc file or the
+workflows folder is missing, a doc or workflow file cannot be read (a folder, or not UTF-8 text), or
+`git ls-files` fails. Other external links are not fetched or judged.
 """
 
 import argparse
@@ -43,7 +45,19 @@ KEY = re.compile(r"(name|retention-days):\s*(.*?)\s*(?:\s#.*)?")
 
 
 class Missing(Exception):
-    """A required input is absent; the message names it."""
+    """A required input is absent or cannot be read; the message names it."""
+
+
+def read_lines(path: Path, name: str) -> list[str]:
+    """The lines of a UTF-8 text file; a file that cannot be read raises Missing naming it."""
+    try:
+        return path.read_text(encoding="utf-8").splitlines()
+    except UnicodeDecodeError:
+        raise Missing(f"{name}: cannot be read: not UTF-8 text")
+    except IsADirectoryError:
+        raise Missing(f"{name}: cannot be read: is a folder")
+    except OSError as error:
+        raise Missing(f"{name}: cannot be read: {error.strerror or type(error).__name__}")
 
 
 def indent(line: str) -> int:
@@ -82,7 +96,7 @@ def retentions(root: Path) -> dict[str, list[int | None]]:
     """Per artifact name, the `retention-days` of each upload-artifact step (None when absent or not a plain number)."""
     found: dict[str, list[int | None]] = {}
     for workflow in sorted((root / WORKFLOWS).glob("*.yml")):
-        lines = workflow.read_text(encoding="utf-8").splitlines()
+        lines = read_lines(workflow, workflow.relative_to(root).as_posix())
         for i, line in enumerate(lines):
             uses = UPLOAD.fullmatch(line)
             if not uses:
@@ -119,7 +133,7 @@ def check(root: Path) -> tuple[list[str], tuple[int, int, int, int]]:
     relative = fragments = runs = statements = 0
     for doc in DOCS:
         fence = None
-        for number, line in enumerate((root / doc).read_text(encoding="utf-8").splitlines(), 1):
+        for number, line in enumerate(read_lines(root / doc, doc), 1):
             def refuse(reason, shown):
                 refusals.append(f"{doc}:{number}: {reason}: {shown}")
 
@@ -162,7 +176,7 @@ def check(root: Path) -> tuple[list[str], tuple[int, int, int, int]]:
                     elif joined == ".." or joined.startswith("../"):
                         refuse("link leaves the repository", target)
                     elif joined not in files and joined not in folders and not (joined == "." and files):
-                        refuse("link target is not a committed file or folder", target)
+                        refuse("link target is not a tracked file or folder", target)
     return refusals, (relative, fragments, runs, statements)
 
 

@@ -74,12 +74,12 @@ def passes(repo, **counts):
 
 def test_link_to_a_missing_file_is_refused_with_file_and_line(tmp_path):
     repo = make_repo(tmp_path, readme="a\n\n[x](_docs/evidence/observability/no-such-file.png)\n")
-    refused(repo, "README.md:3: link target is not a committed file or folder: _docs/evidence/observability/no-such-file.png")
+    refused(repo, "README.md:3: link target is not a tracked file or folder: _docs/evidence/observability/no-such-file.png")
 
 
 def test_link_to_a_git_ignored_file_that_exists_is_refused(tmp_path):
     repo = make_repo(tmp_path, readme="[x](ignored.png)\n", ignored=["ignored.png"])
-    refused(repo, "README.md:1: link target is not a committed file or folder: ignored.png")
+    refused(repo, "README.md:1: link target is not a tracked file or folder: ignored.png")
 
 
 def test_link_starting_with_a_slash_is_refused(tmp_path):
@@ -94,7 +94,7 @@ def test_link_leaving_the_root_is_refused(tmp_path):
 
 def test_relative_link_in_the_operations_file_is_read_from_its_own_folder(tmp_path):
     repo = make_repo(tmp_path, ops="[x](README.md)\n")
-    refused(repo, f"{OPS}:1: link target is not a committed file or folder: README.md")
+    refused(repo, f"{OPS}:1: link target is not a tracked file or folder: README.md")
 
 
 def test_ci_run_link_without_the_word_run_is_refused(tmp_path):
@@ -141,12 +141,12 @@ def test_the_word_run_is_matched_in_any_case(tmp_path):
     passes(repo, c=2)
 
 
-def test_link_to_a_committed_file_with_a_fragment_passes(tmp_path):
+def test_link_to_a_tracked_file_with_a_fragment_passes(tmp_path):
     repo = make_repo(tmp_path, readme="[x](docs/a.md#heading)\n", files=["docs/a.md"])
     passes(repo, r=1)
 
 
-def test_link_to_a_committed_folder_passes(tmp_path):
+def test_link_to_a_tracked_folder_passes(tmp_path):
     repo = make_repo(tmp_path, readme="[a](docs/) [b](docs) [c](.github/workflows/)\n", files=["docs/a.md"])
     passes(repo, r=3)
 
@@ -163,7 +163,7 @@ def test_links_in_a_code_span_or_a_fenced_block_are_not_read(tmp_path):
 
 def test_a_link_after_a_fenced_block_is_read_again(tmp_path):
     repo = make_repo(tmp_path, readme="```\n[z](missing.md)\n```\n[x](missing.md)\n")
-    refused(repo, "README.md:4: link target is not a committed file or folder: missing.md")
+    refused(repo, "README.md:4: link target is not a tracked file or folder: missing.md")
 
 
 def test_fragment_only_link_is_skipped(tmp_path):
@@ -263,6 +263,38 @@ def test_missing_input_exits_2_naming_the_path(tmp_path, missing):
     code, out, err = run(repo)
     assert (code, out) == (2, "")
     assert err.startswith(f"{missing}: not found")
+
+
+def exits_2_with_one_line(repo, name, reason):
+    code, out, err = run(repo)
+    assert (code, out) == (2, "")
+    assert err == f"{name}: cannot be read: {reason}\n"
+
+
+def test_a_non_utf8_doc_exits_2_naming_the_file(tmp_path):
+    repo = make_repo(tmp_path)
+    (repo / OPS).write_bytes(b"caf\xe9 \xff\n")
+    exits_2_with_one_line(repo, OPS, "not UTF-8 text")
+
+
+def test_a_non_utf8_workflow_exits_2_naming_the_file(tmp_path):
+    repo = make_repo(tmp_path)
+    (repo / WORKFLOW).write_bytes(b"name: \xff\xfe\n")
+    exits_2_with_one_line(repo, WORKFLOW, "not UTF-8 text")
+
+
+def test_a_doc_path_that_is_a_folder_exits_2_naming_the_file(tmp_path):
+    repo = make_repo(tmp_path)
+    (repo / "README.md").unlink()
+    (repo / "README.md").mkdir()
+    assert (repo / "README.md").is_dir()
+    exits_2_with_one_line(repo, "README.md", "is a folder")
+
+
+def test_a_workflow_path_that_is_a_folder_exits_2_naming_the_file(tmp_path):
+    repo = make_repo(tmp_path)
+    (repo / ".github" / "workflows" / "x.yml").mkdir()
+    exits_2_with_one_line(repo, ".github/workflows/x.yml", "is a folder")
 
 
 def test_folder_that_is_not_a_git_repository_exits_2(tmp_path):
