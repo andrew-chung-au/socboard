@@ -6,6 +6,7 @@ at it. Files holding SECRET sit outside `dist`, where a traversal would reach th
 """
 
 import logging
+import mimetypes
 import os
 from pathlib import Path
 
@@ -21,9 +22,10 @@ ASSET = "console.log('asset');"
 HASHED = "public, max-age=31536000, immutable"
 
 # Files the #411 answer table needs, besides index.html, favicon.ico and assets/app-abc12345.js.
-# `assets/login-jXGsir_-.js` and `assets/cases._id-CvxbaaBb.js` are hashed names (the shapes of
-# names the frontend build writes: `_` and `-` in the hash, a dot in the stem). Of the other
-# `assets/` names, none is hashed: wrong length, no hash, a nested folder or a compound extension.
+# `assets/login-jXGsir_-.js`, `assets/cases._id-CvxbaaBb.js` and `assets/font-abc12345.woff2` are
+# hashed names (the shapes of names the frontend build writes: `_` and `-` in the hash, a dot in
+# the stem, a digit in the extension). Of the other `assets/` names, none is hashed: wrong length,
+# no hash, a nested folder or a compound extension.
 FILE_BODIES = {
     name: f"body of {name}"
     for name in (
@@ -31,6 +33,7 @@ FILE_BODIES = {
         ".well-known/x.txt",
         "assets/login-jXGsir_-.js",
         "assets/cases._id-CvxbaaBb.js",
+        "assets/font-abc12345.woff2",
         "assets/logo.svg",
         "assets/my-javascript.js",
         "assets/app-abc123.js",
@@ -356,16 +359,26 @@ def test_a_valid_static_folder_logs_nothing(client, caplog):
 
 JSON_404_BODY = '{"code":"not_found","message":"Not found."}'
 NOT_FOUND = "the JSON 404"
-# A served file: (body, Cache-Control, Content-Type or None when it is not compared).
+# A served file: (body, Cache-Control, Content-Type). Every field is compared.
 ENTRY = (INDEX, "no-cache", "text/html; charset=utf-8")
 
 
+def content_type_of(name):
+    """The type Starlette sends for a file name: the guessed type, with a charset for text."""
+    guessed = mimetypes.guess_type(name)[0] or "application/octet-stream"
+    return guessed + ("; charset=utf-8" if guessed.startswith("text/") else "")
+
+
 def file_body(name):
-    return (FILE_BODIES[name], "no-cache", None)
+    return (FILE_BODIES[name], "no-cache", content_type_of(name))
 
 
 def hashed_body(name):
-    return (FILE_BODIES[name], HASHED, None)
+    return (FILE_BODIES[name], HASHED, content_type_of(name))
+
+
+ASSET_ROW = (ASSET, HASHED, content_type_of("app-abc12345.js"))
+FAVICON_ROW = ("icon", "no-cache", content_type_of("favicon.ico"))
 
 
 ANSWERS = [
@@ -386,10 +399,25 @@ ANSWERS = [
             "/queue/anything",
         )
     ],
-    # A missing path whose last segment has a dot.
+    # A path that is not a file and whose last non-empty segment has a dot: a missing name, an
+    # existing folder (`.well-known`) and the decoded segments `.` and `..`.
     *[
         (path, NOT_FOUND)
-        for path in ("/.hidden", "/foo.", "/cases/1.", "/x.js", "/foo.bar/", "/cases/1.5")
+        for path in (
+            "/.hidden",
+            "/foo.",
+            "/cases/1.",
+            "/x.js",
+            "/foo.bar/",
+            "/cases/1.5",
+            "/.well-known",
+            "/.well-known/",
+            "/%2e",
+            "/%2e/",
+            "/cases/%2e",
+            "/%2e%2e",
+            "/cases/..%2f",
+        )
     ],
     # /api with extra slashes is /api.
     *[
@@ -406,20 +434,34 @@ ANSWERS = [
             "//api/health",
         )
     ],
-    # A path under assets/ that is not a file.
+    # `assets` and a path under it that is not a file; the route reads the decoded path and does
+    # not resolve `..`.
     *[
         (path, NOT_FOUND)
-        for path in ("/assets", "/assets/", "//assets", "/assets/sub", "/assets/sub/", "/assets/nothing")
+        for path in (
+            "/assets",
+            "/assets/",
+            "//assets",
+            "/assets/sub",
+            "/assets/sub/",
+            "/assets/nothing",
+            "/assets%2Fx",
+            "/assets/%2e%2e/login",
+        )
     ],
     # An existing file is served whatever its name.
-    ("/.hidden-exists", file_body(".hidden-exists")),
-    ("/.well-known/x.txt", file_body(".well-known/x.txt")),
-    ("/favicon.ico", ("icon", "no-cache", None)),
+    ("/.hidden-exists", (FILE_BODIES[".hidden-exists"], "no-cache", "application/octet-stream")),
+    (
+        "/.well-known/x.txt",
+        (FILE_BODIES[".well-known/x.txt"], "no-cache", "text/plain; charset=utf-8"),
+    ),
+    ("/favicon.ico", FAVICON_ROW),
     ("/index.html", ENTRY),
     # Only a hashed name directly in assets/ has the one-year lifetime.
-    ("/assets/app-abc12345.js", (ASSET, HASHED, None)),
+    ("/assets/app-abc12345.js", ASSET_ROW),
     ("/assets/login-jXGsir_-.js", hashed_body("assets/login-jXGsir_-.js")),
     ("/assets/cases._id-CvxbaaBb.js", hashed_body("assets/cases._id-CvxbaaBb.js")),
+    ("/assets/font-abc12345.woff2", hashed_body("assets/font-abc12345.woff2")),
     *[
         (f"/{name}", file_body(name))
         for name in (
@@ -439,21 +481,25 @@ def request(client, method, path):
     return client.request(method.upper(), "http://testserver" + path)
 
 
+def assert_json_404(response, with_body):
+    """The JSON 404: no Cache-Control, neither #160 header, the exact body (empty for HEAD)."""
+    assert response.status_code == 404
+    assert response.headers["content-type"] == "application/json"
+    assert "cache-control" not in response.headers
+    for name in HEADER_NAMES:
+        assert name not in response.headers
+    assert response.text == (JSON_404_BODY if with_body else "")
+
+
 def assert_answer(response, method, expected):
     """The whole answer: status, content type, body, Cache-Control and the two headers."""
     if expected == NOT_FOUND:
-        assert response.status_code == 404
-        assert response.headers["content-type"] == "application/json"
-        assert "cache-control" not in response.headers
-        for name in HEADER_NAMES:
-            assert name not in response.headers
-        assert response.text == (JSON_404_BODY if method == "get" else "")
+        assert_json_404(response, with_body=method == "get")
         return
     body, cache, content_type = expected
     assert response.status_code == 200
     assert response.text == (body if method == "get" else "")
-    if content_type is not None:
-        assert response.headers["content-type"] == content_type
+    assert response.headers["content-type"] == content_type
     assert response.headers.get_list("cache-control") == [cache]
     assert response.headers.get_list("x-content-type-options") == [NOSNIFF]
     assert response.headers.get_list("content-security-policy") == [FRAME_GUARD]
@@ -475,11 +521,14 @@ def test_other_methods_on_these_paths_get_the_json_405(client, method, path):
         assert name not in response.headers
 
 
-def test_post_to_api_with_extra_slashes_is_the_json_404_like_post_to_api(client):
-    for path in ("/api/x", "//api/x"):
-        response = request(client, "post", path)
-        assert response.status_code == 404
-        assert response.text == JSON_404_BODY
+@pytest.mark.parametrize("method", ["post", "put", "delete"])
+@pytest.mark.parametrize(
+    "path", ["/api/x", "//api/x", "///api/x", "//api", "//api/", "/%2Fapi/x"]
+)
+def test_other_methods_on_api_paths_with_extra_slashes_are_the_json_404_like_api_x(
+    client, method, path
+):
+    assert_json_404(request(client, method, path), with_body=True)
 
 
 def test_api_health_still_answers_and_has_neither_header(client):
@@ -500,8 +549,8 @@ def test_a_missing_index_html_is_the_json_404_on_each_request(client, site, meth
         assert str(site) not in response.text
         assert "index.html" not in response.text
     # Files that exist and the API are still served.
-    assert_answer(request(client, method, "/assets/app-abc12345.js"), method, (ASSET, HASHED, None))
-    assert_answer(request(client, method, "/favicon.ico"), method, ("icon", "no-cache", None))
+    assert_answer(request(client, method, "/assets/app-abc12345.js"), method, ASSET_ROW)
+    assert_answer(request(client, method, "/favicon.ico"), method, FAVICON_ROW)
     assert client.get("/api/health").json() == {"status": "ok"}
     (site / "index.html").write_text(INDEX, encoding="utf-8")
     assert_answer(request(client, method, "/"), method, ENTRY)

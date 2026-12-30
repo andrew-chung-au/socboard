@@ -36,8 +36,9 @@ DEFAULT_STATIC_DIR = Path(__file__).resolve().parents[1] / "frontend" / "dist"
 
 # The entry page names the hashed bundle, so it must be re-checked on every load. A file directly
 # in `assets/` whose name is a stem, `-`, 8 characters of A-Z a-z 0-9 _ -, `.` and an extension
-# of letters and digits has a content hash in its name (the shape of the Vite build's names), so
-# it never changes. Every other file keeps its name when its content changes.
+# of letters and digits is taken to have a content hash in its name (the shape of the Vite
+# build's names; a hand-made name of that shape gets the long lifetime too). Every other file
+# is re-checked on every load.
 NO_CACHE = "no-cache"
 IMMUTABLE = "public, max-age=31536000, immutable"
 HASHED_NAME = re.compile(r"assets/[^/]+-[A-Za-z0-9_-]{8}\.[A-Za-z0-9]+")
