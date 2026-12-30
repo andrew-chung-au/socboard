@@ -116,6 +116,9 @@ log_events:
   - name: alert.first_in_queue
     when: the first queue read returned the case
     extra_fields: []
+  - name: alert.refused
+    when: the ingest refused a request with 401, 422 or 429
+    extra_fields: []
 
 # Section 6. The alert. `expression` and each annotation `value` are what observability/alerts/queue_latency.yml
 # holds (a test checks the two files agree); CONTRACT.md words the expression as a meaning.
