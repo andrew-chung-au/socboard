@@ -1,0 +1,54 @@
+{
+  "issue": 416,
+  "findings": [
+    {
+      "id": "F-416-1",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/416#issuecomment-8240423625",
+      "commit": "177c148",
+      "category": "hardening",
+      "summary": "A non-UTF-8 path in the git index ends `scripts/check_observability_links.py` in a `UnicodeDecodeError` traceback with exit 1, because `git ls-files` output is read with `text=True` and the `except` does not cover the decoding."
+    },
+    {
+      "id": "F-416-2",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/416#issuecomment-8240423625",
+      "commit": "177c148",
+      "category": "hardening",
+      "summary": "A number of 4301 or more digits, in a doc line or as `retention-days` in a workflow, raises `ValueError` with exit 1, which contradicts \"1 means a refusal\" in the AGENTS.md line."
+    },
+    {
+      "id": "F-416-3",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/416#issuecomment-8240423625",
+      "commit": "177c148",
+      "category": "hardening",
+      "summary": "A line of repeated `](` takes quadratic time: 8,000 pairs took 11.6 seconds and 30,000 had not finished in 120 seconds."
+    },
+    {
+      "id": "F-416-4",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/416#issuecomment-8240423625",
+      "commit": "177c148",
+      "category": "hardening",
+      "summary": "`splitlines()` also splits on form feed, `\\x0b`, `\\x1c` to `\\x1e`, `\\x85`, U+2028 and U+2029, so the reported line numbers can differ from the file's."
+    },
+    {
+      "id": "F-416-5",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/416#issuecomment-8240423625",
+      "commit": "177c148",
+      "category": "wording",
+      "summary": "The AGENTS.md line says the check refuses a relative link to a path `git ls-files` does not list; a link to a folder that holds a listed file passes, as the script's docstring states."
+    },
+    {
+      "id": "F-416-6",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/416#issuecomment-8240423625",
+      "commit": "177c148",
+      "category": "test-gap",
+      "summary": "Four mutants of the script survive: the generic `OSError` handler in `read_lines` removed, its message changed, `OSError` dropped from the git handler, and `glob(\"*.yml\")` widened to `glob(\"*\")`; a symlink-loop workflow would reach the `OSError` branch."
+    },
+    {
+      "id": "F-416-7",
+      "source": "https://github.com/andrew-chung-au/socboard/issues/416#issuecomment-8220136068",
+      "commit": "b5b87c5",
+      "category": "hardening",
+      "summary": "A line like three backticks around text then a link opens a fence so every later link goes unread, an unclosed fence hides the rest of the file silently, some retention statements are left out (`Artifact` at the start of a sentence, plural `artifacts`, `30 day`, `30-day`), and a `.github/workflows` that is a file or a folder with no `.yml` file gives exit 0."
+    }
+  ]
+}
