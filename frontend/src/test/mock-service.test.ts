@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { AuditEntry, ClosingReason, User } from "@/services/types";
 
@@ -55,6 +55,10 @@ async function freshEnv(): Promise<Env> {
 
 beforeEach(async () => {
   env = await freshEnv();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 describe("mock service: refused actions return ApiError with status and code", () => {
@@ -611,8 +615,14 @@ describe("mock service: the audit trail is append-only", () => {
   });
 
   it("entries are returned oldest first and each action's entry comes last", async () => {
+    // Later than every seeded entry, which is stamped from the real clock.
+    const first = "2100-01-01T00:00:00.000Z";
+    const second = "2100-01-01T00:00:01.000Z";
     await env.loginAs("analyst-a");
+    vi.useFakeTimers({ toFake: ["Date"] }); // the mock's delay stays on the real setTimeout
+    vi.setSystemTime(first);
     await env.mock.addNote("C-1001", "First.");
+    vi.setSystemTime(second);
     await env.mock.addNote("C-1001", "Second.");
 
     const trail = await env.peekAudit("C-1001");
@@ -620,6 +630,7 @@ describe("mock service: the audit trail is append-only", () => {
     const times = trail.map((e) => e.at);
     expect(times).toEqual([...times].sort());
     expect(trail.slice(-2).map((e) => e.action)).toEqual(["note_added", "note_added"]);
+    expect(times.slice(-2)).toEqual([first, second]);
   });
 });
 

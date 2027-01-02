@@ -11,6 +11,7 @@ import hmac
 import json
 import logging
 import time
+from types import SimpleNamespace
 
 import pytest
 from backend_support import (
@@ -95,14 +96,15 @@ def test_login_returns_a_token_and_the_user_without_a_hash(real_client):
     assert tokens.read_token(body["token"], TEST_TOKEN_SECRET, now=time.time()) == ANALYST_ID
 
 
-def test_the_login_token_lasts_eight_hours(real_client):
-    before = int(time.time())
+def test_the_login_token_lasts_eight_hours(real_client, monkeypatch):
+    FIXED = 1_800_000_000.9
+    monkeypatch.setattr(auth, "time", SimpleNamespace(time=lambda: FIXED))
     token = login(real_client, LEAD_USERNAME, LEAD_PASSWORD).json()["token"]
-    after = int(time.time())
+    # Decoded here, not with read_token, which refuses a token by comparing exp with `now`.
     payload = token.split(".")[0]
     claims = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))
     assert claims["sub"] == str(LEAD_ID)
-    assert before + 8 * 3600 <= claims["exp"] <= after + 8 * 3600
+    assert claims["exp"] == 1_800_000_000 + 8 * 3600
 
 
 def test_the_login_token_works_on_a_protected_route(real_client):
